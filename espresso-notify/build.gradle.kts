@@ -171,7 +171,9 @@ mavenPublishing {
 
     // Sonatype Central Portal (OSSRH retired 2025-06-30).
     // In vanniktech 0.36.0 the SonatypeHost param was removed; Central Portal is the only target.
-    publishToMavenCentral(automaticRelease = true)
+    // The upload only stages the deployment: a person checks it and clicks Publish in the Central Portal, because a
+    // release on Maven Central can never be taken back.
+    publishToMavenCentral(automaticRelease = false)
 
     // Signing applies only when the release keys are present (CI secrets; never committed), so a build and
     // publishToMavenLocal work on a machine without them. Gradle exposes ORG_GRADLE_PROJECT_signingInMemoryKey as a project
