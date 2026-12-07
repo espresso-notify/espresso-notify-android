@@ -1,0 +1,317 @@
+public final class com/espressonotify/android/attest/AttestationResult {
+	public fun <init> (ZLjava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;)Lcom/espressonotify/android/attest/AttestationResult;
+	public static synthetic fun copy$default (Lcom/espressonotify/android/attest/AttestationResult;ZLjava/lang/String;ILjava/lang/Object;)Lcom/espressonotify/android/attest/AttestationResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttested ()Z
+	public final fun getEnvironment ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/espressonotify/android/attest/AttestationUnavailableException : java/lang/IllegalStateException {
+	public static final field CODE_CLOUD_PROJECT_MISSING Ljava/lang/String;
+	public static final field CODE_PLAY_INTEGRITY_UNAVAILABLE Ljava/lang/String;
+	public static final field Companion Lcom/espressonotify/android/attest/AttestationUnavailableException$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()Ljava/lang/String;
+}
+
+public final class com/espressonotify/android/attest/AttestationUnavailableException$Companion {
+}
+
+public final class com/espressonotify/android/core/DeviceUser {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getExternalId ()Ljava/lang/String;
+	public final fun getIdentityToken ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+}
+
+public abstract interface class com/espressonotify/android/core/Devices {
+	public abstract fun identify (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun identify$default (Lcom/espressonotify/android/core/Devices;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun recordLifecycle (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun register (Lcom/espressonotify/android/core/DeviceUser;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun register$default (Lcom/espressonotify/android/core/Devices;Lcom/espressonotify/android/core/DeviceUser;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun registerCategories (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setLanguage (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun trackAppOpened ()V
+	public abstract fun trackClick (JLjava/lang/String;)V
+	public static synthetic fun trackClick$default (Lcom/espressonotify/android/core/Devices;JLjava/lang/String;ILjava/lang/Object;)V
+	public abstract fun trackOpen (J)V
+	public abstract fun unregister (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun updateMetadata (Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/espressonotify/android/core/Devices$DefaultImpls {
+	public static synthetic fun identify$default (Lcom/espressonotify/android/core/Devices;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun register$default (Lcom/espressonotify/android/core/Devices;Lcom/espressonotify/android/core/DeviceUser;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun trackClick$default (Lcom/espressonotify/android/core/Devices;JLjava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class com/espressonotify/android/core/EspressoConfig {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLcom/espressonotify/android/core/Provider;ZLcom/espressonotify/android/core/LogLevel;Ljava/util/List;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;ZZZZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZLcom/espressonotify/android/core/Provider;ZLcom/espressonotify/android/core/LogLevel;Ljava/util/List;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;ZZZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component11 ()Lkotlin/jvm/functions/Function1;
+	public final fun component12 ()Z
+	public final fun component13 ()Ljava/util/List;
+	public final fun component14 ()Lkotlin/jvm/functions/Function2;
+	public final fun component15 ()Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;
+	public final fun component16 ()Z
+	public final fun component17 ()Z
+	public final fun component18 ()Z
+	public final fun component19 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Lcom/espressonotify/android/core/Provider;
+	public final fun component5 ()Z
+	public final fun component6 ()Lcom/espressonotify/android/core/LogLevel;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLcom/espressonotify/android/core/Provider;ZLcom/espressonotify/android/core/LogLevel;Ljava/util/List;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;ZZZZLjava/lang/String;)Lcom/espressonotify/android/core/EspressoConfig;
+	public static synthetic fun copy$default (Lcom/espressonotify/android/core/EspressoConfig;Ljava/lang/String;Ljava/lang/String;ZLcom/espressonotify/android/core/Provider;ZLcom/espressonotify/android/core/LogLevel;Ljava/util/List;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;ZZZZLjava/lang/String;ILjava/lang/Object;)Lcom/espressonotify/android/core/EspressoConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttestAfterRegister ()Z
+	public final fun getAutoTrack ()Z
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getClearBadgeOnOpen ()Z
+	public final fun getClearNotificationsOnOpen ()Z
+	public final fun getDeepLinkAllowList ()Ljava/util/List;
+	public final fun getForegroundPresentation ()Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;
+	public final fun getHandleDeepLinks ()Z
+	public final fun getIdentityTokenProvider ()Lkotlin/jvm/functions/Function2;
+	public final fun getIncludeSubdomains ()Z
+	public final fun getLogLevel ()Lcom/espressonotify/android/core/LogLevel;
+	public final fun getOnError ()Lkotlin/jvm/functions/Function1;
+	public final fun getPinHost ()Ljava/lang/String;
+	public final fun getPins ()Ljava/util/List;
+	public final fun getProjectId ()Ljava/lang/String;
+	public final fun getProvider ()Lcom/espressonotify/android/core/Provider;
+	public final fun getRequireConsent ()Z
+	public final fun getRequirePinning ()Z
+	public final fun getSigningEnabled ()Z
+	public final fun getWrapperSdk ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/espressonotify/android/core/EspressoNotify {
+	public static final field INSTANCE Lcom/espressonotify/android/core/EspressoNotify;
+	public static final field version Ljava/lang/String;
+	public final fun attest (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun capabilities ()Ljava/util/Map;
+	public final fun clearBadge ()V
+	public final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;I)Z
+	public final fun createChannel (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)Z
+	public static synthetic fun createChannel$default (Lcom/espressonotify/android/core/EspressoNotify;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Z
+	public final fun destroy ()V
+	public final fun disableSDK ()V
+	public final fun enableSDK ()V
+	public final fun flush (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun forgetDevice (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun forgetDevice$default (Lcom/espressonotify/android/core/EspressoNotify;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getDevices ()Lcom/espressonotify/android/core/Devices;
+	public final fun getPreferences (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getPreferences$default (Lcom/espressonotify/android/core/EspressoNotify;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun initialize (Landroid/content/Context;Lcom/espressonotify/android/core/EspressoConfig;)V
+	public final fun onForegroundNotification (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public final fun onMessageReceived (Lcom/google/firebase/messaging/RemoteMessage;)Z
+	public final fun onNewToken (Ljava/lang/String;)V
+	public final fun onNotificationOpened (Lcom/espressonotify/android/notifications/NotificationOpenedListener;)Ljava/lang/AutoCloseable;
+	public final fun onRequestPermissionsResult (I[Ljava/lang/String;[I)Z
+	public final fun onSilentPush (Lcom/espressonotify/android/notifications/SilentPushListener;)Ljava/lang/AutoCloseable;
+	public final fun openNotificationSettings (Landroid/content/Context;)V
+	public final fun permissionStatus ()Lcom/espressonotify/android/core/PermissionStatus;
+	public final fun queueStats (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun requestPermission (Landroid/app/Activity;)V
+	public final fun requestPermission (Landroid/app/Activity;Lkotlin/jvm/functions/Function1;)V
+	public final fun requestPermission (Landroidx/activity/ComponentActivity;)V
+	public final fun requestPermission (Landroidx/activity/ComponentActivity;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun requestPermission$default (Lcom/espressonotify/android/core/EspressoNotify;Landroid/app/Activity;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun requestPermission$default (Lcom/espressonotify/android/core/EspressoNotify;Landroidx/activity/ComponentActivity;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setBadgeCount (I)V
+	public final fun setConsentGiven (Z)V
+	public final fun setPreferences (Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setPreferences$default (Lcom/espressonotify/android/core/EspressoNotify;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun trackConversion (Ljava/lang/String;)V
+	public final fun trackDismissed (J)V
+	public final fun trackEvent (Ljava/lang/String;)V
+	public final fun trackReceived (J)V
+	public final fun wipeLocalData (Landroid/content/Context;)V
+}
+
+public final class com/espressonotify/android/core/LogLevel : java/lang/Enum {
+	public static final field ERROR Lcom/espressonotify/android/core/LogLevel;
+	public static final field INFO Lcom/espressonotify/android/core/LogLevel;
+	public static final field NONE Lcom/espressonotify/android/core/LogLevel;
+	public static final field VERBOSE Lcom/espressonotify/android/core/LogLevel;
+	public static final field WARN Lcom/espressonotify/android/core/LogLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/espressonotify/android/core/LogLevel;
+	public static fun values ()[Lcom/espressonotify/android/core/LogLevel;
+}
+
+public final class com/espressonotify/android/core/PermissionStatus : java/lang/Enum {
+	public static final field DENIED Lcom/espressonotify/android/core/PermissionStatus;
+	public static final field GRANTED Lcom/espressonotify/android/core/PermissionStatus;
+	public static final field UNDETERMINED Lcom/espressonotify/android/core/PermissionStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/espressonotify/android/core/PermissionStatus;
+	public static fun values ()[Lcom/espressonotify/android/core/PermissionStatus;
+}
+
+public final class com/espressonotify/android/core/Provider : java/lang/Enum {
+	public static final field FCM Lcom/espressonotify/android/core/Provider;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/espressonotify/android/core/Provider;
+	public static fun values ()[Lcom/espressonotify/android/core/Provider;
+}
+
+public final class com/espressonotify/android/core/QueueStats {
+	public fun <init> (II)V
+	public final fun getDropped ()I
+	public final fun getPending ()I
+}
+
+public final class com/espressonotify/android/messaging/EspressoMessagingService : com/google/firebase/messaging/FirebaseMessagingService {
+	public fun <init> ()V
+	public fun onDeletedMessages ()V
+	public fun onMessageReceived (Lcom/google/firebase/messaging/RemoteMessage;)V
+	public fun onNewToken (Ljava/lang/String;)V
+}
+
+public final class com/espressonotify/android/notifications/ActivityResultPermissionLauncher : com/espressonotify/android/notifications/PermissionLauncher {
+	public fun <init> (Landroidx/activity/result/ActivityResultLauncher;)V
+	public fun launch (Ljava/lang/String;)V
+}
+
+public final class com/espressonotify/android/notifications/EspressoActionReceiver : android/content/BroadcastReceiver {
+	public fun <init> ()V
+	public fun onReceive (Landroid/content/Context;Landroid/content/Intent;)V
+}
+
+public final class com/espressonotify/android/notifications/EspressoDismissReceiver : android/content/BroadcastReceiver {
+	public fun <init> ()V
+	public fun onReceive (Landroid/content/Context;Landroid/content/Intent;)V
+}
+
+public final class com/espressonotify/android/notifications/EspressoForegroundNotification {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getData ()Ljava/util/Map;
+	public final fun getNotificationId ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class com/espressonotify/android/notifications/EspressoForegroundPresentation {
+	public fun <init> ()V
+	public fun <init> (ZZZZ)V
+	public synthetic fun <init> (ZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (ZZZZ)Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;
+	public static synthetic fun copy$default (Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;ZZZZILjava/lang/Object;)Lcom/espressonotify/android/notifications/EspressoForegroundPresentation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBadge ()Z
+	public final fun getBanner ()Z
+	public final fun getList ()Z
+	public final fun getSound ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/espressonotify/android/notifications/NotificationOpenedEvent {
+	public fun <init> (JLjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (JLjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getActionId ()Ljava/lang/String;
+	public final fun getNotificationId ()J
+	public final fun getPayload ()Ljava/util/Map;
+	public final fun getReplyText ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getVerified ()Z
+}
+
+public abstract interface class com/espressonotify/android/notifications/NotificationOpenedListener {
+	public abstract fun onOpened (Lcom/espressonotify/android/notifications/NotificationOpenedEvent;)V
+}
+
+public final class com/espressonotify/android/notifications/NotificationTapHandler {
+	public static final field INSTANCE Lcom/espressonotify/android/notifications/NotificationTapHandler;
+	public final fun handle (Landroid/content/Intent;)Lcom/espressonotify/android/notifications/NotificationTapResult;
+}
+
+public final class com/espressonotify/android/notifications/NotificationTapResult {
+	public fun <init> (JLjava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (JLjava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (JLjava/lang/String;ZLjava/lang/String;)Lcom/espressonotify/android/notifications/NotificationTapResult;
+	public static synthetic fun copy$default (Lcom/espressonotify/android/notifications/NotificationTapResult;JLjava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lcom/espressonotify/android/notifications/NotificationTapResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionId ()Ljava/lang/String;
+	public final fun getDeepLink ()Ljava/lang/String;
+	public final fun getNotificationId ()J
+	public final fun getVerified ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/espressonotify/android/notifications/PermissionLauncher {
+	public abstract fun launch (Ljava/lang/String;)V
+}
+
+public final class com/espressonotify/android/notifications/PermissionManagerKt {
+	public static final fun requestPushPermission (Landroidx/activity/ComponentActivity;IIZLcom/espressonotify/android/notifications/PermissionLauncher;ZLkotlin/jvm/functions/Function0;)V
+	public static synthetic fun requestPushPermission$default (Landroidx/activity/ComponentActivity;IIZLcom/espressonotify/android/notifications/PermissionLauncher;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+}
+
+public final class com/espressonotify/android/notifications/SilentPushEvent {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public final fun getData ()Ljava/util/Map;
+	public final fun getNotificationId ()Ljava/lang/String;
+}
+
+public abstract interface class com/espressonotify/android/notifications/SilentPushListener {
+	public abstract fun onSilentPush (Lcom/espressonotify/android/notifications/SilentPushEvent;)V
+}
+
+public final class com/espressonotify/android/security/EspressoPinning {
+	public static final field DEFAULT_HOST Ljava/lang/String;
+	public static final field INSTANCE Lcom/espressonotify/android/security/EspressoPinning;
+	public final fun configure (Ljava/util/List;Ljava/lang/String;Z)V
+	public static synthetic fun configure$default (Lcom/espressonotify/android/security/EspressoPinning;Ljava/util/List;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun current ()Lokhttp3/OkHttpClient;
+	public final fun disablePinning ()V
+	public final fun enableEspressoPinning (Ljava/util/List;Ljava/lang/String;Z)V
+	public static synthetic fun enableEspressoPinning$default (Lcom/espressonotify/android/security/EspressoPinning;Ljava/util/List;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun hasPinning ()Z
+}
+
+public class com/espressonotify/android/transport/EspressoHttpException : java/lang/IllegalStateException {
+	public fun <init> (ILjava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public final fun getStatus ()I
+}
+
+public final class com/espressonotify/android/transport/SignatureDeviceMismatchException : com/espressonotify/android/transport/EspressoHttpException {
+}
+
+public final class com/espressonotify/android/transport/UnknownSigningKeyException : com/espressonotify/android/transport/EspressoHttpException {
+}
+

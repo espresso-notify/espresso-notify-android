@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="espresso_default_channel_name">通知</string>
+    <string name="espresso_default_channel_description">このアプリからのメッセージとお知らせ</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="espresso_default_channel_name">通知</string>
+    <string name="espresso_default_channel_description">来自此应用的消息和更新</string>
+</resources>

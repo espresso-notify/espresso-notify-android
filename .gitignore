@@ -1,0 +1,13 @@
+# Android / Gradle build outputs
+/build
+/.gradle
+/.kotlin
+local.properties
+
+# Module build outputs
+espresso-notify/build/
+sample/build/
+
+# IDE
+.idea/
+*.iml

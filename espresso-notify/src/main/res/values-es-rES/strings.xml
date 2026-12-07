@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="espresso_default_channel_name">Notificaciones</string>
+    <string name="espresso_default_channel_description">Mensajes y novedades de esta app</string>
+</resources>

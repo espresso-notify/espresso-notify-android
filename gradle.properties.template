@@ -1,0 +1,41 @@
+# ============================================================
+# gradle.properties.template
+# Copy to gradle.properties (or set equivalents in CI secrets)
+# NEVER commit gradle.properties with real credentials.
+# ============================================================
+
+# --- Artifact coordinates ---
+GROUP=com.espressonotify
+# The version is `espressoSdkVersion` in gradle.properties (one definition for the runtime and for Maven).
+
+# --- POM metadata (mirrors mavenPublishing pom {} block in build.gradle.kts) ---
+POM_NAME=Espresso Notify Android SDK
+POM_DESCRIPTION=Native Android push notifications SDK for Espresso Notify: Kotlin, FCM, minSdk 24
+POM_URL=https://docs.espressonotify.com/docs/sdks/android
+
+POM_LICENSE_NAME=Apache-2.0
+POM_LICENSE_URL=https://www.apache.org/licenses/LICENSE-2.0
+POM_LICENSE_DIST=repo
+
+POM_DEVELOPER_ID=espresso-notify
+POM_DEVELOPER_NAME=Espresso Notify
+POM_DEVELOPER_URL=https://espressonotify.com
+
+POM_SCM_URL=https://github.com/espresso-notify/espresso-notify-android
+POM_SCM_CONNECTION=scm:git:git://github.com/espresso-notify/espresso-notify-android.git
+POM_SCM_DEV_CONNECTION=scm:git:ssh://git@github.com/espresso-notify/espresso-notify-android.git
+
+# --- Sonatype Central Portal credentials ---
+# Set in CI as secrets or in ~/.gradle/gradle.properties — NEVER commit real values here.
+# SONATYPE_USERNAME=<your-central-portal-user-token>
+# SONATYPE_PASSWORD=<your-central-portal-token-password>
+
+# --- GPG signing (in-memory, preferred for CI) ---
+# SIGNING_KEY_ID=<last-8-chars-of-key-fingerprint>
+# SIGNING_PASSWORD=<passphrase>
+# SIGNING_KEY=<ASCII-armored-private-key, base64-encoded or multi-line>
+
+# --- GPG signing (file-based alternative) ---
+# signing.keyId=<last-8-chars-of-key-fingerprint>
+# signing.password=<passphrase>
+# signing.secretKeyRingFile=/path/to/secring.gpg
