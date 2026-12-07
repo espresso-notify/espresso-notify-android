@@ -8,9 +8,8 @@ The guides below follow the order of an integration. Every code sample uses exam
 
 ## Getting started
 
-Add the dependency to the module of your app. The first release, 0.1.0, will be published to Maven Central as
-`com.espressonotify:espresso-notify-android`; until then you can build the library into your local Maven repository
-with `./gradlew :espresso-notify:publishToMavenLocal` and add `mavenLocal()` to your repositories.
+Add the dependency to the module of your app. Version 0.1.0 is on Maven Central as
+`com.espressonotify:espresso-notify-android`.
 
 ```kotlin
 dependencies {

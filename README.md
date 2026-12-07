@@ -13,16 +13,13 @@ guide is in [`espresso-notify/docs/Module.md`](espresso-notify/docs/Module.md).
 
 ## Installation
 
-The first release, 0.1.0, will be published to Maven Central. Add the dependency to your app module's `build.gradle.kts`:
+Version 0.1.0 is on Maven Central. Add the dependency to your app module's `build.gradle.kts` (`mavenCentral()` is in the repositories of a new Android project):
 
 ```kotlin
 dependencies {
     implementation("com.espressonotify:espresso-notify-android:0.1.0")
 }
 ```
-
-Until the release, build the library into your local Maven repository with
-`./gradlew :espresso-notify:publishToMavenLocal` and add `mavenLocal()` to your repositories.
 
 Firebase Messaging is an `api` dependency of the SDK, so you do not declare it again.
 

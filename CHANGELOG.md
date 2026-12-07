@@ -5,7 +5,7 @@ All notable changes to the Espresso Notify Android SDK are listed here. The form
 
 ## [Unreleased]
 
-The first release will be 0.1.0.
+## [0.1.0] - 2026-12-07
 
 ### Added
 
@@ -29,7 +29,7 @@ The first release will be 0.1.0.
 - Permission API: `permissionStatus`, `requestPermission` and `openNotificationSettings`.
 - `requestPermission(activity)` for an activity that is not a `ComponentActivity`, and `onRequestPermissionsResult` to hand the SDK
   the answer of the prompt, so a refusal reads `DENIED` and never `UNDETERMINED`.
-- `EspressoConfig.wrapperSdk` is for SDKs that wrap this one (the Flutter plugin passes `"flutter"`): the registration then carries that name in `sdk` instead of `android-native`. An app leaves it `null`; a name the SDK does not know is ignored and logged once.
+- `EspressoConfig.wrapperSdk` is for SDKs that wrap this one (a wrapper passes its own name): the registration then carries that name in `sdk` instead of `android-native`. An app leaves it `null`; a name the SDK does not know is ignored and logged once.
 - Request signing with a key in the Android Keystore, certificate pinning with `requirePinning`, and `EspressoNotify.attest()` with
   Play Integrity standard requests.
 - `EspressoConfig(attestAfterRegister = true)` runs the attestation once on its own after a registration, without delaying it, only while consent is given and the SDK is on; a failure never throws and logs one warning with the code `attestation_failed`. It is off by default.
