@@ -13,7 +13,7 @@ import java.util.Properties
  *
  * These run on the JVM (no Android runtime) and verify that:
  *  1. [EspressoNotify.version] (the runtime value, read from the generated `BuildConfig.SDK_VERSION`) equals the one definition
- *     of the SDK version, `espressoSdkVersion` in `gradle.properties` (PAR-28).
+ *     of the SDK version, `espressoSdkVersion` in `gradle.properties`.
  *
  * feature: platform.sdk-version
  *  2. The SDK_VERSION is a non-empty semver-shaped string.
@@ -29,7 +29,7 @@ class SdkVersionTest {
 
     // DEFAULT_API_URL is a BuildConfig constant (AGP-generated) and therefore NOT
     // available in JVM unit tests. We validate it via the known literal value; the
-    // BuildConfig variant is exercised by instrumented tests (AND-26).
+    // BuildConfig variant is exercised by instrumented tests.
     private val expectedDefaultApiUrl = "https://api.espressonotify.com"
 
     @Test

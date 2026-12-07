@@ -9,10 +9,10 @@ import com.espressonotify.android.transport.Transport
 import org.json.JSONObject
 
 /**
- * The erasure request of a device: `DELETE /v1/devices` (GDPR Art.17, LGPD Art.18-VI), NSDK-03 AC8 and NSDK-06 AC3.
+ * The erasure request of a device: `DELETE /v1/devices` (GDPR Art.17, LGPD Art.18-VI).
  *
  * ### Body
- * The backend reads `push_token`, `device_id` and `identity_token` (`project_token_controller.go`). The push token and the
+ * The backend reads `push_token`, `device_id` and `identity_token`. The push token and the
  * device id are sent when the device has them; the identity token is the signed token of the user behind the device, for a
  * project that verifies identities. It is the one the app gives, else the one the SDK kept for the user; an expired one is
  * renewed once and the request is sent again once.

@@ -28,14 +28,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * native-parity-2026-12 T69 (NPA-19, decision Q13): `attestAfterRegister` runs the attestation once after a successful register.
+ * `attestAfterRegister` runs the attestation once after a successful register.
  *
- *  AR-1  With the option on, a register is followed by one challenge and one verify; a second register sends no more
- *  AR-2  Off by default: a register sends no attestation request
- *  AR-3  With consent missing nothing is attested; after consent and a register it is
- *  AR-4  A disabled SDK attests nothing
- *  AR-5  A failure (server 401) does not throw out of register, logs one warning with the fixed code, and the next register tries again
- *  AR-6  A device that cannot attest (no Google Play) does not throw either
+ *  - With the option on, a register is followed by one challenge and one verify; a second register sends no more
+ *  - Off by default: a register sends no attestation request
+ *  - With consent missing nothing is attested; after consent and a register it is
+ *  - A disabled SDK attests nothing
+ *  - A failure (server 401) does not throw out of register, logs one warning with the fixed code, and the next register tries again
+ *  - A device that cannot attest (no Google Play) does not throw either
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

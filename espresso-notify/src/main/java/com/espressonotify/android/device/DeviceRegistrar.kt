@@ -14,15 +14,15 @@ import org.json.JSONObject
 /**
  * Parsed response from POST /v1/devices/register.
  *
- * Per contract (SDK_NATIVE_CONTRACT.md SH-4 §1):
+ * Per the contract:
  *  - [success] is always `true` on a 200 response.
  *  - [id] is the internal push token row ID.
  *  - [userId] is the linked user ID (0 when anonymous).
  *  - [signingSecret] is present **only** when `signing_key_type: "hmac"` was sent in the request.
- *    It is a **hex-encoded** HMAC key (lowercase, `hex.EncodeToString`, `project_token_controller.go`)
+ *    It is a **hex-encoded** HMAC key (lowercase)
  *    returned **exactly once** — the backend never returns it again.
  *    [DeviceRegistrar] persists it immediately in [SecureStore] under key [KEY_SIGNING_SECRET].
- *    Store and forward the value opaquely. Future signing components (AND-23) must hex-decode
+ *    Store and forward the value opaquely. Future signing components must hex-decode
  *    (NOT base64-decode) when deriving the actual HMAC key bytes.
  */
 internal data class RegisterResponse(
@@ -37,17 +37,17 @@ internal data class RegisterResponse(
 // ---------------------------------------------------------------------------
 
 /**
- * Implements `register()` — POST /v1/devices/register — for AND-6 (#820).
+ * Implements `register()` — POST /v1/devices/register.
  *
  * ### Payload field naming (per backend json tags)
  * Register is one of the **four** endpoints that use **camelCase `pushToken`**
- * (backend: `project_token_controller.go`, `binding:"required"`).
+ * (required by the backend).
  * All other fields use **snake_case**. Sending `push_token` here → HTTP 400.
  *
  * ### Provider
  * `provider` is sent only when non-empty. For Android, the default is `"fcm"`.
  * Omitting provider causes the backend to default to `"expo"`, which is never
- * delivered by `dispatchNativeTokens`. Always pass `"fcm"` for Android (D2).
+ * delivered by `dispatchNativeTokens`. Always pass `"fcm"` for Android.
  *
  * ### signing_secret
  * If the response contains a `signing_secret` field (present only when
@@ -57,7 +57,7 @@ internal data class RegisterResponse(
  *
  * ### Throw vs silent
  * Follows the "THROW on any failure" contract for identity/registration mutations
- * (SH-5). [Transport.postForBody] is called with `throwOnError = true`.
+ * [Transport.postForBody] is called with `throwOnError = true`.
  *
  * @param transport HTTP transport — injected for testability (MockWebServer in tests).
  * @param store     Secure key-value store for persisting [signing_secret] and [push_token].
@@ -76,7 +76,7 @@ internal class DeviceRegistrar(
         internal const val KEY_PUSH_TOKEN = "push_token"
 
         /**
-         * The `sdk` field of the register body (NSDK-02 AC1). The backend stores it once per token and sends the data-only push
+         * The `sdk` field of the register body. The backend stores it once per token and sends the data-only push
          * to the tokens that carry exactly this value; a token registered without it keeps the notification-block push.
          */
         internal const val SDK_MARKER = "android-native"
@@ -101,7 +101,7 @@ internal class DeviceRegistrar(
      * `throwOnError = true`, parses the 200 response body, and persists
      * [signing_secret] if present.
      *
-     * @param pushToken       FCM device token. Sent as camelCase `pushToken` per contract.
+     * @param pushToken       FCM device token. Sent as camelCase `pushToken` per the contract.
      * @param deviceInfo      Auto-collected device metadata ([DeviceInfoCollector.collect]).
      * @param provider        Push provider; defaults to `"fcm"` for Android. Pass empty string
      *                        to omit (back-compat: omitted → `"expo"` default in DB).
@@ -111,7 +111,7 @@ internal class DeviceRegistrar(
      *                        `app_version`, `os_version`): an app key wins over an automatic one, a `null` value removes the
      *                        key on the server. The merged object may hold at most 4096 bytes serialized; more throws
      *                        [IllegalArgumentException] before any request. Null sends the automatic fields only.
-     * @param signingPublicKey Optional SPKI base64 for ECDSA-P256 signing (#813 / AND-23).
+     * @param signingPublicKey Optional SPKI base64 for ECDSA-P256 signing.
      * @param signingKeyType  `"ecdsa_p256"` or `"hmac"`. Only when [signingPublicKey] is present.
      * @param identityToken   The signed token that proves [userExternalId] belongs to whoever calls (the project's identity
      *                        verification), minted by the app's own backend. Sent as `identity_token` with a user only.
@@ -148,7 +148,7 @@ internal class DeviceRegistrar(
             language = language,
         )
 
-        // throwOnError = true — register MUST throw on any non-2xx (SH-5 contract).
+        // throwOnError = true — register MUST throw on any non-2xx (contract).
         // postForBody is used (not post) so we can read signing_secret from the response body.
         // IO dispatch is owned by transport.postForBody — no outer withContext needed here.
         val (_, responseBody) = transport.postForBody(
@@ -158,13 +158,13 @@ internal class DeviceRegistrar(
             throwOnError = true,
         )
 
-        // Parse response body. On a 200, body is always present per contract:
+        // Parse response body. On a 200, body is always present per the contract:
         //   {"success": true, "id": <uint>, "user_id": <uint>[, "signing_secret": "<hex string>"]}
         val response = parseRegisterResponse(responseBody)
 
         // Persist signing_secret SYNCHRONOUSLY — returned exactly once by the server and never
         // again. A process death between write and async flush loses the key permanently.
-        // putCommit() blocks until disk commit completes (AND-20 spec §2).
+        // putCommit() blocks until disk commit completes.
         response.signingSecret?.let { secret ->
             store.putCommit(KEY_SIGNING_SECRET, secret)
         }
@@ -184,18 +184,17 @@ internal class DeviceRegistrar(
     /**
      * Builds the JSON request body for POST /v1/devices/register.
      *
-     * Field naming follows the backend's json tags exactly (verified in
-     * `project_token_controller.go`):
+     * Field naming follows the backend's json tags exactly:
      *  - `pushToken` — camelCase (binding:"required")
      *  - `platform`  — always `"android"`
      *  - `sdk`       — `"android-native"`, or the wrapper's marker (see [SDK_MARKER]); the SDK that wraps this one sends its own marker through `EspressoConfig.wrapperSdk`
      *  - `provider`  — only when non-empty (omit → DB defaults to `"expo"`)
      *  - `device_id`, `app_version`, `os_version`, `timezone`, `carrier` (when known) — snake_case
-     *  - `device_brand`, `device_model` (when known) — the brand and the model of the device (device-model COLL-04)
+     *  - `device_brand`, `device_model` (when known) — the brand and the model of the device
      *  - `language`  — only the explicit choice of the app (`setLanguage`); the language of the device goes in `metadata.locale`
      *  - `user`      — nested object with `external_id` and optional `name`
-     *  - `metadata`  — nested JSON object: `locale`, `timezone`, `app_version` (when known) and `os_version`, with the app's keys on top (PAR-06)
-     *  - `signing_public_key`, `signing_key_type` — only when signing is active (#813)
+     *  - `metadata`  — nested JSON object: `locale`, `timezone`, `app_version` (when known) and `os_version`, with the app's keys on top
+     *  - `signing_public_key`, `signing_key_type` — only when signing is active
      */
     private fun buildRegisterJson(
         pushToken: String,
@@ -211,13 +210,13 @@ internal class DeviceRegistrar(
     ): String {
         val root = JSONObject()
 
-        // ⚠️ camelCase — binding:"required" at project_token_controller.go
+        // ⚠️ camelCase — required by the backend
         root.put("pushToken", pushToken)
 
         // Required: platform always "android" for this SDK
         root.put("platform", "android")
 
-        // Which SDK registered this token: the backend sends android-native tokens the data-only push (NSDK-02 AC1).
+        // Which SDK registered this token: the backend sends android-native tokens the data-only push.
         root.put("sdk", sdkMarker)
 
         // provider: send only when non-empty (omitting → backend defaults to "expo").
@@ -230,8 +229,8 @@ internal class DeviceRegistrar(
         root.put("device_id", deviceInfo.deviceId)
         deviceInfo.appVersion?.let { root.put("app_version", it) }
         root.put("os_version", deviceInfo.osVersion)
-        root.put("timezone", deviceInfo.timezone)   // IANA — powers quiet-hours #709
-        // Which phone the user has (device-model COLL-04): the brand and the model the device reports.
+        root.put("timezone", deviceInfo.timezone)   // IANA — powers quiet-hours
+        // Which phone the user has: the brand and the model the device reports.
         // They travel top-level, beside app_version and os_version; a device that reports none sends neither.
         deviceInfo.deviceBrand?.let { root.put("device_brand", it) }
         deviceInfo.deviceModel?.let { root.put("device_model", it) }
@@ -252,7 +251,7 @@ internal class DeviceRegistrar(
             if (!identityToken.isNullOrEmpty()) root.put("identity_token", identityToken)
         }
 
-        // Metadata (PAR-06): the automatic fields, with the app's keys merged on top (an app key wins, as in the other SDKs).
+        // Metadata: the automatic fields, with the app's keys merged on top (an app key wins, as in the other SDKs).
         // The top-level fields above stay. The server keeps at most 4096 bytes, so a merged object over it is refused here.
         val merged = LinkedHashMap<String, Any?>()
         merged["locale"] = deviceInfo.language
@@ -277,7 +276,7 @@ internal class DeviceRegistrar(
         }
         root.put("metadata", meta)
 
-        // Signing fields — only when request signing is active (#813 / AND-23)
+        // Signing fields — only when request signing is active
         if (signingPublicKey != null) {
             root.put("signing_public_key", signingPublicKey)
             // Note: signing_key_type is only emitted when signingPublicKey is present, since
@@ -293,7 +292,7 @@ internal class DeviceRegistrar(
      *
      * Expected shape: `{"success": true, "id": <long>, "user_id": <long>[, "signing_secret": "<str>"]}`
      *
-     * Tolerates a missing `signing_secret` field (it is conditional per contract).
+     * Tolerates a missing `signing_secret` field (it is conditional per the contract).
      * Returns a [RegisterResponse] with [signingSecret] null when absent.
      */
     private fun parseRegisterResponse(body: String?): RegisterResponse {
@@ -303,7 +302,7 @@ internal class DeviceRegistrar(
                 // A well-behaved backend will never produce invalid JSON on a 200.
                 // SECURITY: do NOT log the raw body — the register response may contain the
                 // signing_secret (hex-encoded HMAC key, returned exactly once and never
-                // retrievable again per CONTRACT.md). Logging it exposes the key to any app
+                // retrievable again). Logging it exposes the key to any app
                 // holding READ_LOGS (or adb logcat in debug builds).
                 // The throwable is not attached either: an org.json parse error quotes the text it could not read.
                 EspressoLogger.sdkLog(LogLevel.ERROR, "DeviceRegistrar", "register response is not JSON (${EspressoLogger.describe(parseError)})")

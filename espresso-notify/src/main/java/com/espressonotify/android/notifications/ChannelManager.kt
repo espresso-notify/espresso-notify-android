@@ -7,9 +7,9 @@ import android.os.Build
 import com.espressonotify.android.R
 
 /**
- * Creates and manages Android notification channels (AND-11 / #825 — D14).
+ * Creates and manages Android notification channels.
  *
- * ## D14 — Channel immutability (critical architecture decision)
+ * ## Channel immutability (critical architecture decision)
  *
  * Android API 26+ introduced [NotificationChannel]. Once a channel is created with a given
  * `id`, the `importance`, `sound`, and `vibration` settings are **IMMUTABLE from the app side**
@@ -24,8 +24,8 @@ import com.espressonotify.android.R
  * providing the user any visible signal that their preferences were cleared.
  *
  * **Server-driven config CANNOT mutate existing channels** — if the backend sends a new
- * sound or importance, the SDK must mint a new channel id on the next app launch (AND-11 v2
- * strategy, outside AND-11's current scope). For now, `espresso_default_v1` is stable.
+ * sound or importance, the SDK must mint a new channel id on the next app launch (a versioned-id
+ * strategy is a possible future step). For now, `espresso_default_v1` is stable.
  *
  * ## Idempotency
  *
@@ -47,7 +47,7 @@ import com.espressonotify.android.R
 internal object ChannelManager {
 
     /**
-     * Current channel config version (AND-31 / #891 — D14).
+     * Current channel config version.
      *
      * Increment this constant (e.g. "v2", "v3") when any channel attribute that is
      * **immutable after first creation** (importance, sound, vibration pattern) must change.
@@ -101,9 +101,9 @@ internal object ChannelManager {
      * resources `espresso_default_channel_name` and `espresso_default_channel_description`, which the SDK ships in English,
      * Portuguese and Spanish and the app overrides by declaring the same names in its own `strings.xml` files (the default one and one per language). Calling
      * [ensure] again updates the name and the description of a channel that exists (the app changed the language or the text);
-     * the importance and the sound stay as the person left them (D14).
+     * the importance and the sound stay as the person left them.
      *
-     * ### D18 — crash safety
+     * ### Crash safety
      * Wrapped in try/catch so a misconfigured system service never crashes the SDK caller.
      *
      * @param ctx Any Android context (activity or application context).
@@ -115,7 +115,7 @@ internal object ChannelManager {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
 
             // Create the default channel — IMPORTANCE_HIGH enables heads-up / sound / vibration.
-            // importance and sound are IMMUTABLE after first creation (D14) — bump to _v2 to change.
+            // importance and sound are IMMUTABLE after first creation — bump to _v2 to change.
             val channel = NotificationChannel(
                 DEFAULT_CHANNEL_ID,
                 ctx.getString(R.string.espresso_default_channel_name),
@@ -125,7 +125,7 @@ internal object ChannelManager {
             }
             nm.createNotificationChannel(channel)  // idempotent — safe to call repeatedly
         } catch (_: Throwable) {
-            // D18: never crash the SDK caller over channel setup
+            // Never crash the SDK caller over channel setup
         }
     }
 
@@ -133,7 +133,7 @@ internal object ChannelManager {
      * Creates a notification channel of the app, for pushes that name it with `channel_id` (public API:
      * `EspressoNotify.createChannel`).
      *
-     * D14 holds here too: a channel that exists is **never mutated**. When [id] is already a channel of the app the call changes
+     * Holds here too: a channel that exists is **never mutated**. When [id] is already a channel of the app the call changes
      * nothing (not the importance, not the name, not the description) and returns `false`, so a second call with other settings
      * leaves the first one as the person left it. To ship other settings, give the channel a new id; [getVersionedChannelId]
      * builds one (`"alerts"` and `"v2"` give `"alerts_v2"`).
@@ -150,14 +150,14 @@ internal object ChannelManager {
         if (id.isBlank() || name.isBlank()) return false
         return try {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
-            if (nm.getNotificationChannel(id) != null) return false  // D14: never mutate an existing channel
+            if (nm.getNotificationChannel(id) != null) return false  // Never mutate an existing channel
             val channel = NotificationChannel(id, name, importance).apply {
                 if (description != null) this.description = description
             }
             nm.createNotificationChannel(channel)
             true
         } catch (_: Throwable) {
-            false  // D18: never crash the SDK caller over channel setup
+            false  // Never crash the SDK caller over channel setup
         }
     }
 }

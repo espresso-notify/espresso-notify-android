@@ -27,7 +27,7 @@ import java.io.File
 import java.io.PrintStream
 
 /**
- * AD-191 for the native SDK (NSDK-08 AC10, G-S21): no message the SDK logs carries a push token, an external id, a payload, a
+ * Log hygiene of the native SDK: no message the SDK logs carries a push token, an external id, a payload, a
  * key or any text the server or another package wrote. Two checks, as in the React Native SDK:
  *
  *  - a runtime sentinel: the SDK runs its main flows at `VERBOSE` with sentinel values everywhere (token, user, metadata,

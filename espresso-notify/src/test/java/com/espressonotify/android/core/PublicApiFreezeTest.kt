@@ -5,7 +5,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * PAR-24 and PAR-25: the API lock file of the 0.1.0 surface has one conversion call and one erase call. The lock is the file
+ * The API lock file of the 0.1.0 surface has one conversion call and one erase call. The lock is the file
  * the binary-compatibility validator checks (`apiCheck`), so a test that reads it keeps a removed name from coming back with a
  * regenerated lock.
  *
@@ -17,13 +17,13 @@ import java.io.File
  * feature: tracking.received
  * feature: tracking.dismissed
  *
- *  PF-1  The lock holds `EspressoNotify.trackConversion(String)` and no `trackConverted` on `Devices`.
- *  PF-2  The lock holds `EspressoNotify.forgetDevice` and neither `forgetUser` nor `deleteDevice`.
- *  PF-3  The lock holds `EspressoNotify.onSilentPush`, `SilentPushEvent` and `SilentPushListener`, and not the dispatcher.
- *  PF-4  The lock holds `EspressoForegroundPresentation` and `EspressoConfig.getForegroundPresentation`, and not the policy.
- *  PF-5  The lock holds `EspressoNotify.onForegroundNotification` and `EspressoForegroundNotification`, and not the hook holder.
- *  PF-6  The lock holds `EspressoNotify.createChannel` with its default-argument bridge, and not the channel manager.
- *  PF-7  The lock holds `EspressoNotify.trackReceived(long)` and `EspressoNotify.trackDismissed(long)`, and `Devices` has neither.
+ *  - The lock holds `EspressoNotify.trackConversion(String)` and no `trackConverted` on `Devices`.
+ *  - The lock holds `EspressoNotify.forgetDevice` and neither `forgetUser` nor `deleteDevice`.
+ *  - The lock holds `EspressoNotify.onSilentPush`, `SilentPushEvent` and `SilentPushListener`, and not the dispatcher.
+ *  - The lock holds `EspressoForegroundPresentation` and `EspressoConfig.getForegroundPresentation`, and not the policy.
+ *  - The lock holds `EspressoNotify.onForegroundNotification` and `EspressoForegroundNotification`, and not the hook holder.
+ *  - The lock holds `EspressoNotify.createChannel` with its default-argument bridge, and not the channel manager.
+ *  - The lock holds `EspressoNotify.trackReceived(long)` and `EspressoNotify.trackDismissed(long)`, and `Devices` has neither.
  */
 class PublicApiFreezeTest {
 

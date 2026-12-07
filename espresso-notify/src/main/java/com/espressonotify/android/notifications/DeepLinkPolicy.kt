@@ -9,9 +9,9 @@ import com.espressonotify.android.core.LogLevel
 import java.util.Locale
 
 /**
- * Which links the SDK opens for the app (NSDK-05 AC2). A push carries a `url`, and whoever can send a push can send any url,
+ * Which links the SDK opens for the app. A push carries a `url`, and whoever can send a push can send any url,
  * so the SDK opens one only when the app turned `handleDeepLinks` on and the link is in the app's allow-list. The rules are
- * those of the React Native SDK (`_deepLinkVerdict`, `sdk/src/index.ts`):
+ * those of the React Native SDK:
  *
  *  - The allow-list holds entries of two shapes: a scheme (`myapp://` or `myapp:`), which allows every link of that scheme,
  *    and a scheme with a host and an optional port (`https://shop.example.com`, `myapp://offers`), which allows the links

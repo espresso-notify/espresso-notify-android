@@ -37,23 +37,23 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-07 AC5 and AC6, T44: `EspressoNotify.attest()` with Play Integrity standard requests. A unit test has no Google Play, so
- * the token source is a fake; the wire shapes come from the contract fixtures generated from the backend (AD-208).
+ * `EspressoNotify.attest()` with Play Integrity standard requests. A unit test has no Google Play, so
+ * the token source is a fake; the wire shapes come from the contract fixtures generated from the backend.
  *
- *  AT-1   The requestHash is the fixture's: SHA-256 hex of challenge, line feed, device id.
- *  AT-2   The verify request is the contract fixture, sent to the challenge and verify routes without a signature.
- *  AT-3   A device that cannot get a token throws AttestationUnavailableException and sends nothing.
- *  AT-4   Without a Google Cloud project number the same, with its own code.
- *  AT-5   Verify answers 401 attestation_failed: a typed error with status and code.
- *  AT-6   Verify answers 503 attestation_provider_unavailable (soft mode keeps working): a typed error, and identify still works.
- *  AT-7   A hard project refuses an unattested identify with 401 attestation_required, typed.
- *  AT-8   An expired provider is prepared again once and the token asked again.
- *  AT-9   The prepared provider is kept for the next attest; one that failed to prepare is not.
- *  AT-10  attest() obeys the gate of the other calls: not initialized, waiting for consent, disabled.
- *  AT-11  A device with no push token (not registered) throws before anything is sent.
- *  AT-12  A challenge answer without a challenge throws before the token is asked.
- *  AT-13  warmUp prepares the provider once and swallows a failure.
- *  AT-14  The provider name sent on verify is in the shared list `attestation.providers` (T71).
+ *  - The requestHash is the fixture's: SHA-256 hex of challenge, line feed, device id.
+ *  - The verify request is the contract fixture, sent to the challenge and verify routes without a signature.
+ *  - A device that cannot get a token throws AttestationUnavailableException and sends nothing.
+ *  - Without a Google Cloud project number the same, with its own code.
+ *  - Verify answers 401 attestation_failed: a typed error with status and code.
+ *  - Verify answers 503 attestation_provider_unavailable (soft mode keeps working): a typed error, and identify still works.
+ *  - A hard project refuses an unattested identify with 401 attestation_required, typed.
+ *  - An expired provider is prepared again once and the token asked again.
+ *  - The prepared provider is kept for the next attest; one that failed to prepare is not.
+ *  - attest() obeys the gate of the other calls: not initialized, waiting for consent, disabled.
+ *  - A device with no push token (not registered) throws before anything is sent.
+ *  - A challenge answer without a challenge throws before the token is asked.
+ *  - warmUp prepares the provider once and swallows a failure.
+ *  - The provider name sent on verify is in the shared list `attestation.providers`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

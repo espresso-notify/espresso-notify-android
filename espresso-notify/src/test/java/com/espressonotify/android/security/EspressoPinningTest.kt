@@ -25,7 +25,7 @@ import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 
 /**
- * Unit tests for [EspressoPinning] (AND-20 / #834).
+ * Unit tests for [EspressoPinning].
  *
  * Acceptance criteria:
  *  1. Non-empty pins → configure installs a pinner; hasPinning() == true
@@ -315,8 +315,8 @@ class EspressoPinningTest {
 
     // ========== 11. Real TLS pin enforcement (MockWebServer + self-signed cert) ==========
     //
-    // Acceptance criterion of the SDK security spec:
-    //   "Teste MockWebServer + cert self-signed: pin correto → 200; pin errado → SSLPeerUnverifiedException."
+    // Acceptance criterion: with MockWebServer and a self-signed cert, a correct pin gives 200 and a wrong pin
+    // gives SSLPeerUnverifiedException.
     //
     // Implementation notes:
     //  - PKCS12 keystore with a self-signed RSA cert for CN=localhost (generated once, embedded).
@@ -394,9 +394,7 @@ class EspressoPinningTest {
     }
 
     /**
-     * TLS-11: Correct pin → connection succeeds (200).
-     *
-     * Spec: "pin correto → 200" (SDK_NATIVE_SECURITY.md:87, SDK_NATIVE_ANDROID_IMPLEMENTATION.md:1012).
+     * Correct pin → connection succeeds (200).
      *
      * Uses MockWebServer over real TLS with a self-signed cert. An OkHttp client is
      * configured with a TrustManager that explicitly trusts the embedded self-signed cert
@@ -448,11 +446,9 @@ class EspressoPinningTest {
     }
 
     /**
-     * TLS-12: Wrong pin → SSLPeerUnverifiedException.
+     * Wrong pin → SSLPeerUnverifiedException.
      *
-     * Spec: "pin errado → SSLPeerUnverifiedException" (SDK_NATIVE_SECURITY.md:87, SDK_NATIVE_ANDROID_IMPLEMENTATION.md:1012).
-     *
-     * Same setup as TLS-11, but the CertificatePinner is configured with a wrong
+     * Same setup as the correct-pin test, but the CertificatePinner is configured with a wrong
      * (all-zeros-base64) pin that will never match the server's SPKI. OkHttp must throw
      * [javax.net.ssl.SSLPeerUnverifiedException] during the TLS handshake.
      */
@@ -515,7 +511,7 @@ class EspressoPinningTest {
 }
 
 /**
- * T67 / NPA-18: `includeSubdomains` pins the host and its subdomains, and the `requirePinning` guard accepts a subdomain only
+ * `includeSubdomains` pins the host and its subdomains, and the `requirePinning` guard accepts a subdomain only
  * when it is on.
  */
 class EspressoPinningSubdomainTest {

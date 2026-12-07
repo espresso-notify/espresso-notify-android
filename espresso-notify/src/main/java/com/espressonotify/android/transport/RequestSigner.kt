@@ -3,19 +3,16 @@ package com.espressonotify.android.transport
 import okhttp3.Request
 
 /**
- * Seam for request signing (#813 / AND-23).
+ * Seam for request signing.
  *
- * When `require_signing = true` is set on a project, the backend's
- * `SignatureVerificationMiddleware` (`main.go`) requires all requests
- * (including GET) — except /v1/attest/challenge,verify —
- * to carry HMAC/ECDSA headers (`X-KM-Device-Id`, `X-KM-Timestamp`, `X-KM-Nonce`,
+ * When `require_signing = true` is set on a project, the backend
+ * requires all requests (including GET), except /v1/attest/challenge and /v1/attest/verify,
+ * to carry HMAC/ECDSA signature headers (`X-KM-Device-Id`, `X-KM-Timestamp`, `X-KM-Nonce`,
  * `X-KM-Signature`, `X-KM-Sig-Alg`).
  *
  * [HttpTransport] accepts an optional [RequestSigner]. If present, [sign] is called
  * before the OkHttp call so the signer can mutate the [Request.Builder] (add headers).
  * If null, no signing takes place (projects without `require_signing`).
- *
- * Implementation added in AND-23 (#836); this file is the seam placeholder for AND-4.
  */
 internal fun interface RequestSigner {
     /**

@@ -30,7 +30,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * sdk-parity T48 (PAR-46, PAR-47): the Android SDK behaves as the shared constants say. Every number comes from
+ * The Android SDK behaves as the shared constants say. Every number comes from
  * `src/test/resources/parity/constants.json` through [ParityConstants], never from a literal here.
  *
  * feature: queue.retry
@@ -41,15 +41,15 @@ import org.robolectric.annotation.Config
  * feature: privacy.consent
  * feature: tracking.tap-semantics
  *
- *  PC-1  The keys that apply to Android.
- *  PC-2  Retry: tries in all, the `Retry-After` cap and its jitter.
- *  PC-3  The offline queue holds `queue.max_events` and keeps an event for the retention.
- *  PC-4  Batching: events per request and the spread window.
- *  PC-5  Metadata: the byte limit.
- *  PC-6  Taps kept while no listener exists.
- *  PC-7  Consent: events buffered while consent is missing.
- *  PC-8  `action_id`: the longest id that travels.
- *  PC-9  Gestures: the event names of the body, a button and a dismissal.
+ *  - The keys that apply to Android.
+ *  - Retry: tries in all, the `Retry-After` cap and its jitter.
+ *  - The offline queue holds `queue.max_events` and keeps an event for the retention.
+ *  - Batching: events per request and the spread window.
+ *  - Metadata: the byte limit.
+ *  - Taps kept while no listener exists.
+ *  - Consent: events buffered while consent is missing.
+ *  - `action_id`: the longest id that travels.
+ *  - Gestures: the event names of the body, a button and a dismissal.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

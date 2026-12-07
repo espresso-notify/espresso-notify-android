@@ -18,16 +18,16 @@ import org.robolectric.annotation.Config
 
 /**
  * Integration test: verifies that [EspressoNotify.initialize] wires [EspressoPinning.current()] into
- * [HttpTransport] (AND-20 / #834 Critical fix).
+ * [HttpTransport], so that every request goes through the pinned client.
  *
  * Acceptance criteria:
- *  PW-1  After initialize with non-empty pins, EspressoPinning.hasPinning() == true.
- *  PW-2  After initialize with non-empty pins, EspressoPinning.current() is NOT the default
- *         (plain) OkHttpClient — it has a CertificatePinner installed.
- *  PW-3  After initialize with empty pins (default), EspressoPinning.hasPinning() == false.
- *  PW-4  EspressoConfig.pins flows through to EspressoPinning.configure().
- *  PW-5  destroy() + re-initialize with different pins updates the shared client.
- *  PW-6  initialize with EspressoConfig that has no pins does NOT throw.
+ *  - After initialize with non-empty pins, EspressoPinning.hasPinning() == true.
+ *  - After initialize with non-empty pins, EspressoPinning.current() is NOT the default
+ *    (plain) OkHttpClient — it has a CertificatePinner installed.
+ *  - After initialize with empty pins (default), EspressoPinning.hasPinning() == false.
+ *  - EspressoConfig.pins flows through to EspressoPinning.configure().
+ *  - destroy() + re-initialize with different pins updates the shared client.
+ *  - initialize with EspressoConfig that has no pins does NOT throw.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -42,7 +42,7 @@ class PinningWiringTest {
         EspressoPinning.disablePinning()
     }
 
-    // PW-1: initialize with pins → hasPinning true
+    // Initialize with pins → hasPinning true
     @Test
     fun `PW-1 initialize with pins sets hasPinning true`() {
         val config = EspressoConfig(
@@ -56,7 +56,7 @@ class PinningWiringTest {
         )
     }
 
-    // PW-2: after initialize with pins, current() has a non-default CertificatePinner
+    // After initialize with pins, current() has a non-default CertificatePinner
     @Test
     fun `PW-2 initialize with pins installs non-default CertificatePinner on shared client`() {
         val config = EspressoConfig(
@@ -76,7 +76,7 @@ class PinningWiringTest {
         )
     }
 
-    // PW-3: initialize with no pins → hasPinning false
+    // Initialize with no pins → hasPinning false
     @Test
     fun `PW-3 initialize with empty pins leaves hasPinning false`() {
         EspressoNotify.initialize(context, EspressoConfig(projectId = "pk_live_test"))
@@ -86,7 +86,7 @@ class PinningWiringTest {
         )
     }
 
-    // PW-4: EspressoConfig.pins correctly flows to EspressoPinning
+    // EspressoConfig.pins correctly flows to EspressoPinning
     @Test
     fun `PW-4 EspressoConfig pins field is wired to EspressoPinning`() {
         val pin = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
@@ -103,7 +103,7 @@ class PinningWiringTest {
         assertFalse("EspressoPinning.hasPinning() must be true", !EspressoPinning.hasPinning())
     }
 
-    // PW-5: destroy + re-init with new pins updates the shared client
+    // Destroy + re-init with new pins updates the shared client
     @Test
     fun `PW-5 destroy and re-initialize with different pins updates shared client`() {
         EspressoNotify.initialize(
@@ -136,7 +136,7 @@ class PinningWiringTest {
         assertTrue("hasPinning must be true after second initialize", EspressoPinning.hasPinning())
     }
 
-    // PW-6: initialize without pins must not throw
+    // Initialize without pins must not throw
     @Test
     fun `PW-6 initialize without pins does not throw`() {
         try {

@@ -36,7 +36,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * A reply from the categories fixture (NPA-09, NPA-46; owner decision Q6): the reply action comes from the generated fixture
+ * A reply from the categories fixture: the reply action comes from the generated fixture
  * `categories_response.json`, the typed text reaches the app's listener and goes nowhere else, the notification is cancelled
  * (that stops the system spinner of the reply), and the only thing recorded is one `clicked` event with `action_id` `reply`
  * equal to the generated fixture `track_action_reply.json`.

@@ -27,17 +27,17 @@ import org.robolectric.annotation.Config
 import java.io.IOException
 
 /**
- * NSDK-07 AC10 (G-N2, G-N10): the SDK refuses plain `http` outside a debuggable app, and offers `requirePinning`.
+ * The SDK refuses plain `http` outside a debuggable app, and offers `requirePinning`.
  *
- *  SP-1  A release build (not debuggable) refuses an `http` baseUrl at initialize and does not start.
- *  SP-2  A release build accepts `https` and its client has no cleartext connection spec; a debuggable app keeps both.
- *  SP-3  The release client refuses an `http` request: nothing reaches the server.
- *  SP-4  requirePinning with no pins: every request fails with PinningNotActiveException and nothing reaches the server.
- *  SP-5  requirePinning with pins for another host: a request to an unpinned host is refused.
- *  SP-6  The guard lets a request through when pinning is active for its host, and refuses when it is not.
- *  SP-7  Without requirePinning an unpinned client sends as before.
- *  SP-8  The strict policy survives disablePinning and a new configure, and destroy() resets it.
- *  SP-9  The offline queue keeps an event whose request pinning refused.
+ *  - A release build (not debuggable) refuses an `http` baseUrl at initialize and does not start.
+ *  - A release build accepts `https` and its client has no cleartext connection spec; a debuggable app keeps both.
+ *  - The release client refuses an `http` request: nothing reaches the server.
+ *  - requirePinning with no pins: every request fails with PinningNotActiveException and nothing reaches the server.
+ *  - requirePinning with pins for another host: a request to an unpinned host is refused.
+ *  - The guard lets a request through when pinning is active for its host, and refuses when it is not.
+ *  - Without requirePinning an unpinned client sends as before.
+ *  - The strict policy survives disablePinning and a new configure, and destroy() resets it.
+ *  - The offline queue keeps an event whose request pinning refused.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

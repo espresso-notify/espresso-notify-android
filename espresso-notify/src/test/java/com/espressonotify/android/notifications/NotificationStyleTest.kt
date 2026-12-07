@@ -32,19 +32,19 @@ import org.robolectric.annotation.Config
 /**
  * feature: delivery.channels
  *
- * NSDK-02 AC9 and T28: the small icon and accent color the app declares in its manifest, and the channel, sound, priority
- * and action buttons the push asks for. The push data is the generated `fcm_android_native_*` fixtures (AD-208) and the
+ * The small icon and accent color the app declares in its manifest, and the channel, sound, priority
+ * and action buttons the push asks for. The push data is the generated `fcm_android_native_*` fixtures and the
  * categories are the generated `categories_response` (the shape the backend sends, which the first parser did not read).
  *
- *  NS-1  The icon of `com.espressonotify.android.default_notification_icon` is the small icon of the notification, of its
- *        group summary and of its action buttons; without it the overlay icon of the system stays.
- *  NS-2  The color of `...default_notification_color` is the accent color of the notification and of its summary; without
- *        it the notification has none.
- *  NS-3  The `channel_id` of the push is the channel when the device has it, and the default channel when it does not.
- *        A missing channel id is named in one `channel_missing` warning per id and process; the push still posts.
- *  NS-4  `sound` default asks for the default sound on API 24 (no channels); a push without `sound` does not.
- *  NS-5  A `high` FCM priority makes the notification high priority; a `normal` one, or none, leaves the default.
- *  NS-6  The two action buttons of the backend's category (`identifier`, `buttonTitle`) are shown with their titles.
+ *  - The icon of `com.espressonotify.android.default_notification_icon` is the small icon of the notification, of its
+ *    group summary and of its action buttons; without it the overlay icon of the system stays.
+ *  - The color of `...default_notification_color` is the accent color of the notification and of its summary; without
+ *    it the notification has none.
+ *  - The `channel_id` of the push is the channel when the device has it, and the default channel when it does not.
+ *    A missing channel id is named in one `channel_missing` warning per id and process; the push still posts.
+ *  - `sound` default asks for the default sound on API 24 (no channels); a push without `sound` does not.
+ *  - A `high` FCM priority makes the notification high priority; a `normal` one, or none, leaves the default.
+ *  - The two action buttons of the backend's category (`identifier`, `buttonTitle`) are shown with their titles.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

@@ -24,11 +24,11 @@ import org.robolectric.annotation.Config
  * Integration tests for the [EspressoNotify.devices] facade — verifies that [Devices] methods
  * really delegate to the wired [DeviceIdentityManager] / [com.espressonotify.android.events.EventTracker] /
  * [com.espressonotify.android.notifications.CategoryManager] / [com.espressonotify.android.notifications.LifecycleRecorder]
- * collaborators end-to-end against a real HTTP server (AND-2 / #816).
+ * collaborators end-to-end against a real HTTP server.
  *
  * Uses [MockWebServer] as the backend so requests/responses exercise the real
  * [com.espressonotify.android.transport.HttpTransport] wired by [EspressoNotify.initialize] — this is
- * what "make the SDK actually usable end-to-end" means for AND-2.
+ * what "make the SDK actually usable end-to-end" means.
  *
  * [register]() is intentionally NOT exercised here: it requires a live FCM token via
  * [com.espressonotify.android.messaging.FcmProvider], which depends on Firebase being initialized
@@ -37,18 +37,18 @@ import org.robolectric.annotation.Config
  * everything reachable through the facade without a live FCM token.
  *
  * Acceptance criteria:
- *  DF-1  identify() through EspressoNotify.devices reaches the mock backend (POST /v1/devices/identify).
- *  DF-2  identify() throws when the backend returns non-2xx (THROW contract, SH-5).
- *  DF-3  unregister() through EspressoNotify.devices reaches POST /v1/devices/unregister.
- *  DF-4  updateMetadata() through EspressoNotify.devices reaches PUT /v1/devices/metadata.
- *  DF-5  trackOpen() is silent — never throws — even when the backend 500s.
- *  DF-6  trackClick()/trackConversion() are silent and do not block the caller (non-suspend).
- *  DF-7  recordLifecycle() reaches POST /v1/devices/lifecycle with kind/from/to.
- *  DF-8  registerCategories() reaches GET /v1/notifications/categories and never throws on 500.
- *  DF-9  NotInitializedDevices: trackOpen/trackClick/trackConversion/recordLifecycle/
- *        registerCategories are no-ops (never throw) before initialize().
- *  DF-10 NotInitializedDevices: register/identify/unregister/updateMetadata throw
- *        IllegalStateException (not NPE) before initialize().
+ *  - identify() through EspressoNotify.devices reaches the mock backend (POST /v1/devices/identify).
+ *  - identify() throws when the backend returns non-2xx (THROW contract).
+ *  - unregister() through EspressoNotify.devices reaches POST /v1/devices/unregister.
+ *  - updateMetadata() through EspressoNotify.devices reaches PUT /v1/devices/metadata.
+ *  - trackOpen() is silent — never throws — even when the backend 500s.
+ *  - trackClick()/trackConversion() are silent and do not block the caller (non-suspend).
+ *  - recordLifecycle() reaches POST /v1/devices/lifecycle with kind/from/to.
+ *  - registerCategories() reaches GET /v1/notifications/categories and never throws on 500.
+ *  - NotInitializedDevices: trackOpen/trackClick/trackConversion/recordLifecycle/
+ *    registerCategories are no-ops (never throw) before initialize().
+ *  - NotInitializedDevices: register/identify/unregister/updateMetadata throw
+ *    IllegalStateException (not NPE) before initialize().
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -64,7 +64,7 @@ class DevicesFacadeTest {
      * Injected via the test-only [EspressoNotify.initialize] overload so that fire-and-forget
      * `scope.launch {}` calls inside [EventTracker] and [LifecycleRecorder] run eagerly on
      * the calling coroutine without relying on MockWebServer's real-thread timeout.
-     * This eliminates the timing race flagged in DF-5/DF-6/DF-7.
+     * This eliminates the timing race that made these tests flaky.
      */
     private val testDispatcher = UnconfinedTestDispatcher()
     private val testScope = TestScope(testDispatcher)
@@ -100,7 +100,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-1/DF-2 — identify()
+    // identify()
     // =========================================================================
 
     @Test
@@ -114,7 +114,7 @@ class DevicesFacadeTest {
         val recorded = server.takeRequest()
         assertEquals("/v1/devices/identify", recorded.path)
         val body = recorded.body.readUtf8()
-        // Assert that external_id is nested inside a "user" object (CONTRACT.md SH-4 §2).
+        // Assert that external_id is nested inside a "user" object.
         // A flat (non-nested) external_id would produce a silent 400 from the backend.
         assertTrue("body must contain a 'user' wrapper object, got: $body", body.contains("\"user\":{"))
         assertTrue("body must contain external_id inside user object, got: $body", body.contains("\"external_id\":\"user-42\""))
@@ -135,7 +135,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-3 — unregister()
+    // unregister()
     // =========================================================================
 
     @Test
@@ -151,7 +151,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-4 — updateMetadata()
+    // updateMetadata()
     // =========================================================================
 
     @Test
@@ -169,7 +169,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-5/DF-6 — trackOpen/trackClick/trackConversion are silent
+    // trackOpen/trackClick/trackConversion are silent
     // =========================================================================
 
     @Test
@@ -208,7 +208,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-7 — recordLifecycle()
+    // recordLifecycle()
     // =========================================================================
 
     @Test
@@ -230,7 +230,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-8 — registerCategories()
+    // registerCategories()
     // =========================================================================
 
     @Test
@@ -247,7 +247,7 @@ class DevicesFacadeTest {
     }
 
     // =========================================================================
-    // DF-9/DF-10 — NotInitializedDevices safe facade
+    // NotInitializedDevices safe facade
     // =========================================================================
 
     @Test

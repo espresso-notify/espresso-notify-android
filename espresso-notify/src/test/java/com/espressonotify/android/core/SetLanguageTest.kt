@@ -26,18 +26,18 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * i18n-11-languages T47 (I18N-50, C-27): `Devices.setLanguage` of the Android SDK follows the React Native and iOS one.
+ * `Devices.setLanguage` of the Android SDK follows the React Native and iOS one.
  *
- *  SL-1  A device this process registered sends the choice at once, as `language`, with the same metadata.
- *  SL-2  Before the first register the choice only waits; the register carries it.
- *  SL-3  The same choice twice sends one registration.
- *  SL-4  `null` forgets the choice: nothing is sent at once and the next register carries no `language`.
- *  SL-5  The language of the device never fills `language`: it goes in `metadata.locale` only.
- *  SL-6  After `unregister` (logout) and after `forgetDevice` no registration follows, and none names the earlier user.
- *  SL-7  After `identify` as another user the registration carries that user only.
- *  SL-8  A token rotation registers the new token with the choice.
- *  SL-9  A disabled SDK keeps the choice and sends nothing.
- *  SL-10 A text that is not a language tag throws and changes nothing; `pt_BR` is read as `pt-BR`.
+ *  - A device this process registered sends the choice at once, as `language`, with the same metadata.
+ *  - Before the first register the choice only waits; the register carries it.
+ *  - The same choice twice sends one registration.
+ *  - `null` forgets the choice: nothing is sent at once and the next register carries no `language`.
+ *  - The language of the device never fills `language`: it goes in `metadata.locale` only.
+ *  - After `unregister` (logout) and after `forgetDevice` no registration follows, and none names the earlier user.
+ *  - After `identify` as another user the registration carries that user only.
+ *  - A token rotation registers the new token with the choice.
+ *  - A disabled SDK keeps the choice and sends nothing.
+ *  - A text that is not a language tag throws and changes nothing; `pt_BR` is read as `pt-BR`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

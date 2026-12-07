@@ -21,7 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-03 AC1 and G-S20 through the public facade: after `identify`, `register` carries the user (it used to read an identity
+ * Through the public facade: after `identify`, `register` carries the user (it used to read an identity
  * manager that `identify` never updated), and after a restart of the SDK the user and the device id are still there before any
  * call is made.
  */

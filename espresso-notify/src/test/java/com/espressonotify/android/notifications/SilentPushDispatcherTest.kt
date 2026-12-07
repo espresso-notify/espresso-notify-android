@@ -9,20 +9,20 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The silent-push listener API and its short in-memory queue (NPA-01 AC1, AC3, AC4; NPA-45), on a fake clock.
+ * The silent-push listener API and its short in-memory queue, on a fake clock.
  *
  * feature: delivery.silent-push
  *
- *  SP-1   Two listeners are called once each with the notification id and the data.
- *  SP-2   A listener that throws does not stop the other one.
- *  SP-3   A closed handle is never called again.
- *  SP-4   Three events before any listener reach the first listener in arrival order.
- *  SP-5   The 11th event drops the oldest.
- *  SP-6   An event older than 60 s is never delivered, one just under it is.
- *  SP-7   The same message id twice is delivered once (notification id, else the FCM message id), with and without a listener.
- *  SP-8   A second listener registered later gets nothing from the queue.
- *  SP-9   The cap and the window are the shared constants.
- *  SP-10  The id is forgotten after the window, and still remembered exactly at it.
+ *  - Two listeners are called once each with the notification id and the data.
+ *  - A listener that throws does not stop the other one.
+ *  - A closed handle is never called again.
+ *  - Three events before any listener reach the first listener in arrival order.
+ *  - The 11th event drops the oldest.
+ *  - An event older than 60 s is never delivered, one just under it is.
+ *  - The same message id twice is delivered once (notification id, else the FCM message id), with and without a listener.
+ *  - A second listener registered later gets nothing from the queue.
+ *  - The cap and the window are the shared constants.
+ *  - The id is forgotten after the window, and still remembered exactly at it.
  */
 class SilentPushDispatcherTest {
 

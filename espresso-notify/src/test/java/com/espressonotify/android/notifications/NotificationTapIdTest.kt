@@ -27,18 +27,18 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * NSDK-02 AC5 and NSDK-04 AC1 for the Android tap (G-B2, G-N7). A notification the system drew from the push (a legacy push,
+ * For the Android tap. A notification the system drew from the push (a legacy push,
  * app in background) opens the launcher with the keys of `data` as String extras, where the first version read a Long and
- * dropped the `opened` event. The ids and the values come from the generated fixtures (AD-208).
+ * dropped the `opened` event. The ids and the values come from the generated fixtures.
  *
- *  TI-1  A String id extra (what a system-drawn tap puts, here with the SDK's proof) tracks `opened` once, with the id of the fixture.
- *  TI-2  A Long id extra (what the SDK puts) and an Int one track `opened` once.
- *  TI-3  The snake_case key is read as a String too, and the camelCase key wins when both are there.
- *  TI-4  An id that is no number, or a negative one, is not a notification of the SDK: no result, no event.
- *  TI-5  The same Intent handed twice (the Activity is recreated) reports `opened` once.
- *  SH-1  Two ids that differ only above 32 bits with the same tag are two notifications (the id was cut with `toInt()`).
- *  SH-2  The id of a notification above Int.MAX is the stable hash `NotificationFactory.systemId`, and the action receiver
- *        cancels that notification.
+ *  - A String id extra (what a system-drawn tap puts, here with the SDK's proof) tracks `opened` once, with the id of the fixture.
+ *  - A Long id extra (what the SDK puts) and an Int one track `opened` once.
+ *  - The snake_case key is read as a String too, and the camelCase key wins when both are there.
+ *  - An id that is no number, or a negative one, is not a notification of the SDK: no result, no event.
+ *  - The same Intent handed twice (the Activity is recreated) reports `opened` once.
+ *  - Two ids that differ only above 32 bits with the same tag are two notifications (the id was cut with `toInt()`).
+ *  - The id of a notification above Int.MAX is the stable hash `NotificationFactory.systemId`, and the action receiver
+ *    cancels that notification.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

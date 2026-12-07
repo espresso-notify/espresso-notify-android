@@ -17,14 +17,14 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for AND-32 / #892 — Android notification grouping & badge (D16).
+ * Unit tests for Android notification grouping & badge.
  *
  * Acceptance criteria:
- *  NG-1  Every individual notification is built with setGroup(GROUP_KEY).
- *  NG-2  The summary notification has setGroupSummary(true) and uses InboxStyle.
- *  NG-3  FCM data["collapse_key"] is used as the notification tag for replacement.
- *  NG-4  When collapse_key is absent, String(notificationId) is used as the tag.
- *  NG-5  DismissReceiver cancels the group summary when no active individual notifications remain.
+ *  - Every individual notification is built with setGroup(GROUP_KEY).
+ *  - The summary notification has setGroupSummary(true) and uses InboxStyle.
+ *  - FCM data["collapse_key"] is used as the notification tag for replacement.
+ *  - When collapse_key is absent, String(notificationId) is used as the tag.
+ *  - DismissReceiver cancels the group summary when no active individual notifications remain.
  *
  * ### Launcher badge
  * Android has no standard API for setting a launcher badge count. OEM-specific integrations
@@ -47,7 +47,7 @@ class NotificationGroupingTest {
         context.getSystemService(NotificationManager::class.java)
 
     // =========================================================================
-    // NG-1 — individual notification has setGroup(GROUP_KEY)
+    // Individual notification has setGroup(GROUP_KEY)
     // =========================================================================
 
     @Test
@@ -70,7 +70,7 @@ class NotificationGroupingTest {
     }
 
     // =========================================================================
-    // NG-2 — summary notification has setGroupSummary(true) and InboxStyle
+    // Summary notification has setGroupSummary(true) and InboxStyle
     // =========================================================================
 
     @Test
@@ -101,7 +101,7 @@ class NotificationGroupingTest {
     }
 
     // =========================================================================
-    // NG-3 — collapse_key from payload → used as notification tag
+    // collapse_key from payload → used as notification tag
     // =========================================================================
 
     @Test
@@ -128,7 +128,7 @@ class NotificationGroupingTest {
     }
 
     // =========================================================================
-    // NG-4 — when collapse_key absent, notificationId used as tag
+    // When collapse_key absent, notificationId used as tag
     // =========================================================================
 
     @Test
@@ -151,8 +151,8 @@ class NotificationGroupingTest {
     }
 
     // =========================================================================
-    // NG-5 — DismissReceiver cancels group summary when no active individual
-    //         notifications remain in the shade (AND-32 / #892 phantom-summary fix)
+    // DismissReceiver cancels group summary when no active individual
+    // notifications remain in the shade (phantom-summary fix)
     // =========================================================================
 
     /**

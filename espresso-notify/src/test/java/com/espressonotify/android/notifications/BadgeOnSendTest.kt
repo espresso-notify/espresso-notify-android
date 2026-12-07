@@ -22,7 +22,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Badge set or increment on send (NPA-43, Q2 decided 2026-12-02), with the push of `fcm_android_native_badge_increment.json`
+ * Badge set or increment on send, with the push of `fcm_android_native_badge_increment.json`
  * (`badge_increment` of 2 in the data map):
  *  - increments add up across pushes, and the sum is the number of the notification;
  *  - a push with `badge` overwrites the kept count, and the next increment continues from it;

@@ -55,30 +55,29 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * NPA-57 and NPA-58 (Q12 as amended by AD-299 and AD-300; spec P1 "Registration and metadata", criteria 19 to 25): a user switch
- * that fails leaves the device anonymous, and what is left of the previous user after the one pre-switch flush is deleted. The SDK
- * runs through its public facade over the durable queue, against a MockWebServer.
+ * A user switch that fails leaves the device anonymous, and what is left of the previous user after the one pre-switch
+ * flush is deleted. The SDK runs through its public facade over the durable queue, against a MockWebServer.
  *
  * feature: identity.identify
  * feature: identity.logout
  *
- *  FC-1   a switch that succeeds: the entry the server refused in the flush is deleted before the identify goes out; an event
- *         tracked during the identify stays, is not sent during it and goes after it.
- *  FC-2   a switch that fails (500 on every try, 403, metadata over 4096 bytes): after the last try one unregister, the identify
- *         error unchanged, the previous user gone, lifecycle from the previous user to none.
- *  FC-3   identify and unregister both fail: the mark holds only the push token; a new process sends one unregister and nothing
- *         of the previous user; a queue entry has no new field.
- *  FC-4   with the mark set the next identify tries the unregister first and goes on whatever it answers.
- *  FC-5   what clears the mark and what keeps it.
- *  FC-6   no timer: a day later nothing more was sent.
- *  FC-7   no push token: only the local identity is cleared, no mark.
- *  FC-8   the identify was committed but its answer lost: the next attempt sends no entry of the previous user.
- *  FC-9   a process killed during the switch, at three points.
- *  FC-10  an `app_opened` queued while one of the previous user is being flushed is kept.
- *  FC-11  `register` with another user is a switch; with no user or the same user it is not.
- *  FC-12  a switch refused by consent or by the disabled SDK.
- *  FC-13  the attempt of a new process goes before an identify called at once; a mark that does not name the stored token does
- *         not sign the stored user out; a register that links a user ends the mark of its token.
+ *  - a switch that succeeds: the entry the server refused in the flush is deleted before the identify goes out; an event
+ *    tracked during the identify stays, is not sent during it and goes after it.
+ *  - a switch that fails (500 on every try, 403, metadata over 4096 bytes): after the last try one unregister, the identify
+ *    error unchanged, the previous user gone, lifecycle from the previous user to none.
+ *  - identify and unregister both fail: the mark holds only the push token; a new process sends one unregister and nothing
+ *    of the previous user; a queue entry has no new field.
+ *  - with the mark set the next identify tries the unregister first and goes on whatever it answers.
+ *  - what clears the mark and what keeps it.
+ *  - no timer: a day later nothing more was sent.
+ *  - no push token: only the local identity is cleared, no mark.
+ *  - the identify was committed but its answer lost: the next attempt sends no entry of the previous user.
+ *  - a process killed during the switch, at three points.
+ *  - an `app_opened` queued while one of the previous user is being flushed is kept.
+ *  - `register` with another user is a switch; with no user or the same user it is not.
+ *  - a switch refused by consent or by the disabled SDK.
+ *  - the attempt of a new process goes before an identify called at once; a mark that does not name the stored token does
+ *    not sign the stored user out; a register that links a user ends the mark of its token.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -256,7 +255,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-1
     // -------------------------------------------------------------------------
 
     @Test
@@ -294,7 +292,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-2
     // -------------------------------------------------------------------------
 
     private fun assertSignedOut() {
@@ -374,7 +371,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-3
     // -------------------------------------------------------------------------
 
     @Test
@@ -408,7 +404,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-4
     // -------------------------------------------------------------------------
 
     @Test
@@ -440,7 +435,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-5
     // -------------------------------------------------------------------------
 
     @Test
@@ -532,7 +526,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-6
     // -------------------------------------------------------------------------
 
     @Test
@@ -555,7 +548,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-7
     // -------------------------------------------------------------------------
 
     @Test
@@ -575,7 +567,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-8
     // -------------------------------------------------------------------------
 
     @Test
@@ -597,7 +588,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-9
     // -------------------------------------------------------------------------
 
     @Test
@@ -657,7 +647,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-10
     // -------------------------------------------------------------------------
 
     @Test
@@ -686,7 +675,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-11
     // -------------------------------------------------------------------------
 
     @Test
@@ -783,7 +771,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-12
     // -------------------------------------------------------------------------
 
     @Test
@@ -854,7 +841,6 @@ class FailClosedSwitchTest {
     }
 
     // -------------------------------------------------------------------------
-    // FC-13
     // -------------------------------------------------------------------------
 
     @Test

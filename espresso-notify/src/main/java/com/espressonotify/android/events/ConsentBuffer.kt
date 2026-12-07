@@ -3,9 +3,9 @@ package com.espressonotify.android.events
 import java.util.concurrent.ConcurrentLinkedDeque
 
 /**
- * The calls made while consent is required and not given, held in memory and replayed in order when it is given (AND-29 / #886).
- * It holds at most [max] of them; a call over the cap is dropped. A user switch deletes the ones that were held when it started
- * (NPA-58): they are the previous user's and are never replayed.
+ * The calls made while consent is required and not given, held in memory and replayed in order when it is given.
+ * It holds at most [max] of them; a call over the cap is dropped. A user switch deletes the ones that were held when it started:
+ * they are the previous user's and are never replayed.
  */
 internal class ConsentBuffer(private val max: Int) {
 

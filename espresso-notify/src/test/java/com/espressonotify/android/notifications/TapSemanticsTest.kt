@@ -26,17 +26,17 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * PAR-18 and PAR-19: a tap on the body of a notification is one `opened` and no `clicked`; a tap on an action button is one
+ * A tap on the body of a notification is one `opened` and no `clicked`; a tap on an action button is one
  * `clicked` that carries the button's `action_id` and no `opened`. The expected `clicked` body is the contract fixture
  * `track_clicked_action.json`, which the backend generates from its own request struct.
  *
  * feature: tracking.tap-semantics
  *
- *  TS-1  A body tap sends exactly one request: `opened`, with no `action_id`.
- *  TS-2  A button on the broadcast path (the receiver) sends exactly one request: the fixture's `clicked` with `action_id`.
- *  TS-3  A button that opens the app (the launcher intent carries the action id) sends exactly one request, the same `clicked`.
- *  TS-4  An action id the server would refuse (empty, over 64 characters, a control character) sends the `clicked` without
- *        `action_id`, so the click still counts; 64 characters are sent whole.
+ *  - A body tap sends exactly one request: `opened`, with no `action_id`.
+ *  - A button on the broadcast path (the receiver) sends exactly one request: the fixture's `clicked` with `action_id`.
+ *  - A button that opens the app (the launcher intent carries the action id) sends exactly one request, the same `clicked`.
+ *  - An action id the server would refuse (empty, over 64 characters, a control character) sends the `clicked` without
+ *    `action_id`, so the click still counts; 64 characters are sent whole.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

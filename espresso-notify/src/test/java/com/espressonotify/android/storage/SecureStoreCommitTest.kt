@@ -10,16 +10,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Tests for [SharedPreferencesSecureStore.putCommit] (AND-21 / AND-20 spec §2).
+ * Tests for [SharedPreferencesSecureStore.putCommit].
  *
  * Acceptance criteria:
- *  SC-1  putCommit stores a value that can be read back via get().
- *  SC-2  putCommit returns true on success.
- *  SC-3  put() (async) stores a value readable via get().
- *  SC-4  putCommit overwrites a value written by put().
- *  SC-5  put() overwrites a value written by putCommit().
- *  SC-6  remove() removes values written by putCommit().
- *  SC-7  contains() returns true after putCommit().
+ *  - putCommit stores a value that can be read back via get().
+ *  - putCommit returns true on success.
+ *  - put() (async) stores a value readable via get().
+ *  - putCommit overwrites a value written by put().
+ *  - put() overwrites a value written by putCommit().
+ *  - remove() removes values written by putCommit().
+ *  - contains() returns true after putCommit().
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -29,7 +29,7 @@ class SecureStoreCommitTest {
 
     private fun store(): SharedPreferencesSecureStore = SharedPreferencesSecureStore(context)
 
-    // SC-1: putCommit stores a readable value
+    // putCommit stores a readable value
     @Test
     fun `SC-1 putCommit stores value readable by get`() {
         val s = store()
@@ -41,7 +41,7 @@ class SecureStoreCommitTest {
         )
     }
 
-    // SC-2: putCommit returns true on success
+    // putCommit returns true on success
     @Test
     fun `SC-2 putCommit returns true`() {
         val s = store()
@@ -49,7 +49,7 @@ class SecureStoreCommitTest {
         assertTrue("putCommit must return true on success", result)
     }
 
-    // SC-3: async put() stores a readable value
+    // Async put() stores a readable value
     @Test
     fun `SC-3 async put stores value readable by get`() {
         val s = store()
@@ -57,7 +57,7 @@ class SecureStoreCommitTest {
         assertEquals("async put value must be readable via get()", "uuid-1234", s.get("device_id"))
     }
 
-    // SC-4: putCommit overwrites value written by put()
+    // putCommit overwrites value written by put()
     @Test
     fun `SC-4 putCommit overwrites value written by async put`() {
         val s = store()
@@ -70,7 +70,7 @@ class SecureStoreCommitTest {
         )
     }
 
-    // SC-5: async put() overwrites value written by putCommit()
+    // Async put() overwrites value written by putCommit()
     @Test
     fun `SC-5 async put overwrites value written by putCommit`() {
         val s = store()
@@ -83,7 +83,7 @@ class SecureStoreCommitTest {
         )
     }
 
-    // SC-6: remove() removes values written by putCommit()
+    // remove() removes values written by putCommit()
     @Test
     fun `SC-6 remove removes value written by putCommit`() {
         val s = store()
@@ -95,7 +95,7 @@ class SecureStoreCommitTest {
         )
     }
 
-    // SC-7: contains() returns true after putCommit()
+    // contains() returns true after putCommit()
     @Test
     fun `SC-7 contains returns true after putCommit`() {
         val s = store()

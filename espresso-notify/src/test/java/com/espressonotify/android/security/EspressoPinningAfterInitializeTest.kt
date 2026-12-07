@@ -22,17 +22,17 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * NV-38 (security-audit-fixes-2026-11 T21): pinning turned on after `initialize`.
+ * Pinning turned on after `initialize`.
  *
  * `EspressoPinning.enableEspressoPinning` and `configure` build a new client, but the transport kept the one it got at
  * initialize, so the app was told that pinning was active while every SDK request still went through the unpinned
  * client, and the `requirePinning` guard of that old client then let the request through because it only asked whether
  * pinning was active somewhere.
  *
- *  AP-1  The transport sends through the client that is current when the request is made, not the one it started with.
- *  AP-2  The guard of a client that is no longer the current one refuses its requests: requirePinning never lets a
- *        request through an unpinned client.
- *  AP-3  The client that is current still sends when pinning is active for its host (the guard is not over strict).
+ *  - The transport sends through the client that is current when the request is made, not the one it started with.
+ *  - The guard of a client that is no longer the current one refuses its requests: requirePinning never lets a
+ *    request through an unpinned client.
+ *  - The client that is current still sends when pinning is active for its host (the guard is not over strict).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

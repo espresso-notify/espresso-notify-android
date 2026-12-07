@@ -15,10 +15,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 
 /**
- * Expedited [CoroutineWorker] that downloads a rich push image and posts the notification
- * (AND-11 / #825 — D9).
+ * Expedited [CoroutineWorker] that downloads a rich push image and posts the notification.
  *
- * ## Why a worker? (D9 — limited onMessageReceived window)
+ * ## Why a worker? (limited onMessageReceived window)
  *
  * Firebase's [com.google.firebase.messaging.FirebaseMessagingService.onMessageReceived] has a
  * roughly 10-second execution window before the process may be killed by the OS. Downloading
@@ -44,7 +43,7 @@ import androidx.work.WorkerParameters
  * ## Input data keys
  *  - All entries of the FCM `data` map, plus `"image"` with the image URL.
  *
- * ## D18 — crash safety
+ * ## Crash safety
  *
  * [doWork] catches all exceptions and returns [Result.success] in all cases (the notification
  * is either displayed or silently dropped — never causes a crash). A failure here would appear
@@ -96,7 +95,7 @@ internal class RichNotificationWorker(
                     data.forEach { (k, v) -> if (v != null) putString(k, v) }
                     putString(KEY_IMAGE, imageUrl)
                     // The decision travels with the work: the app may leave the foreground before the worker runs, and the push
-                    // must show as it was decided on receipt (NPA-02 AC5).
+                    // must show as it was decided on receipt.
                     decision.toMap().forEach { (k, v) -> putString(k, v) }
                 }
                 .build()
@@ -119,7 +118,7 @@ internal class RichNotificationWorker(
     /**
      * What WorkManager shows while an expedited request runs as a foreground service, which it does below API 31 (Android 7
      * to 11, API 24 to 30). Without it WorkManager fails the work with "Expedited WorkRequests require a ListenableWorker to
-     * provide an implementation for getForegroundInfoAsync()" and the image push is never shown (G-S14, NSDK-02 AC11).
+     * provide an implementation for getForegroundInfoAsync()" and the image push is never shown.
      *
      * The notification is the SDK's own channel, quiet and ongoing, with the text of the push it is working on; the system
      * removes it when the work ends. From API 31 on the system runs the work as an expedited job and does not ask for it.
@@ -162,7 +161,7 @@ internal class RichNotificationWorker(
             NotificationFactory.post(ctx, dataMap, bitmap, ForegroundDecision.fromMap(inputData.keyValueMap))
             Result.success()
         } catch (t: Throwable) {
-            // D18: worker must never propagate — return success so WorkManager doesn't retry
+            // Worker must never propagate — return success so WorkManager doesn't retry
             EspressoLogger.sdkLog(LogLevel.ERROR, "RichNotificationWorker", "rich notification not shown (${EspressoLogger.describe(t)})")
             Result.success()
         }

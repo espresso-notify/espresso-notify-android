@@ -42,20 +42,20 @@ import java.util.concurrent.TimeUnit
 /**
  * feature: delivery.payload-rendering
  *
- * NSDK-02 AC3, AC4 and the legacy fallback of T27: what the Android SDK shows for the pushes the backend sends. Every push
- * here is a fixture the backend generates (`fcm_android_native_*`, `fcm_legacy_*`, AD-208) delivered to
+ * What the Android SDK shows for the pushes the backend sends. Every push
+ * here is a fixture the backend generates (`fcm_android_native_*`, `fcm_legacy_*`) delivered to
  * [EspressoMessagingService.onMessageReceived] as a [com.google.firebase.messaging.RemoteMessage], the way the FCM client
  * hands it over; the image is served from memory by the downloader's client.
  *
- *  PR-1  Full data-only push: one notification with the sent title and body, tagged with the collapse key, whose tap carries
- *        the `url`; `received` is reported once.
- *  PR-2  Full data-only push with an image: the work downloads it and the notification is a big picture.
- *  PR-3  Data-only push without image: shown at once, no download is scheduled.
- *  PR-4  Silent data-only push (no title, no body): nothing is posted, nothing is scheduled, no `received`.
- *  PR-4b A data-only push with a body and no title is shown with the body; with a title and no body, with the title; an empty
- *        string counts as missing. Only a push with neither is silent (NSDK-02 AC4, T99).
- *  PR-5  Legacy push (`notification` block, token registered as react-native): title, body and image come from the block.
- *  PR-6  Legacy push without image: shown with the block's text, not blank.
+ *  - Full data-only push: one notification with the sent title and body, tagged with the collapse key, whose tap carries
+ *    the `url`; `received` is reported once.
+ *  - Full data-only push with an image: the work downloads it and the notification is a big picture.
+ *  - Data-only push without image: shown at once, no download is scheduled.
+ *  - Silent data-only push (no title, no body): nothing is posted, nothing is scheduled, no `received`.
+ *  - A data-only push with a body and no title is shown with the body; with a title and no body, with the title; an empty
+ *    string counts as missing. Only a push with neither is silent.
+ *  - Legacy push (`notification` block, token registered as react-native): title, body and image come from the block.
+ *  - Legacy push without image: shown with the block's text, not blank.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

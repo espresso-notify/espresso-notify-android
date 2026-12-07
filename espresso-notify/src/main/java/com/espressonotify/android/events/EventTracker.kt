@@ -16,10 +16,10 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 
 /**
- * Records notification events to POST /v1/notifications/track (AND-2 / #816 wiring;
- * durable offline queue implemented in AND-22 / #836).
+ * Records notification events to POST /v1/notifications/track,
+ * through the durable offline queue.
  *
- * ### Contract (SDK_NATIVE_CONTRACT.md SH-4 §7)
+ * ### Contract
  * ```
  * POST /v1/notifications/track
  * {
@@ -29,34 +29,34 @@ import kotlin.random.Random
  * }
  * ```
  * Response: HTTP 204. Idempotent on `(notification_id, push_token, event)` — server-side
- * `ON CONFLICT DO NOTHING`. **SILENT best-effort** — never throws (SH-5).
+ * `ON CONFLICT DO NOTHING`. **SILENT best-effort** — never throws.
  *
- * ### AND-22: Offline queue
+ * ### Offline queue
  * When [context] is supplied (production), every track event is:
  *  1. Enqueued durably in [EventQueue] (file-backed, survives process death).
  *  2. A [EventQueueWorker] is enqueued with WorkManager (network constraint + exponential
  *     backoff) to drain the queue when connectivity is available.
  *
  * `received` and `dismissed` wait a random 0 to 30 s before they are due ([TrackBatcher.spreadDelayMs]) and go in batches
- * with the other delivery events (NSDK-04 AC7); the wait is written into the queue entry, so it survives the app being killed.
+ * with the other delivery events; the wait is written into the queue entry, so it survives the app being killed.
  * Device lifecycle events (`permission`, `subscription`, `identity`) take the same queue with an own `event_id` ([trackLifecycle]).
  *
  * ONLY silent events (track*) are queued. Mutation operations (register/identify/unregister/
- * updateMetadata) are NOT queued — they throw on failure per SH-5 contract.
+ * updateMetadata) are NOT queued — they throw on failure per the contract.
  *
  * When [context] is null (injected in tests), events are sent directly via [transport]
  * (original behaviour — no WorkManager dependency in unit tests).
  *
  * ### influenced_open / app_opened
- * Emitted in AND-17 (#831) via [trackAppOpened]. Posts
+ * Emitted via [trackAppOpened]. Posts
  * `{event:"app_opened", notification_id:0, push_token}` — server correlates via push_token
- * within a 30-minute window (#722). Silent, fire-and-forget.
+ * within a 30-minute window. Silent, fire-and-forget.
  *
  * @param transport HTTP transport — injected for testability.
  * @param store     [SecureStore] — used to read the last-seen push token.
  * @param scope     [CoroutineScope] used to launch the fire-and-forget POST. Tests inject a
  *                  [kotlinx.coroutines.test.TestScope] so `runTest` drives completion.
- * @param onError   Optional callback invoked with any transport error. Must never throw (D18).
+ * @param onError   Optional callback invoked with any transport error. Must never throw.
  * @param context   Application context for [EventQueue] and [EventQueueWorker]. When null
  *                  (test-only), events are sent directly via [transport] (no queue, no spread).
  * @param clock     The time in epoch ms; a test replaces it.
@@ -86,7 +86,7 @@ internal class EventTracker(
 
     /**
      * Counts [write], a job that records an event of the device, among the ones [awaitWrites] waits for: a user switch must see
-     * every event asked before it (NPA-58).
+     * every event asked before it.
      */
     fun noteWrite(write: Job) {
         writes.add(write)
@@ -101,7 +101,7 @@ internal class EventTracker(
 
     /**
      * Records that the user tapped an action button on a notification: a `clicked` event that carries the button's [actionId] as
-     * `action_id` (PAR-16, PAR-19). The server refuses an event whose `action_id` is empty, longer than 64 characters or holds a
+     * `action_id`. The server refuses an event whose `action_id` is empty, longer than 64 characters or holds a
      * control or format character, and then stores nothing, so such an id is left out and the click still counts. A tap on the
      * body of the notification is [trackOpen], never this.
      */
@@ -112,9 +112,9 @@ internal class EventTracker(
     fun trackConverted(notificationId: Long) = track(notificationId = notificationId, event = "converted")
 
     /**
-     * Records that a data-only FCM message was received by the device (AND-16 / #718, D9).
+     * Records that a data-only FCM message was received by the device.
      *
-     * **D9 honest limits**: this event fires reliably ONLY when the backend sends a data-only
+     * **Honest limits**: this event fires reliably ONLY when the backend sends a data-only
      * message with `AndroidConfig.priority=HIGH`. Notification-type messages bypass
      * [com.google.firebase.messaging.FirebaseMessagingService.onMessageReceived] entirely when
      * the app is in the background. Additionally, Doze and App-Standby may defer delivery of
@@ -125,7 +125,7 @@ internal class EventTracker(
         track(notificationId = notificationId, event = "received")
 
     /**
-     * Records that the user dismissed a notification (AND-16 / #740).
+     * Records that the user dismissed a notification.
      *
      * Fires when the user swipes a notification away or taps "Clear All" in the notification
      * shade. Does NOT fire on tap (the content-intent path handles that). This is the Android
@@ -136,16 +136,16 @@ internal class EventTracker(
         track(notificationId = notificationId, event = "dismissed")
 
     /**
-     * Records an influenced-open (app_opened) event for server-side correlation (AND-17 / #831).
+     * Records an influenced-open (app_opened) event for server-side correlation.
      *
      * Posts `{ "notification_id": 0, "event": "app_opened", "push_token": "<token>" }` to
-     * `POST /v1/notifications/track`. The backend (#722) correlates the event against the
+     * `POST /v1/notifications/track`. The backend correlates the event against the
      * most recent notification delivered to this device within the last 30 minutes, and
      * inserts an `influenced_open` record if a match is found.
      *
-     * **`notification_id: 0` is the sentinel convention** (SH-4 / SDK_NATIVE_CONTRACT.md). The
+     * **`notification_id: 0` is the sentinel convention**. The
      * backend branches on `event == "app_opened"` BEFORE validating `notification_id`
-     * (`notification_controller.go`) — any value is accepted, but 0 is the standard.
+     * — any value is accepted, but 0 is the standard.
      *
      * The client NEVER computes or sends a window, timestamp, or the actual matched
      * notification_id — correlation is purely server-side. Silent, fire-and-forget.
@@ -154,8 +154,8 @@ internal class EventTracker(
 
     /**
      * Records a business event of the app ("signed_up", "order.completed"): it drives journeys (triggers, waits, goals) and is
-     * never counted on a notification (NSDK-04 AC8). The name must pass [isValidCustomEventName]; an invalid one sends nothing.
-     * The event carries a unique `event_id`, so a retry does not count twice (AC9). Silent, fire-and-forget.
+     * never counted on a notification. The name must pass [isValidCustomEventName]; an invalid one sends nothing.
+     * The event carries a unique `event_id`, so a retry does not count twice. Silent, fire-and-forget.
      */
     fun trackEvent(name: String) {
         if (!isValidCustomEventName(name)) return
@@ -164,7 +164,7 @@ internal class EventTracker(
 
     /**
      * Queues a device lifecycle event (`permission`, `subscription`, `identity`) for `POST /v1/devices/lifecycle` with a unique
-     * `event_id`, so a retry after a lost answer does not count twice (NSDK-04 AC9). Returns `false` when there is no queue
+     * `event_id`, so a retry after a lost answer does not count twice. Returns `false` when there is no queue
      * (the unit-test path), and the caller sends the event directly; `true` when the event was queued, or dropped because the
      * device has no push token yet (the server would refuse it). Never throws.
      */
@@ -198,13 +198,13 @@ internal class EventTracker(
     // -------------------------------------------------------------------------
 
     /**
-     * Enqueues a track event durably (AND-22) when a [context] is available, or sends
+     * Enqueues a track event durably when a [context] is available, or sends
      * it directly via [transport] in the test path (context=null).
      *
-     * Never throws — any exception is forwarded to [onError] and swallowed (SH-5 / D18).
+     * Never throws — any exception is forwarded to [onError] and swallowed.
      */
     private fun track(notificationId: Long, event: String, eventId: String? = null, actionId: String? = null) {
-        // A delivery event names a notification, and the server numbers them from 1: an id of 0 or less can only be refused (G-B4).
+        // A delivery event names a notification, and the server numbers them from 1: an id of 0 or less can only be refused.
         if (event != "app_opened" && event in EventQueue.DELIVERY_EVENTS && notificationId < 1) {
             EspressoLogger.sdkLog(com.espressonotify.android.core.LogLevel.WARN, "EventTracker", "a $event event without a notification id was not tracked")
             return
@@ -224,7 +224,7 @@ internal class EventTracker(
 
                 val q = queue
                 if (q != null) {
-                    // AND-22: enqueue durably and schedule a WorkManager drain. A received or dismissed report is not due
+                    // Enqueue durably and schedule a WorkManager drain. A received or dismissed report is not due
                     // until its random spread has passed, so a crowd of devices does not report in the same second.
                     val spread = if (event in TrackBatcher.SPREAD_EVENTS) TrackBatcher.spreadDelayMs(random) else 0L
                     q.enqueue(if (spread > 0) entry.copy(notBefore = entry.createdAt + spread) else entry)
@@ -235,7 +235,7 @@ internal class EventTracker(
                         path = EspressoApi.TRACK,
                         bodyJson = entry.requestBody(pushToken),
                         op = "track",
-                        throwOnError = false, // SILENT best-effort — SH-5
+                        throwOnError = false, // SILENT best-effort
                     )
                 }
             } catch (t: Throwable) {

@@ -21,26 +21,25 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for "received" event tracking wired in [EspressoMessagingService.onMessageReceived]
- * (AND-16 / #830, #718, D9).
+ * Unit tests for "received" event tracking wired in [EspressoMessagingService.onMessageReceived].
  *
  * These tests call [trackReceivedFromData] — the package-internal function extracted from
  * [EspressoMessagingService.onMessageReceived] — which IS the real production code path (not a
  * mirrored test helper copy). A regression in the wiring inside [onMessageReceived] (e.g.
- * removing the [trackReceivedFromData] call) would immediately fail TC-REC-1 through TC-REC-5
+ * removing the [trackReceivedFromData] call) would immediately fail these tests
  * because the production function under test would no longer be called.
  *
- * D9 honest limits (document, don't fake):
+ * Honest limits (document, don't fake):
  *  - "received" fires reliably ONLY for data-only messages with AndroidConfig.priority=HIGH.
  *  - Notification-type messages bypass onMessageReceived entirely when the app is in background.
  *  - Doze and App-Standby may defer delivery of data messages — "received" may undercount.
  *
  * Acceptance criteria:
- *  TC-REC-1  Data-only message with notificationId key enqueues "received" POST to /v1/notifications/track.
- *  TC-REC-2  Data-only message with notification_id fallback key enqueues "received" POST.
- *  TC-REC-3  Message with no notification ID key is a no-op — no "received" event posted.
- *  TC-REC-4  Empty data map does not post "received" (empty-data guard in trackReceivedFromData).
- *  TC-REC-5  "received" payload includes push_token from store.
+ *  - Data-only message with notificationId key enqueues "received" POST to /v1/notifications/track.
+ *  - Data-only message with notification_id fallback key enqueues "received" POST.
+ *  - Message with no notification ID key is a no-op — no "received" event posted.
+ *  - Empty data map does not post "received" (empty-data guard in trackReceivedFromData).
+ *  - "received" payload includes push_token from store.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -78,7 +77,7 @@ class ReceivedTrackingTest {
     }
 
     // =========================================================================
-    // TC-REC-1 — data-only message with notificationId → received POST
+    // data-only message with notificationId → received POST
     // =========================================================================
 
     @Test
@@ -99,7 +98,7 @@ class ReceivedTrackingTest {
         }
 
     // =========================================================================
-    // TC-REC-2 — data-only message with notification_id fallback key → received POST
+    // data-only message with notification_id fallback key → received POST
     // =========================================================================
 
     @Test
@@ -119,7 +118,7 @@ class ReceivedTrackingTest {
         }
 
     // =========================================================================
-    // TC-REC-3 — no notification ID key → no received POST
+    // No notification ID key → no received POST
     // =========================================================================
 
     @Test
@@ -134,7 +133,7 @@ class ReceivedTrackingTest {
         }
 
     // =========================================================================
-    // TC-REC-4 — empty data map → skip entirely
+    // Empty data map → skip entirely
     // =========================================================================
 
     @Test
@@ -148,7 +147,7 @@ class ReceivedTrackingTest {
         }
 
     // =========================================================================
-    // TC-REC-5 — received payload includes push_token from store
+    // Received payload includes push_token from store
     // =========================================================================
 
     @Test

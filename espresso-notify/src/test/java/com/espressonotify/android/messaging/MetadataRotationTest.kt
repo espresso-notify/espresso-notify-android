@@ -25,17 +25,17 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * PAR-11, SDK half: the app's metadata survives a token rotation. A recording fake server keeps what the backend keeps (a
+ * SDK half: the app's metadata survives a token rotation. A recording fake server keeps what the backend keeps (a
  * `PUT /v1/devices/metadata` replaces the object; a register of a `device_id` it already holds merges the incoming metadata per
- * top-level key and removes a key sent as null, PAR-07, PAR-08), so the SDK's rotation request must carry the `device_id` of the
+ * top-level key and removes a key sent as null), so the SDK's rotation request must carry the `device_id` of the
  * registration and nothing that would erase an app key.
  *
  * feature: metadata.register-merge
  *
- *  MR-1  register, `updateMetadata`, then a token rotation: the stored metadata still holds every `updateMetadata` key.
- *  MR-2  The rotation request carries the `device_id` of the first register, a new `pushToken`, and in `metadata` only the
- *        automatic fields: no app key, and no value sent as null.
- *  MR-3  The `updateMetadata` request is the body of the `metadata_update` fixture (the replace call is not changed).
+ *  - register, `updateMetadata`, then a token rotation: the stored metadata still holds every `updateMetadata` key.
+ *  - The rotation request carries the `device_id` of the first register, a new `pushToken`, and in `metadata` only the
+ *    automatic fields: no app key, and no value sent as null.
+ *  - The `updateMetadata` request is the body of the `metadata_update` fixture (the replace call is not changed).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

@@ -31,20 +31,20 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-04 AC7 and AC9 (G-S4, G-29): `received` and `dismissed` events go in batches through
+ * `received` and `dismissed` events go in batches through
  * `POST /v1/notifications/track/batch` with a random spread of up to 30 seconds, a lone event goes to the single route, a
  * server without the batch route is served by single requests, and the device lifecycle events take the queue. The batch body
- * and the per-event answer are the contract fixtures `track_batch_request.json` and `track_batch_response.json` (AD-208).
+ * and the per-event answer are the contract fixtures `track_batch_request.json` and `track_batch_response.json`.
  *
- *  TB-1  Three due delivery events are one request whose body is the fixture's first three events (no `event_id`).
- *  TB-2  45 events go as 20, 20 and 5; 21 events as 20 and one single request.
- *  TB-3  Events that are not batched (`converted`, `app_opened`, custom) each go to the single route.
- *  TB-4  The spread is a random 0 up to 30 s: `received` and `dismissed` wait it, `opened` and `clicked` do not.
- *  TB-5  A bare 404 on the batch route sends the events one by one and stops asking for the batch route; a 404
- *        `unknown_device` is a refusal, not a missing route.
- *  TB-6  The fixture's answer rejects the fifth event `invalid_event`: it is dropped, the other four are delivered.
- *  TB-7  A `rate_limited` rejection with `retry_after` keeps the event; a whole batch that fails keeps all of them.
- *  TB-8  A device lifecycle event is queued with an `event_id` and not posted; without a queue it is posted at once.
+ *  - Three due delivery events are one request whose body is the fixture's first three events (no `event_id`).
+ *  - 45 events go as 20, 20 and 5; 21 events as 20 and one single request.
+ *  - Events that are not batched (`converted`, `app_opened`, custom) each go to the single route.
+ *  - The spread is a random 0 up to 30 s: `received` and `dismissed` wait it, `opened` and `clicked` do not.
+ *  - A bare 404 on the batch route sends the events one by one and stops asking for the batch route; a 404
+ *    `unknown_device` is a refusal, not a missing route.
+ *  - The fixture's answer rejects the fifth event `invalid_event`: it is dropped, the other four are delivered.
+ *  - A `rate_limited` rejection with `retry_after` keeps the event; a whole batch that fails keeps all of them.
+ *  - A device lifecycle event is queued with an `event_id` and not posted; without a queue it is posted at once.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

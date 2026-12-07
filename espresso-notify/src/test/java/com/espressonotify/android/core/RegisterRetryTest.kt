@@ -34,17 +34,17 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-03 AC5 through the public facade and the token rotation: `register` and `identify` retry a failure that can pass,
+ * Through the public facade and the token rotation: `register` and `identify` retry a failure that can pass,
  * with the answers of the contract fixtures (a 429 with `Retry-After`, a 403 identity refusal), and give up on one that
  * cannot. The retry rules themselves are in [com.espressonotify.android.transport.RetryTest].
  *
- *  RR-1  register answered 503, 503, 200: three requests, and the call returns.
- *  RR-2  register answered 429 with `Retry-After: 30`: the wait before the second try honors it.
- *  RR-3  register answered 403: one request, a typed error.
- *  RR-4  register answered 500 every time: six requests, then a typed error.
- *  RR-5  identify answered 500, 200: two identify requests, and the call returns.
- *  RR-6  identify answered 403 `identity_verification_failed`: one request, a typed error.
- *  RR-7  a token rotation retries its register and its identify.
+ *  - register answered 503, 503, 200: three requests, and the call returns.
+ *  - register answered 429 with `Retry-After: 30`: the wait before the second try honors it.
+ *  - register answered 403: one request, a typed error.
+ *  - register answered 500 every time: six requests, then a typed error.
+ *  - identify answered 500, 200: two identify requests, and the call returns.
+ *  - identify answered 403 `identity_verification_failed`: one request, a typed error.
+ *  - a token rotation retries its register and its identify.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -145,7 +145,7 @@ class RegisterRetryTest {
         } catch (e: EspressoHttpException) {
             assertEquals(500, e.status)
         }
-        // sdk-parity T48: the number of tries is read from the shared constants (retry.attempts is 6), not a literal.
+        // The number of tries is read from the shared constants (retry.attempts is 6), not a literal.
         val attempts = ParityConstants.int("retry.attempts")
         assertEquals(attempts, count("/v1/devices/register"))
         assertEquals(attempts - 1, waits.size)

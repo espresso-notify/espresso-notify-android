@@ -9,11 +9,11 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [RichNotificationWorker] (AND-11 / #825 — D9 expedited worker).
+ * Unit tests for [RichNotificationWorker] (expedited worker).
  *
  * Acceptance criteria:
- *  TC-RNW-1  enqueue() does not throw (WorkManager wired correctly).
- *  TC-RNW-2  enqueue() with bad image URL does not throw (graceful — image fetch is best-effort).
+ *  - enqueue() does not throw (WorkManager wired correctly).
+ *  - enqueue() with bad image URL does not throw (graceful — image fetch is best-effort).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
@@ -22,7 +22,7 @@ class RichNotificationWorkerTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
     // =========================================================================
-    // TC-RNW-1 — enqueue() does not throw
+    // enqueue() does not throw
     // =========================================================================
 
     @Test
@@ -41,7 +41,7 @@ class RichNotificationWorkerTest {
     }
 
     // =========================================================================
-    // TC-RNW-2 — enqueue() with bad image URL does not throw
+    // enqueue() with bad image URL does not throw
     // =========================================================================
 
     @Test
@@ -52,7 +52,7 @@ class RichNotificationWorkerTest {
         try {
             androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
         } catch (_: Exception) {
-            // Already initialized in TC-RNW-1
+            // Already initialized
         }
 
         val data = mapOf("notificationId" to "101", "title" to "Rich", "body" to "Body")

@@ -23,25 +23,25 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [EventTracker.trackAppOpened] — AND-17 / #831 (influenced_open).
+ * Unit tests for [EventTracker.trackAppOpened] (influenced_open).
  *
- * ### Contract (SH-4 / SDK_NATIVE_CONTRACT.md §app_opened sentinel)
+ * ### Contract
  * ```
  * POST /v1/notifications/track
  * { "notification_id": 0, "event": "app_opened", "push_token": "<token>" }
  * → 204 (triggers influenced-open correlation; not stored as event row)
  * ```
- * Backend branches on `event == "app_opened"` BEFORE validating notification_id
- * (`notification_controller.go`). `notification_id: 0` is the sentinel convention.
+ * Backend branches on `event == "app_opened"` BEFORE validating notification_id.
+ * `notification_id: 0` is the sentinel convention.
  *
  * ### Acceptance criteria
- *  TC-AO-1  trackAppOpened() POSTs to /v1/notifications/track.
- *  TC-AO-2  Payload event field is exactly "app_opened".
- *  TC-AO-3  Payload notification_id is 0 (sentinel convention).
- *  TC-AO-4  Payload includes push_token from the store.
- *  TC-AO-5  trackAppOpened() is a no-op (no HTTP call) when push_token is absent.
- *  TC-AO-6  trackAppOpened() never throws — SILENT best-effort (SH-5).
- *  TC-AO-7  Payload does NOT include "action" or "value" fields.
+ *  - trackAppOpened() POSTs to /v1/notifications/track.
+ *  - Payload event field is exactly "app_opened".
+ *  - Payload notification_id is 0 (sentinel convention).
+ *  - Payload includes push_token from the store.
+ *  - trackAppOpened() is a no-op (no HTTP call) when push_token is absent.
+ *  - trackAppOpened() never throws — SILENT best-effort.
+ *  - Payload does NOT include "action" or "value" fields.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -79,7 +79,7 @@ class AppOpenedTrackerTest {
     }
 
     // =========================================================================
-    // TC-AO-1  trackAppOpened() POSTs to /v1/notifications/track
+    // trackAppOpened() POSTs to /v1/notifications/track
     // =========================================================================
 
     @Test
@@ -95,7 +95,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-2  event field is "app_opened"
+    // Event field is "app_opened"
     // =========================================================================
 
     @Test
@@ -111,7 +111,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-3  notification_id is 0 (sentinel)
+    // notification_id is 0 (sentinel)
     // =========================================================================
 
     @Test
@@ -127,7 +127,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-4  push_token included from store
+    // push_token included from store
     // =========================================================================
 
     @Test
@@ -146,7 +146,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-5  no-op when push_token absent from store
+    // no-op when push_token absent from store
     // =========================================================================
 
     @Test
@@ -161,7 +161,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-6  SILENT best-effort — never throws
+    // SILENT best-effort — never throws
     // =========================================================================
 
     @Test
@@ -176,7 +176,7 @@ class AppOpenedTrackerTest {
         }
 
     // =========================================================================
-    // TC-AO-7  payload does NOT contain action or value fields
+    // Payload does NOT contain action or value fields
     // =========================================================================
 
     @Test

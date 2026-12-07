@@ -4,7 +4,7 @@ package com.espressonotify.android.messaging
  * Resolves the notification ID from FCM message data payloads.
  *
  * The backend may send the notification ID under either of two keys
- * (mirroring `index.ts:468-470`):
+ * (as the React Native SDK reads them):
  *  - `"notificationId"` — primary key (camelCase)
  *  - `"notification_id"` — fallback key (snake_case)
  *

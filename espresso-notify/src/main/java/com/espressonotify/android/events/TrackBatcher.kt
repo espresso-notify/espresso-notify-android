@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 
 /**
- * Sends delivery events in batches (NSDK-04 AC7, G-S4, G-29), the rules of the React Native batcher (`sdk/src/track-batch.ts`).
+ * Sends delivery events in batches, the rules of the React Native batcher.
  *
  * When a campaign reaches a million devices, each of them reports `received` (and later `dismissed`) within seconds of the
  * push, one request each. The server then takes a million requests at the moment the campaign goes out. Two rules flatten

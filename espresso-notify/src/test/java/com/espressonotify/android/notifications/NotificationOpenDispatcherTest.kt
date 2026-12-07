@@ -32,23 +32,23 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * NSDK-05 AC1, AC2, AC3 on the Android taps: the app's listener hears the tap on the notification and the action buttons with
+ * On the Android taps: the app's listener hears the tap on the notification and the action buttons with
  * the id, the payload, the `url`, the `actionId` and the reply, and the SDK opens the `url` only when asked and allowed. The
- * pushes are the generated `fcm_*` fixtures (AD-208): the SDK posts the notification and the test taps the Intents the
+ * pushes are the generated `fcm_*` fixtures: the SDK posts the notification and the test taps the Intents the
  * notification carries, the way the system does.
  *
- *  NO-1  Tap on a notification the SDK posted: id, payload, url; `actionId` and reply are null.
- *  NO-2  Tap on a notification the system drew from a legacy push (String extras): the same event; FCM's own keys are not in
- *        the payload.
- *  NO-3  Tap on an action button of the backend's category: `actionId` is its identifier, `clicked` is tracked, the link
- *        is not opened.
- *  NO-4  A text-input action hands the typed text to the listener.
- *  NO-5  With handleDeepLinks on and the link allowed, the link opens after the listeners ran.
- *  NO-6  A link that is not in the list, or whose scheme is never opened, does not open; the listener still gets the url.
- *  NO-7  With handleDeepLinks off (the default) nothing opens.
- *  NO-8  A tap that happened with no listener goes once to the first listener registered, not to the next.
- *  NO-9  A listener that throws stops neither the other listeners nor the `opened` event.
- *  NO-10 `close()` stops the delivery.
+ *  - Tap on a notification the SDK posted: id, payload, url; `actionId` and reply are null.
+ *  - Tap on a notification the system drew from a legacy push (String extras): the same event; FCM's own keys are not in
+ *    the payload.
+ *  - Tap on an action button of the backend's category: `actionId` is its identifier, `clicked` is tracked, the link
+ *    is not opened.
+ *  - A text-input action hands the typed text to the listener.
+ *  - With handleDeepLinks on and the link allowed, the link opens after the listeners ran.
+ *  - A link that is not in the list, or whose scheme is never opened, does not open; the listener still gets the url.
+ *  - With handleDeepLinks off (the default) nothing opens.
+ *  - A tap that happened with no listener goes once to the first listener registered, not to the next.
+ *  - A listener that throws stops neither the other listeners nor the `opened` event.
+ *  - `close()` stops the delivery.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

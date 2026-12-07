@@ -6,7 +6,7 @@ import com.espressonotify.android.core.EspressoNotify
 import com.espressonotify.android.core.LogLevel
 
 /**
- * What the app is told when the user taps a notification or one of its action buttons (NSDK-05 AC1, AC3; React Native
+ * What the app is told when the user taps a notification or one of its action buttons (React Native
  * `NotificationOpenedEvent`).
  *
  * @property notificationId The id of the notification.

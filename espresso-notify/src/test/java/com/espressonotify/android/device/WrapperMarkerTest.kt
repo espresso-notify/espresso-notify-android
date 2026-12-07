@@ -28,11 +28,11 @@ import org.robolectric.annotation.Config
  * register, and the register of a token rotation, carry its marker instead of `android-native`. The fixture of the backend names
  * the markers it accepts (`register_request.json`, `error_400_invalid_sdk.json`).
  *
- *  WM-1  A registrar given the marker `flutter` sends `sdk: flutter` and the rest of the fixture body unchanged.
- *  WM-2  An app that names no wrapper keeps `android-native`, through `initialize` and `devices.register`.
- *  WM-3  `EspressoConfig(wrapperSdk = "flutter")` makes `devices.register` send `sdk: flutter`.
- *  WM-4  A wrapper name the SDK does not know keeps `android-native`, so the server never answers 400 `invalid_sdk` for it.
- *  WM-5  The register of a token rotation carries the wrapper's marker too.
+ *  - A registrar given the marker `flutter` sends `sdk: flutter` and the rest of the fixture body unchanged.
+ *  - An app that names no wrapper keeps `android-native`, through `initialize` and `devices.register`.
+ *  - `EspressoConfig(wrapperSdk = "flutter")` makes `devices.register` send `sdk: flutter`.
+ *  - A wrapper name the SDK does not know keeps `android-native`, so the server never answers 400 `invalid_sdk` for it.
+ *  - The register of a token rotation carries the wrapper's marker too.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

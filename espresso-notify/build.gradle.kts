@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.vanniktech.publish)
-    // Dokka must be applied here so vanniktech can wire the -javadoc.jar task (AND-3 / #817)
+    // Dokka must be applied here so vanniktech can wire the -javadoc.jar task
     alias(libs.plugins.dokka)
 }
 
@@ -34,8 +34,8 @@ android {
     }
 
     buildTypes {
-        // Explicitly declare release so vanniktech can resolve the "release" variant (AND-3).
-        // minifyEnabled stays false — consumer app minifies; enabling here breaks keep rules (D6).
+        // Explicitly declare release so vanniktech can resolve the "release" variant.
+        // minifyEnabled stays false — consumer app minifies; enabling here breaks keep rules.
         release {
             isMinifyEnabled = false
             consumerProguardFiles("consumer-rules.pro")
@@ -61,7 +61,7 @@ android {
 }
 
 // A public declaration says so, and has its type written out: the public API is what the integrator compiles against and
-// what the binary compatibility validator locks (NSDK-08 AC2).
+// what the binary compatibility validator locks.
 kotlin {
     explicitApi()
 }
@@ -77,11 +77,11 @@ dependencies {
     // AndroidX core
     implementation(libs.core.ktx)
 
-    // AND-21: EncryptedSharedPreferences for Keystore-backed AES256-GCM storage
+    // EncryptedSharedPreferences for Keystore-backed AES256-GCM storage
     implementation(libs.security.crypto)
 
     // Activity: ComponentActivity and ActivityResultContracts are in the public signature of the permission request
-    // (AND-9 / #823), so the app sees them as api (NSDK-10 AC2).
+    // so the app sees them as api.
     api(libs.activity.ktx)
 
     // play-services-base (through firebase-messaging) drags in androidx.fragment 1.1.0, and the activity lint check
@@ -93,13 +93,13 @@ dependencies {
         }
     }
 
-    // Lifecycle: ProcessLifecycleOwner for foreground detection (AND-10)
+    // Lifecycle: ProcessLifecycleOwner for foreground detection
     implementation(libs.lifecycle.process)
 
-    // WorkManager: expedited workers for rich media download (AND-11)
+    // WorkManager: expedited workers for rich media download
     implementation(libs.workmanager)
 
-    // Play Integrity standard requests: EspressoNotify.attest() (NSDK-07 AC5). Only the thin adapter of the attest package uses it.
+    // Play Integrity standard requests: EspressoNotify.attest(). Only the thin adapter of the attest package uses it.
     implementation(libs.play.integrity)
 
     // FCM: api() so the consuming app can extend FirebaseMessagingService; required at runtime
@@ -109,19 +109,19 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
     testImplementation(libs.coroutines.test)
-    // MockWebServer for HttpTransport unit tests (AND-4 / #818)
+    // MockWebServer for HttpTransport unit tests
     testImplementation(libs.mockwebserver)
-    // Robolectric for DeviceInfoCollector unit tests (AND-5 / #819)
+    // Robolectric for DeviceInfoCollector unit tests
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
-    // WorkManager testing helpers: WorkManagerTestInitializer for unit tests (AND-11 / #825)
+    // WorkManager testing helpers: WorkManagerTestInitializer for unit tests
     testImplementation(libs.workmanager.testing)
 }
 
-// --- Maven Central (Central Portal) publish config (AND-3 / #817) ---
+// --- Maven Central (Central Portal) publish config ---
 mavenPublishing {
     // Explicit variant + javadoc/sources config — future-proofed against debug variant addition.
-    // Dokka 2.x renamed the HTML task to "dokkaGeneratePublicationHtml" (AND-3 / #817).
+    // Dokka 2.x renamed the HTML task to "dokkaGeneratePublicationHtml".
     configure(
         AndroidSingleVariantLibrary(
             javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
@@ -173,7 +173,7 @@ mavenPublishing {
     // In vanniktech 0.36.0 the SonatypeHost param was removed; Central Portal is the only target.
     publishToMavenCentral(automaticRelease = true)
 
-    // Signing applies only when the release keys are present (CI secrets, AND-27; never committed), so a build and
+    // Signing applies only when the release keys are present (CI secrets; never committed), so a build and
     // publishToMavenLocal work on a machine without them. Gradle exposes ORG_GRADLE_PROJECT_signingInMemoryKey as a project
     // property; the file based keys use the signing.* properties.
     if (project.hasProperty("signingInMemoryKey") || project.hasProperty("signing.keyId")) {
@@ -181,7 +181,7 @@ mavenPublishing {
     }
 }
 
-// NSDK-10 AC6 (T45): the manifest inside the AAR carries no comments. The AAR is a zip, and a comment in its manifest would be
+// The manifest inside the AAR carries no comments. The AAR is a zip, and a comment in its manifest would be
 // shipped to every app that merges it.
 val verifyAarManifest = tasks.register("verifyAarManifest") {
     val aar = tasks.named("bundleReleaseAar").flatMap { (it as org.gradle.api.tasks.bundling.AbstractArchiveTask).archiveFile }

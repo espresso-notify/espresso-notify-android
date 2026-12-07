@@ -36,33 +36,33 @@ import org.robolectric.shadows.ShadowLog
 import java.util.concurrent.TimeUnit
 
 /**
- * NSDK-03 AC4 and AC8 (G-B3, G-S19): the SDK sends the caller's `identityToken` as the top level `identity_token` on
+ * The SDK sends the caller's `identityToken` as the top level `identity_token` on
  * `register` with a user, `identify` and the erasure, and a `forgetDevice` the server answers 404 still clears the device.
- * The register body is read against the contract fixture (AD-208); identify and the erasure have no fixture, so their
+ * The register body is read against the contract fixture; identify and the erasure have no fixture, so their
  * expected bodies are built from the fixture's own token, device id and user.
  *
- *  IP-1   register with a user and a token: the fixture's body plus `identity_token`.
- *  IP-2   register with a user and no token: no `identity_token`.
- *  IP-3   identify with a token: `pushToken`, the nested user and `identity_token`.
- *  IP-4   identify without a token: no `identity_token`.
- *  IP-5   `EspressoNotify.devices.identify(..., identityToken)` reaches the wire.
- *  IP-6   a token rotation identifies the user again with the token it was given.
- *  IP-7   a logout forgets the token.
- *  IP-8   forgetDevice with a token: `DELETE /v1/devices` with `push_token`, `device_id` and `identity_token`.
- *  IP-9   forgetDevice without a token: no `identity_token`.
- *  IP-10  forgetDevice answered 404: no error, the identity, the token and the device id are cleared.
- *  IP-11  forgetDevice answered 403 `identity_verification_failed`: a typed error, and nothing is cleared.
- *  IP-12  forgetDevice answered 500: a typed error, and nothing is cleared.
- *  IP-13  the first load of the manager deletes the key an earlier SDK version kept its proof under.
- *  IP-14  register with a user: 401 `identity_token_expired` is renewed once and the repeat carries the new token.
- *  IP-15  identify: the same, and the renewed token is the one kept with the user.
- *  IP-16  identify with no provider: the 401 reaches the app, one request, the user is not remembered.
- *  IP-17  identify with a provider that throws: the 401 of the server reaches the app.
- *  IP-18  forgetDevice: renewed once, the repeat carries the new token, the device is cleared.
- *  IP-19  forgetDevice(externalId = ...) renews for that user when the SDK has no identified user (a restart).
- *  IP-20  a logout clears the token whatever the server answers.
- *  IP-21  a token rotation that meets an expired stored token renews it once.
- *  IP-22  no log line holds an identity token.
+ *  - register with a user and a token: the fixture's body plus `identity_token`.
+ *  - register with a user and no token: no `identity_token`.
+ *  - identify with a token: `pushToken`, the nested user and `identity_token`.
+ *  - identify without a token: no `identity_token`.
+ *  - `EspressoNotify.devices.identify(..., identityToken)` reaches the wire.
+ *  - a token rotation identifies the user again with the token it was given.
+ *  - a logout forgets the token.
+ *  - forgetDevice with a token: `DELETE /v1/devices` with `push_token`, `device_id` and `identity_token`.
+ *  - forgetDevice without a token: no `identity_token`.
+ *  - forgetDevice answered 404: no error, the identity, the token and the device id are cleared.
+ *  - forgetDevice answered 403 `identity_verification_failed`: a typed error, and nothing is cleared.
+ *  - forgetDevice answered 500: a typed error, and nothing is cleared.
+ *  - the first load of the manager deletes the key an earlier SDK version kept its proof under.
+ *  - register with a user: 401 `identity_token_expired` is renewed once and the repeat carries the new token.
+ *  - identify: the same, and the renewed token is the one kept with the user.
+ *  - identify with no provider: the 401 reaches the app, one request, the user is not remembered.
+ *  - identify with a provider that throws: the 401 of the server reaches the app.
+ *  - forgetDevice: renewed once, the repeat carries the new token, the device is cleared.
+ *  - forgetDevice(externalId = ...) renews for that user when the SDK has no identified user (a restart).
+ *  - a logout clears the token whatever the server answers.
+ *  - a token rotation that meets an expired stored token renews it once.
+ *  - no log line holds an identity token.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -151,7 +151,7 @@ class IdentityProofTest {
             identityToken = jwt,
         )
 
-        // The SDK merges the automatic fields under the app's metadata (PAR-06).
+        // The SDK merges the automatic fields under the app's metadata.
         val expected = ContractFixtures.withAutomaticMetadata(fixture).put("identity_token", jwt).toString()
         assertSameJson(expected, sent(), ignoring = setOf("carrier"))
     }

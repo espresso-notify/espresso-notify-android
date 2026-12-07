@@ -2,9 +2,9 @@ package com.espressonotify.android.transport
 
 /**
  * Abstraction over HTTP communication. Injected into all API callers so tests can
- * swap in a fake / MockWebServer-backed implementation (D11 / AND-4 / AND-24).
+ * swap in a fake / MockWebServer-backed implementation.
  *
- * Method semantics match the SDK's throw-vs-silent contract (SH-5):
+ * Method semantics match the SDK's throw-vs-silent contract:
  *  - [throwOnError] = true  → mutation endpoint (register/identify/unregister/updateMetadata/forgetDevice)
  *  - [throwOnError] = false → silent best-effort endpoint (track*, session, lifecycle, categories)
  */
@@ -51,7 +51,7 @@ internal interface Transport {
      * Executes an HTTP POST to [path] and returns both the status code and the response body.
      *
      * Used by endpoints that require parsing the response body (e.g. POST /v1/devices/register
-     * which may return a `signing_secret` field that must be persisted immediately — AND-6/#820).
+     * which may return a `signing_secret` field that must be persisted immediately).
      *
      * Semantics:
      *  - If [throwOnError] is true and the response is non-2xx, throws [EspressoHttpException]

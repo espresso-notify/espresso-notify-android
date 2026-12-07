@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * AND-21 (#835) — EncryptedSharedPreferences-backed [SecureStore].
+ * EncryptedSharedPreferences-backed [SecureStore].
  *
  * Opens an [androidx.security.crypto.EncryptedSharedPreferences] file backed by an Android
  * Keystore AES256-GCM MasterKey. If the Keystore is unavailable (e.g. emulators without
  * hardware security, devices with a wiped Keystore) it falls back to a plain private
- * SharedPreferences file so SDK operation is never blocked (graceful degradation per D18).
+ * SharedPreferences file so SDK operation is never blocked (graceful degradation).
  *
  * ### Encrypted keys stored
  * | Key                | Written by         | Sync?  | Sensitivity         |
@@ -20,16 +20,16 @@ import android.content.SharedPreferences
  * | `"perm_status"`    | ForegroundObserver | async  | non-PII flag        |
  * | `"categories"`     | CategoryManager    | async  | cached public JSON  |
  *
- * ### Synchronous commit for secrets (AND-21 spec §2)
+ * ### Synchronous commit for secrets
  * [putCommit] uses [SharedPreferences.Editor.commit] (blocking) rather than
  * [SharedPreferences.Editor.apply] (async). This guarantees that `signing_secret`
  * (returned exactly once by the server) and `push_token` survive a process death between
  * write and async flush. [put] continues to use `apply` for non-critical values.
  *
- * ### Wipe (AND-21 / #887)
+ * ### Wipe
  * [wipe] deletes the SharedPreferences file (not just clears keys) so the master-key
  * keyset stored inside the file is also removed. Callers that also need to delete the
- * Keystore signing-key alias (AND-23 / #837) must call into the signing module separately.
+ * Keystore signing-key alias must call into the signing module separately.
  * After [wipe] the store reopens lazily on the next operation. It keeps two entries: the opt-out of `disableSDK()` and the
  * unlink mark of a user switch.
  *
@@ -111,10 +111,10 @@ internal class SharedPreferencesSecureStore(private val context: Context) : Secu
      * preventing a corrupted or orphaned keyset from blocking future opens.
      *
      * After this call the store reopens lazily on the next [get]/[put]/[putCommit] call.
-     * Safe to call multiple times (idempotent). Never throws (D18).
+     * Safe to call multiple times (idempotent). Never throws.
      *
      * The opt-out of `disableSDK()` ([SecureStore.KEY_SDK_DISABLED]) survives the erase: it is written again into the new store.
-     * So does the unlink mark of a user switch ([SecureStore.KEY_UNLINK_PENDING]), which only the server's answer ends (NPA-57).
+     * So does the unlink mark of a user switch ([SecureStore.KEY_UNLINK_PENDING]), which only the server's answer ends.
      */
     override fun wipe() {
         val optedOut = runCatching { prefs.getString(SecureStore.KEY_SDK_DISABLED, null) == "true" }.getOrDefault(false)
@@ -139,9 +139,9 @@ internal class SharedPreferencesSecureStore(private val context: Context) : Secu
 
 /**
  * Plain [SharedPreferences]-backed [SecureStore] — the same storage class used as the
- * graceful fallback when EncryptedSharedPreferences is unavailable (AND-21 / #835).
+ * graceful fallback when EncryptedSharedPreferences is unavailable.
  *
- * Exposed as a package-visible concrete type so AND-21 tests can exercise the plain-
+ * Exposed as a package-visible concrete type so tests can exercise the plain-
  * SharedPreferences code path directly without needing to simulate a Keystore failure.
  *
  * Not for production use outside of the fallback path inside [SharedPreferencesSecureStore].

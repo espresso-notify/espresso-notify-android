@@ -24,8 +24,6 @@ import com.espressonotify.android.storage.SecureStore
  *
  * Marked `internal` in the SDK — returned by the `internal` [espressoPermissionLauncher] extension
  * function — callers only need it as an opaque handle to pass back to [requestPushPermission].
- *
- * AND-9 / #823.
  */
 public interface PermissionLauncher {
     /** Asks the system for [permission] (a `android.permission.*` name). */
@@ -108,7 +106,7 @@ public fun requestPushPermission(
 // =============================================================================
 
 /**
- * Manages push notification permission state for AND-9 (#823).
+ * Manages push notification permission state.
  *
  * ### getPermissionStatus()
  * Maps the Android permission model to [PermissionStatus]:
@@ -124,7 +122,7 @@ public fun requestPushPermission(
  * Returns an [Intent] for [Settings.ACTION_APP_NOTIFICATION_SETTINGS] so the caller
  * can open the system notification settings page for this app (deep-link for permanently denied).
  *
- * ### Foreground re-check (AND-10 / #824)
+ * ### Foreground re-check
  * This class is designed to be called from [ProcessLifecycleOwner] onStart to detect
  * permission changes that happen while the app is in the background (e.g. user revokes
  * permission in Settings). Changes trigger recordLifecycle('permission', old, new).
@@ -143,7 +141,7 @@ internal class PermissionManager(private val context: Context) {
          * [PermissionStatus.UNDETERMINED] (never asked) from [PermissionStatus.DENIED]
          * (asked and denied).
          *
-         * AND-10 (#824) reads this when recording lifecycle events.
+         * Reads this when recording lifecycle events.
          */
         internal const val KEY_PERMISSION_ASKED = "permission_asked"
     }
@@ -173,7 +171,7 @@ internal class PermissionManager(private val context: Context) {
         // without the SecureStore flag. Callers that track the "asked" state should use
         // getPermissionStatus(wasAsked: Boolean) instead.
         //
-        // In practice, AND-10 (#824) uses getPermissionStatus(wasAsked) with the persisted flag.
+        // In practice, the foreground check uses getPermissionStatus(wasAsked) with the persisted flag.
         // This no-arg overload is for one-shot checks where the full state isn't available.
         return PermissionStatus.UNDETERMINED
     }
@@ -242,17 +240,17 @@ internal class PermissionManager(private val context: Context) {
  * Handles the result of the POST_NOTIFICATIONS permission dialog.
  *
  * Extracted from [espressoPermissionLauncher] so this logic can be unit-tested without
- * a real Activity (CRITICAL AND-9 fix).
+ * a real Activity (CRITICAL fix).
  *
  * ### CRITICAL: KEY_PERMISSION_ASKED persistence
  * Persists [PermissionManager.KEY_PERMISSION_ASKED]="true" to [store] after the dialog fires
  * (regardless of whether the user granted or denied). This flag is required by:
  *  - [PermissionManager.getPermissionStatus] — to distinguish UNDETERMINED from DENIED.
- *  - AND-10 (#824) EspressoForegroundObserver — to report 'denied' for new denials via
+ *  - EspressoForegroundObserver — to report 'denied' for new denials via
  *    recordLifecycle('permission', ...).
  *
  * Without this flag, [PermissionManager.getPermissionStatus] (no-arg overload) returns
- * UNDETERMINED forever after a denial, breaking the AND-10 state machine.
+ * UNDETERMINED forever after a denial, breaking the state machine.
  *
  * @param granted   True if the user granted POST_NOTIFICATIONS, false if denied.
  * @param store     [SecureStore] instance used to persist [PermissionManager.KEY_PERMISSION_ASKED].
@@ -265,14 +263,14 @@ internal fun handlePermissionResult(
     onResult: ((PermissionStatus) -> Unit)?,
 ) {
     // Persist the "dialog was shown" flag so getPermissionStatus(wasAsked) works correctly.
-    // This is the fix for the CRITICAL UNDETERMINED-forever bug (AND-9 / #823).
+    // This is the fix for the CRITICAL UNDETERMINED-forever bug.
     store?.put(PermissionManager.KEY_PERMISSION_ASKED, "true")
 
     val status = if (granted) PermissionStatus.GRANTED else PermissionStatus.DENIED
     try {
         onResult?.invoke(status)
     } catch (t: Throwable) {
-        // D18: never re-throw from framework callbacks — forward to host's onError handler.
+        // Never re-throw from framework callbacks — forward to host's onError handler.
         EspressoLogger.reportError("PermissionManager", t, com.espressonotify.android.core.EspressoNotify.config?.onError)
     }
 }
@@ -305,14 +303,14 @@ internal fun handlePermissionResult(
  * }
  * ```
  *
- * ### D18 — Never throw
+ * ### Never throw
  * The [onResult] callback is wrapped in try/catch internally (via [handlePermissionResult]).
  * Exceptions in [onResult] are forwarded to [EspressoNotify.config.onError] but never re-thrown.
  *
- * ### KEY_PERMISSION_ASKED persistence (CRITICAL AND-9 fix)
+ * ### KEY_PERMISSION_ASKED persistence (CRITICAL fix)
  * After the system dialog fires, [handlePermissionResult] writes [PermissionManager.KEY_PERMISSION_ASKED]="true"
  * to [store]. This allows [PermissionManager.getPermissionStatus] to return DENIED (not UNDETERMINED)
- * on all subsequent calls, and allows AND-10 EspressoForegroundObserver to report 'denied' correctly.
+ * on all subsequent calls, and allows EspressoForegroundObserver to report 'denied' correctly.
  *
  * @param store     [SecureStore] instance for persisting the "asked" flag. Pass the same store
  *                  instance used by [PermissionManager] (typically the SDK's shared SecureStore).

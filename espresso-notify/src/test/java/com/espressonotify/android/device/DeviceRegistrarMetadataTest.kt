@@ -20,18 +20,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * PAR-06: a register sends `locale`, `timezone`, `app_version` and `os_version` inside the `metadata` object, with the app's own
+ * A register sends `locale`, `timezone`, `app_version` and `os_version` inside the `metadata` object, with the app's own
  * keys merged on top, as the other SDKs do. The expected body is the contract fixture `register_android_auto_metadata.json`.
  *
  * feature: metadata.auto-fields
  *
- *  MD-1  The body of a register with the app key `plan` is the fixture (the `sdk` marker is covered by RC-2).
- *  MD-2  An app key wins over an automatic key of the same name.
- *  MD-3  A register with no app metadata sends the four automatic fields, and the top-level fields stay.
- *  MD-4  An unknown app version leaves `app_version` out of the metadata.
- *  MD-5  An app key whose value is null is sent as null (the server removes the key).
- *  MD-6  A merged object of exactly 4096 bytes is sent; one byte more is refused before any request, even when the app's own
- *        keys alone are under the limit.
+ *  - The body of a register with the app key `plan` is the fixture (the `sdk` marker is covered by another test).
+ *  - An app key wins over an automatic key of the same name.
+ *  - A register with no app metadata sends the four automatic fields, and the top-level fields stay.
+ *  - An unknown app version leaves `app_version` out of the metadata.
+ *  - An app key whose value is null is sent as null (the server removes the key).
+ *  - A merged object of exactly 4096 bytes is sent; one byte more is refused before any request, even when the app's own
+ *    keys alone are under the limit.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

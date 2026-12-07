@@ -27,14 +27,14 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 
 /**
- * NSDK-02 AC10 and G-S23 for the image download: at most 4 MB, at most 10 seconds for the whole call, and a picture decoded
+ * For the image download: at most 4 MB, at most 10 seconds for the whole call, and a picture decoded
  * with `inSampleSize` so that it never costs more memory than a notification can show. Each failure ends in `null`, which the
  * worker turns into a notification without picture (see `RichNotificationWorkerRunTest`).
  *
- *  IL-1  The limits are the specified ones: 4 MB, 10 s call timeout.
- *  IL-2  A `Content-Length` over the limit is refused without reading a byte of the body.
- *  IL-3  A body of unknown length that never ends is read no further than the limit plus one buffer.
- *  IL-4  A picture is sampled down to at most 1024 pixels on its longest edge; a smaller one is left alone.
+ *  - The limits are the specified ones: 4 MB, 10 s call timeout.
+ *  - A `Content-Length` over the limit is refused without reading a byte of the body.
+ *  - A body of unknown length that never ends is read no further than the limit plus one buffer.
+ *  - A picture is sampled down to at most 1024 pixels on its longest edge; a smaller one is left alone.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE) // a real BitmapFactory: legacy mode decodes any bytes into a fake bitmap

@@ -19,17 +19,17 @@ import java.io.IOException
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * NSDK-04 AC11 (G-36, G-S4): the persisted queue is encrypted at rest and written atomically. A unit test has no Android
+ * The persisted queue is encrypted at rest and written atomically. A unit test has no Android
  * Keystore, so the file is sealed with the same [AesGcmCipher] the Keystore key feeds, given a software key.
  *
- *  ES-1  The file is not plain JSON and holds none of the event's text (token, user id, event name).
- *  ES-2  The queue reads back through another instance with the same key, and a different key reads nothing and removes the file.
- *  ES-3  A write that fails after the temp file is written leaves the previous queue byte for byte, and no temp file.
- *  ES-4  A cipher that fails on a write keeps the previous queue.
- *  ES-5  A temp file a crash left behind is never read, and the next write replaces it.
- *  ES-6  A plain queue of an earlier build is read without losing an entry and sealed at once.
- *  ES-7  Without a cipher nothing is written to disk, and the queue still works in memory; clear empties it.
- *  ES-8  clear removes the file and a leftover temp file.
+ *  - The file is not plain JSON and holds none of the event's text (token, user id, event name).
+ *  - The queue reads back through another instance with the same key, and a different key reads nothing and removes the file.
+ *  - A write that fails after the temp file is written leaves the previous queue byte for byte, and no temp file.
+ *  - A cipher that fails on a write keeps the previous queue.
+ *  - A temp file a crash left behind is never read, and the next write replaces it.
+ *  - A plain queue of an earlier build is read without losing an entry and sealed at once.
+ *  - Without a cipher nothing is written to disk, and the queue still works in memory; clear empties it.
+ *  - clear removes the file and a leftover temp file.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

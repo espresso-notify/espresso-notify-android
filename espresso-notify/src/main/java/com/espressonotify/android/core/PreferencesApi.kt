@@ -9,14 +9,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The notification preferences of the user of the device (NSDK-06 AC1, G-S7): which categories the user opted out of.
+ * The notification preferences of the user of the device: which categories the user opted out of.
  *
  * `getPreferences` is `POST /v1/preferences/query` and `setPreferences` is `POST /v1/preferences`, with the two values in the
  * body (never in a URL, which proxies and logs keep). The server answers only for a device that is linked to that user, so the
- * device must have been identified (or registered with a user) first. Both calls are mutation-class (SH-5): they **throw** on any
+ * device must have been identified (or registered with a user) first. Both calls are mutation-class: they **throw** on any
  * failure, and they send nothing while the SDK is disabled or waits for consent.
  *
- * The rules are those of the React Native SDK (`sdk/src/index.ts`, `getPreferences` and `setPreferences`): up to
+ * The rules are those of the React Native SDK (`getPreferences` and `setPreferences`): up to
  * [MAX_PREFERENCE_ITEMS] preferences per call, each category identifier 1 to [MAX_CATEGORY_IDENTIFIER_BYTES] UTF-8 bytes, anything
  * else throws before the call.
  *

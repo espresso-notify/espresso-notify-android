@@ -1,7 +1,7 @@
 package com.espressonotify.android.device
 
 /**
- * What is still pending of the user the device has when it switches to another one (NPA-58, Q12 as amended by AD-299 and AD-300).
+ * What is still pending of the user the device has when it switches to another one.
  * The SDK's own implementation is [com.espressonotify.android.events.QueuedUserEntries].
  */
 internal fun interface UserEntries {

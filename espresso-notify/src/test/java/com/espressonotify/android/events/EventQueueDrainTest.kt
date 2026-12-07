@@ -26,24 +26,24 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-04 AC4 to AC6 and AC9 (G-B4, D-18): one pass over the offline queue drops what the server refuses for good, keeps and
+ * One pass over the offline queue drops what the server refuses for good, keeps and
  * backs off what can pass, honors `Retry-After`, expires an event after three days, keeps a lifecycle 404 for three tries (the
  * race with the register of its token), gives the events a unique `event_id`, and sends through the transport it is given (the
- * signing transport of the foreground). Answers and the body of an event come from the contract fixtures (AD-208).
+ * signing transport of the foreground). Answers and the body of an event come from the contract fixtures.
  *
- *  QD-1   A 4xx other than 408 and 429 drops the event, and the events behind it are still sent.
- *  QD-2   408, 429, 500, 502 and 503 keep the event with one more attempt and a backoff.
- *  QD-3   A 429 with `Retry-After: 30` holds every queued event until then and ends the pass.
- *  QD-4   A network failure keeps the event and ends the pass.
- *  QD-5   A pass ends after three failures in a row.
- *  QD-6   An event older than three days is dropped unsent; one a minute short of three days is sent.
- *  QD-7   A lifecycle event answered 404 `unknown_device` is kept for three tries, then dropped; a track event is dropped at once.
- *  QD-8   A custom event goes with its `event_id` and no notification id; a lifecycle event with kind, from, to and `event_id`.
- *  QD-9   A delivery event is the body of the `track_request` fixture.
- *  QD-10  An event is sent with the push token the device has now, not the one it was queued with.
- *  QD-11  The requests go through the signer of the transport.
- *  QD-12 An event whose backoff has not ended waits, unless the pass is forced.
- *  QD-13 An entry of an earlier build (no creation time) is stamped, not expired.
+ *  - A 4xx other than 408 and 429 drops the event, and the events behind it are still sent.
+ *  - 408, 429, 500, 502 and 503 keep the event with one more attempt and a backoff.
+ *  - A 429 with `Retry-After: 30` holds every queued event until then and ends the pass.
+ *  - A network failure keeps the event and ends the pass.
+ *  - A pass ends after three failures in a row.
+ *  - An event older than three days is dropped unsent; one a minute short of three days is sent.
+ *  - A lifecycle event answered 404 `unknown_device` is kept for three tries, then dropped; a track event is dropped at once.
+ *  - A custom event goes with its `event_id` and no notification id; a lifecycle event with kind, from, to and `event_id`.
+ *  - A delivery event is the body of the `track_request` fixture.
+ *  - An event is sent with the push token the device has now, not the one it was queued with.
+ *  - The requests go through the signer of the transport.
+ *  - An event whose backoff has not ended waits, unless the pass is forced.
+ *  - An entry of an earlier build (no creation time) is stamped, not expired.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

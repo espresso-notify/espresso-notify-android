@@ -23,23 +23,23 @@ import java.util.UUID
  * Auto-collected device and app metadata sent to the backend on register.
  *
  * Geo fields (country/region/city) are intentionally absent — the server
- * resolves those server-side via MaxMind GeoIP from the client IP (SH-6).
+ * resolves those server-side via MaxMind GeoIP from the client IP.
  *
  * @property appVersion  App version string from [android.content.pm.PackageInfo.versionName].
  *                       Null when [android.content.pm.PackageManager] returns null
  *                       (e.g. some Robolectric test environments).
  * @property osVersion   Android version string from [Build.VERSION.RELEASE] (e.g. `"14"`, `"13"`).
  * @property timezone    IANA timezone identifier (e.g. `"America/Sao_Paulo"`).
- *                       Powers quiet-hours feature (#709). Obtained from [TimeZone.getDefault].
+ *                       Powers quiet-hours feature. Obtained from [TimeZone.getDefault].
  * @property language    BCP-47 language tag of the device (e.g. `"pt-BR"`, `"en-US"`).
  *                       Obtained from [Locale.getDefault().toLanguageTag()]. It is sent as `metadata.locale` and nowhere else:
  *                       the top-level `language` of a registration is the explicit choice of the app (`setLanguage`).
  * @property carrier     Name of the mobile network operator (`TelephonyManager.getNetworkOperatorName()`, no permission needed),
  *                       or `null` when the device reports none (Wi-Fi only, no SIM, an airplane-mode tablet).
  * @property deviceBrand Brand of the device ([Build.MANUFACTURER], e.g. `"samsung"`), trimmed and single-spaced,
- *                       or `null` when the device reports none (device-model COLL-04).
+ *                       or `null` when the device reports none.
  * @property deviceModel Model of the device ([Build.MODEL], e.g. `"Galaxy S23"`), trimmed and single-spaced,
- *                       or `null` when the device reports none (device-model COLL-04).
+ *                       or `null` when the device reports none.
  * @property deviceId    Stable, non-PII, per-install UUID stored in [SecureStore].
  *                       Generated at first launch; regenerated only on wipe/reinstall.
  *                       NEVER [android.provider.Settings.Secure.ANDROID_ID] or advertising ID.
@@ -56,7 +56,7 @@ internal data class DeviceInfo(
 ) {
     /**
      * Returns a new [DeviceInfo] where any non-null field in [overrides] replaces
-     * the auto-collected value. This mirrors `index.ts:443-456` override semantics:
+     * the auto-collected value (the override semantics of the React Native SDK):
      * developer-supplied values always win.
      */
     fun merge(overrides: DeviceInfoOverrides): DeviceInfo = copy(
@@ -92,19 +92,19 @@ internal data class DeviceInfoOverrides(
 // ---------------------------------------------------------------------------
 
 /**
- * Collects device and application metadata for the register/identify payload (AND-5 / #819).
+ * Collects device and application metadata for the register/identify payload.
  *
  * ### Fields collected
  * | Field        | Source                                          | Notes                           |
  * |--------------|-------------------------------------------------|---------------------------------|
  * | app_version  | [android.content.pm.PackageManager] versionName | null-safe via runCatching       |
  * | os_version   | [Build.VERSION.RELEASE]                         | always non-null                 |
- * | timezone     | [TimeZone.getDefault().id][TimeZone.getID]      | IANA format, powers #709        |
+ * | timezone     | [TimeZone.getDefault().id][TimeZone.getID]      | IANA format                     |
  * | language     | [Locale.getDefault().toLanguageTag]             | BCP-47 format                   |
  * | device_id    | [SecureStore] UUID (generate-once, persist)     | NEVER ANDROID_ID / advertising ID |
- * | carrier      | [android.telephony.TelephonyManager] operator   | null when none (NSDK-02 T92)    |
- * | device_brand | [Build.MANUFACTURER]                            | trimmed, single-spaced (COLL-04) |
- * | device_model | [Build.MODEL]                                   | trimmed, single-spaced (COLL-04) |
+ * | carrier      | [android.telephony.TelephonyManager] operator   | null when none |
+ * | device_brand | [Build.MANUFACTURER]                            | trimmed, single-spaced |
+ * | device_model | [Build.MODEL]                                   | trimmed, single-spaced |
  *
  * ### device_id stability
  * On first [collect] (or [deviceId]) the UUID is generated via [UUID.randomUUID] and
@@ -113,15 +113,15 @@ internal data class DeviceInfoOverrides(
  *
  * ### Geo omission
  * Country / region / city are NOT collected. The backend resolves geo server-side via
- * MaxMind from the client IP (SH-6). Developers who need to override geo can supply a
+ * MaxMind from the client IP. Developers who need to override geo can supply a
  * `metadata.country` key via [DeviceInfoOverrides] and the metadata update path.
  *
  * ### Override semantics
  * Call `DeviceInfo.merge(overrides)` with a [DeviceInfoOverrides] populated from the
  * developer's [com.espressonotify.android.core.EspressoConfig] to apply overrides. Developer
- * values always win over auto-collected values (mirrors `index.ts:443-456`).
+ * values always win over auto-collected values (as in the React Native SDK).
  *
- * AND-21 (#835) DONE: [store] is [com.espressonotify.android.storage.SharedPreferencesSecureStore],
+ * [store] is [com.espressonotify.android.storage.SharedPreferencesSecureStore],
  *   which opens EncryptedSharedPreferences backed by an Android Keystore AES256-GCM MasterKey.
  *   device_id is encrypted at rest. Graceful fallback to plain SharedPreferences when the
  *   Keystore is unavailable.
@@ -170,7 +170,7 @@ internal class DeviceInfoCollector(
     fun collect(): DeviceInfo = DeviceInfo(
         appVersion = collectAppVersion(),
         osVersion = Build.VERSION.RELEASE,
-        timezone = TimeZone.getDefault().id,          // IANA, e.g. "America/Sao_Paulo" — powers #709
+        timezone = TimeZone.getDefault().id,          // IANA, e.g. "America/Sao_Paulo"
         language = Locale.getDefault().toLanguageTag(), // BCP-47, e.g. "pt-BR"
         deviceId = deviceId(),
         carrier = collectCarrier(),
@@ -221,7 +221,7 @@ internal class DeviceInfoCollector(
      * The brand of the device: [Build.MANUFACTURER] (e.g. `"samsung"`), trimmed, with a single space between the
      * words and cut to the 50 characters the server keeps. `null` when the device reports nothing.
      *
-     * The personal name the person gave the device is NEVER read (device-model DVM-07): it is personal data.
+     * The personal name the person gave the device is NEVER read: it is personal data.
      */
     private fun collectDeviceBrand(): String? = normalizeDeviceText(Build.MANUFACTURER)?.take(MAX_BRAND_CHARS)
 
@@ -258,7 +258,7 @@ internal class DeviceInfoCollector(
 }
 
 // ---------------------------------------------------------------------------
-// Time zone and locale of the device (NPA-49)
+// Time zone and locale of the device
 // ---------------------------------------------------------------------------
 
 /**

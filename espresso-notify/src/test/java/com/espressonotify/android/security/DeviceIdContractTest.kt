@@ -48,21 +48,21 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * NPA-12 (Q22, AD-295, AD-296, AD-298): the device id on the wire.
+ * The device id on the wire.
  *
  * The wire shapes are the generated contract fixtures `register_request`, `register_request_signed` and
  * `error_403_device_mismatch`. The SDK runs as an app wires it (`initialize` with `signingEnabled`, the real
  * KeystoreRequestSigner and HttpTransport) over a software key made on first use, because a unit test has no Android Keystore.
  *
- *  DI-1  The register body is read against `register_request`: every field is one of the fixture's, and the device id is a
- *        text of 1 to 128 characters, the same on every register
- *  DI-2  The signed register is read against `register_request_signed`: the five X-KM-* headers of the fixture, X-KM-Device-Id
- *        is the body's device_id, the canonical string the SDK builds from the raw body of the fixture is the fixture's and its
- *        signature verifies with the public key of its body; the SDK's own signed register verifies the same way
- *  DI-3  403 `device_mismatch` (`error_403_device_mismatch`) keeps the generic [EspressoHttpException]: it is not the typed
- *        signing case, and the register is sent once
- *  DI-4  After the app restarts the register carries the same device id, signed with the same key (an id and its key stay
- *        together; a wipe keeps or drops both, see WipeEraseTest)
+ *  - The register body is read against `register_request`: every field is one of the fixture's, and the device id is a
+ *    text of 1 to 128 characters, the same on every register
+ *  - The signed register is read against `register_request_signed`: the five X-KM-* headers of the fixture, X-KM-Device-Id
+ *    is the body's device_id, the canonical string the SDK builds from the raw body of the fixture is the fixture's and its
+ *    signature verifies with the public key of its body; the SDK's own signed register verifies the same way
+ *  - 403 `device_mismatch` (`error_403_device_mismatch`) keeps the generic [EspressoHttpException]: it is not the typed
+ *    signing case, and the register is sent once
+ *  - After the app restarts the register carries the same device id, signed with the same key (an id and its key stay
+ *    together; a wipe keeps or drops both, see WipeEraseTest)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

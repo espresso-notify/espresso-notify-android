@@ -9,7 +9,7 @@ import com.espressonotify.android.core.EspressoNotify
  *
  * Verifies that the :espresso-notify AAR dependency resolves and that
  * the [EspressoNotify] facade is importable. Full SDK usage (initialize, register,
- * identify) is demonstrated in later integration test tasks (AND-26 / #840).
+ * identify) is covered by the tests of the library module, not here.
  */
 class SampleActivity : AppCompatActivity() {
 

@@ -37,16 +37,16 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-04 AC3 and AC12 (T93): the persisted queue is replayed when the SDK starts and each time the app comes to the foreground,
+ * The persisted queue is replayed when the SDK starts and each time the app comes to the foreground,
  * and an `app_opened` event not sent within 30 minutes is dropped.
  *
- *  QS-1  `initialize` with a queued event schedules an immediate drain.
- *  QS-2  `initialize` with an empty queue schedules nothing.
- *  QS-3  Coming to the foreground (through the real process lifecycle) schedules an immediate drain, also with autoTrack off.
- *  QS-4  A disabled SDK, or one waiting for consent, schedules nothing at start or at the foreground.
- *  QS-5  Each foreground asks for one drain with no delay; requests of the same moment are one; an empty queue asks for none.
- *  QS-6  An `app_opened` older than 30 minutes is dropped unsent, one a minute short of 30 is sent.
- *  QS-7  Every other event keeps the 3-day limit: a 2-hour-old `opened` and custom event are sent, a 4-day-old one is dropped.
+ *  - `initialize` with a queued event schedules an immediate drain.
+ *  - `initialize` with an empty queue schedules nothing.
+ *  - Coming to the foreground (through the real process lifecycle) schedules an immediate drain, also with autoTrack off.
+ *  - A disabled SDK, or one waiting for consent, schedules nothing at start or at the foreground.
+ *  - Each foreground asks for one drain with no delay; requests of the same moment are one; an empty queue asks for none.
+ *  - An `app_opened` older than 30 minutes is dropped unsent, one a minute short of 30 is sent.
+ *  - Every other event keeps the 3-day limit: a 2-hour-old `opened` and custom event are sent, a 4-day-old one is dropped.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

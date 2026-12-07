@@ -9,7 +9,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Proves that the Intent of a tap was made by the SDK (security review of T31, confused deputy).
+ * Proves that the Intent of a tap was made by the SDK (security review, confused deputy).
  *
  * The launcher Activity that a notification opens is exported, so any installed app can start it with extras of its own
  * making: a forged `notificationId` would record a fake `opened`, and a forged `url` would make the SDK open a link inside

@@ -8,21 +8,21 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [ImageDownloader] (AND-11 / #825).
+ * Unit tests for [ImageDownloader].
  *
  * Acceptance criteria:
- *  TC-ID-1  fetch() returns null for null URL.
- *  TC-ID-2  fetch() returns null for blank URL.
- *  TC-ID-3  fetch() returns null for http:// URL (cleartext blocked — consistent across API levels).
- *  TC-ID-4  fetch() does not throw for https:// URL that is unreachable (returns null gracefully).
- *  TC-ID-5  fetch() does not throw on any input (crash-safe).
+ *  - fetch() returns null for null URL.
+ *  - fetch() returns null for blank URL.
+ *  - fetch() returns null for http:// URL (cleartext blocked — consistent across API levels).
+ *  - fetch() does not throw for https:// URL that is unreachable (returns null gracefully).
+ *  - fetch() does not throw on any input (crash-safe).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
 class ImageDownloaderTest {
 
     // =========================================================================
-    // TC-ID-1 — fetch() returns null for null URL
+    // fetch() returns null for null URL
     // =========================================================================
 
     @Test
@@ -32,7 +32,7 @@ class ImageDownloaderTest {
     }
 
     // =========================================================================
-    // TC-ID-2 — fetch() returns null for blank URL
+    // fetch() returns null for blank URL
     // =========================================================================
 
     @Test
@@ -42,8 +42,8 @@ class ImageDownloaderTest {
     }
 
     // =========================================================================
-    // TC-ID-3 — fetch() returns null for http:// URL (cleartext guard)
-    // Spec: startsWith("https://") guard must be added so http:// is rejected before
+    // fetch() returns null for http:// URL (cleartext guard)
+    // A startsWith("https://") guard rejects the URL so http:// is rejected before
     // any network call, making behavior consistent across API 27- and API 28+.
     // =========================================================================
 
@@ -54,7 +54,7 @@ class ImageDownloaderTest {
     }
 
     // =========================================================================
-    // TC-ID-4 — fetch() returns null for unreachable https:// URL (graceful)
+    // fetch() returns null for unreachable https:// URL (graceful)
     // =========================================================================
 
     @Test
@@ -67,7 +67,7 @@ class ImageDownloaderTest {
     }
 
     // =========================================================================
-    // TC-ID-5 — fetch() is crash-safe for any input
+    // fetch() is crash-safe for any input
     // =========================================================================
 
     @Test

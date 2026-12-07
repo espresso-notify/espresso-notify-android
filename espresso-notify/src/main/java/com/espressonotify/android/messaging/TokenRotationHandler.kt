@@ -15,14 +15,14 @@ import com.espressonotify.android.transport.withRetry
 import kotlinx.coroutines.CancellationException
 
 /**
- * Handles FCM token rotation events (AND-8 / #822, NSDK-03 AC2, G-B5).
+ * Handles FCM token rotation events.
  *
  * Extracted from [EspressoMessagingService] so that the rotation sequence can be unit-tested without a
  * [com.google.firebase.messaging.FirebaseMessagingService] subclass (which needs Android instrumentation). The service and
  * the delegation of an app with its own service ([com.espressonotify.android.core.EspressoNotify.onNewToken]) both end here
  * through [EspressoMessagingDelegate.onNewToken].
  *
- * ### The sequence (D17)
+ * ### The sequence
  * When the FCM token changes (reinstall, app restore, periodic rotation) the backend may still hold an active row for the
  * OLD token, so:
  *  1. If `old != null && old != newToken` → POST /v1/devices/unregister with `{"pushToken": <old>}`. A failure of this step
@@ -40,30 +40,30 @@ import kotlinx.coroutines.CancellationException
  *
  * ### Consent and the disabled SDK
  * [isAllowed] is the consent gate of the SDK (`requireConsent` without consent, or `disableSDK()`): while it says no, a
- * rotation sends nothing and stores nothing (NSDK-06 AC2). The app's next `register()` reads the current FCM token.
+ * rotation sends nothing and stores nothing. The app's next `register()` reads the current FCM token.
  *
  * ### Dedup guard
  * When the token FCM hands over is the one already stored, [onNewToken] is a no-op.
  *
- * ### Error handling (D18)
+ * ### Error handling
  * A failure of the register step is reported through [onError] and never thrown: the callers are FCM callbacks.
  *
  * ### Field naming
- * The lifecycle endpoint uses snake_case `push_token` (`project_token_controller.go`) and `kind`; unregister uses
- * camelCase `pushToken` (`project_token_controller.go`).
+ * The lifecycle endpoint uses snake_case `push_token` and `kind`; unregister uses
+ * camelCase `pushToken`.
  *
  * @param transport          HTTP transport — injected for testability.
  * @param store              Secure key-value store — reads/writes `"push_token"`.
  * @param lifecycleRecorder  Posts the `subscription` event. Defaults to a new instance sharing [transport] and [store].
- * @param onError            Receives the failure of the register step. Must never itself throw (D18).
+ * @param onError            Receives the failure of the register step. Must never itself throw.
  * @param deviceInfo         The device fields of the register body. Defaults to a collector without an app context.
  * @param signingPublicKey   The SPKI of the signing key to send with `register`, or null when signing is off.
  * @param isAllowed          The consent gate; true lets the rotation run.
  * @param onBlocked          Called with the new token when the gate said no, so the SDK can hold it: a token that arrives
  *                           while the SDK is disabled is registered by `enableSDK()` (it decides whether to keep it).
- * @param retry              How the register and the identify retry a failure that can pass (NSDK-03 AC5): the SDK passes
+ * @param retry              How the register and the identify retry a failure that can pass: the SDK passes
  *                           its production policy, a unit test that does not ask for retries gets a single try.
- * @param identityTokens     Renews an expired stored identity token once when the rotation identifies the user again (JWT-27);
+ * @param identityTokens     Renews an expired stored identity token once when the rotation identifies the user again;
  *                           the SDK passes the one it shares with the other calls.
  * @param language           The language the app chose with `setLanguage`, or null while it chose none: the register of the new
  *                           token carries it as `language`, so a rotation never drops the choice.
@@ -92,7 +92,7 @@ internal class TokenRotationHandler(
     /**
      * Handles a new FCM token, applying the rotation sequence if the token has changed.
      *
-     * Called from [EspressoMessagingDelegate.onNewToken] inside a `try/catch`. Never throws (D18).
+     * Called from [EspressoMessagingDelegate.onNewToken] inside a `try/catch`. Never throws.
      *
      * @param newToken The new FCM registration token reported by Firebase.
      */
@@ -131,7 +131,7 @@ internal class TokenRotationHandler(
 
     /**
      * Posts the unregister request for the OLD token (camelCase `pushToken`); a 200 or a 404 `token_not_found` also ends the
-     * unlink mark of that token (NPA-57). Its failure is logged and swallowed: the new token must still be registered.
+     * unlink mark of that token. Its failure is logged and swallowed: the new token must still be registered.
      */
     private suspend fun unregisterOldToken(oldToken: String) {
         try {

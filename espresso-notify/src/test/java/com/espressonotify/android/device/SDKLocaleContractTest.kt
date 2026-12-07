@@ -18,19 +18,19 @@ import org.junit.Test
 import java.io.File
 
 /**
- * i18n-11-languages T47 (I18N-50, I18N-51): the Android SDK follows the language contract of the SDKs
- * (`i18n/sdk-locale-contract.json`, read here): `locale` is the language of the device, with its region, and goes in
+ * The Android SDK follows the language contract of the SDKs
+ * (the shared locale contract, read here): `locale` is the language of the device, with its region, and goes in
  * `metadata.locale`; `language` is written only by the explicit choice of the app (`setLanguage`); the notification channel
  * takes its name and description from string resources the app can override. The wire names, the example and the status of the
- * rows come from the contract, so a change of the contract fails this test until the SDK follows it. The contract lives at the
- * root of the monorepo: a copy of this module taken out of it (the public mirror) skips the suite instead of failing.
+ * rows come from the contract, so a change of the contract fails this test until the SDK follows it. The contract file lives
+ * outside this module: a copy of this module without it (the public mirror) skips the suite instead of failing.
  *
- *  LC-1  The contract names the wire fields this suite reads.
- *  LC-2  Every row of this SDK is ok.
- *  LC-3  A device in `pt-BR` sends `pt-BR` in `metadata.locale` and no top-level `language`.
- *  LC-4  A device whose region is another sends its language and region, never the region alone.
- *  LC-5  The language the app chose is the top-level `language`, and the locale stays the language of the device.
- *  LC-6  The resource names of the channel are the ones the contract lists, in the three files of the SDK.
+ *  - The contract names the wire fields this suite reads.
+ *  - Every row of this SDK is ok.
+ *  - A device in `pt-BR` sends `pt-BR` in `metadata.locale` and no top-level `language`.
+ *  - A device whose region is another sends its language and region, never the region alone.
+ *  - The language the app chose is the top-level `language`, and the locale stays the language of the device.
+ *  - The resource names of the channel are the ones the contract lists, in the three files of the SDK.
  */
 class SDKLocaleContractTest {
 

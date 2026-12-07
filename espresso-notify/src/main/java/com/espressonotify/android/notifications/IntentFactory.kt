@@ -7,7 +7,7 @@ import android.os.Build
 
 /**
  * Creates [PendingIntent]s for notification tap (content) and dismiss (delete) actions,
- * compliant with Android 12+ trampoline ban (AND-12 / #826, D9).
+ * compliant with Android 12+ trampoline ban.
  *
  * ## Android 12+ trampoline ban
  * Starting with Android 12 (API 31), apps cannot start Activities from BroadcastReceivers
@@ -20,10 +20,10 @@ import android.os.Build
  * ## FLAG_IMMUTABLE (required on API 31+)
  * All PendingIntents created here use [PendingIntent.FLAG_IMMUTABLE] so the system cannot
  * modify their extras after creation. This is mandatory on API 31+ — omitting it throws an
- * [IllegalArgumentException]. The sole exception to this rule is inline-reply actions (AND-13)
+ * [IllegalArgumentException]. The sole exception to this rule is inline-reply actions
  * which require [PendingIntent.FLAG_MUTABLE] so the system can inject the reply text.
  *
- * ## Notification ID extras (both keys — index.ts:468-470)
+ * ## Notification ID extras (both keys)
  * The content intent always carries both `"notification_id"` (snake_case) and
  * `"notificationId"` (camelCase) extras so that any extraction code — regardless of which
  * convention it uses — can read the notification ID from the intent.
@@ -38,11 +38,11 @@ internal object IntentFactory {
      *
      * Opens the host app's launch Activity **directly** (no trampoline) using
      * [PendingIntent.getActivity] with [Intent.FLAG_ACTIVITY_SINGLE_TOP] so a warm tap
-     * routes through `onNewIntent` instead of creating a new Activity instance (AND-14).
+     * routes through `onNewIntent` instead of creating a new Activity instance.
      *
      * Extras attached to the saved intent:
      *  - `"notification_id"` — [Long] notification ID (snake_case)
-     *  - `"notificationId"` — [Long] notification ID (camelCase, mirroring `index.ts:468-470`)
+     *  - `"notificationId"` — [Long] notification ID (camelCase)
      *  - `"deep_link"` — [String] deep-link URL when [deepLink] is non-null
      *
      * @param ctx       Application context — used to resolve the launch intent and to scope the
@@ -61,7 +61,7 @@ internal object IntentFactory {
         // the intent that would be launched by the home screen launcher icon.
         val launchIntent = (ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
             ?: Intent()).apply {
-            // Both key conventions carried so callers can use either form (index.ts:468-470)
+            // Both key conventions carried so callers can use either form
             putExtra("notification_id", nid)
             putExtra("notificationId", nid)
             // The payload of the push, as the system itself puts the data of a push it draws: String extras by key
@@ -77,7 +77,7 @@ internal object IntentFactory {
             // It covers every extra above (the payload as the tap will read it), so none can be changed without breaking it.
             putExtra(TapSigner.EXTRA_TAG, TapSigner.tag(ctx, nid, deepLink, null, PayloadExtras.read(this, nid)))
             // FLAG_ACTIVITY_SINGLE_TOP: warm tap → onNewIntent; no new Activity instance.
-            // Required for AND-14 tap tracking de-duplication.
+            // Required for tap tracking de-duplication.
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
 
@@ -119,7 +119,7 @@ internal object IntentFactory {
     }
 
     /**
-     * Creates the [PendingIntent] for a notification action button (AND-13 / #827).
+     * Creates the [PendingIntent] for a notification action button.
      *
      * Targets [EspressoActionReceiver] via [PendingIntent.getBroadcast] — same rationale as
      * [delete]: action taps fire analytics ([com.espressonotify.android.events.EventTracker.trackClick])
@@ -167,7 +167,7 @@ internal object IntentFactory {
         val actionIntent = Intent(ctx, EspressoActionReceiver::class.java).apply {
             putExtra("notification_id", nid)
             putExtra("action_id", actionId)
-            // The payload travels with the action so the app's listener gets it (NSDK-05 AC1).
+            // The payload travels with the action so the app's listener gets it.
             PayloadExtras.put(this, payload)
             val url = PayloadExtras.urlOf(payload)
             url?.let { putExtra("url", it) }
@@ -175,7 +175,7 @@ internal object IntentFactory {
         }
 
         // Inline-reply (hasInput) is the sole exception to FLAG_IMMUTABLE — the system must be
-        // able to inject RemoteInput results into this PendingIntent's extras (D9 / AND-13).
+        // able to inject RemoteInput results into this PendingIntent's extras.
         val mutabilityFlag = if (hasInput) PendingIntent.FLAG_MUTABLE else immutableFlag()
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or mutabilityFlag
 

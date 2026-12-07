@@ -20,23 +20,23 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [PermissionManager] (AND-9 / #823).
+ * Unit tests for [PermissionManager].
  *
  * Robolectric is used so we can simulate SDK_INT (28 vs 33) without a real device.
  *
  * Acceptance criteria:
- *  TC-1  SDK < 33 → getPermissionStatus() returns GRANTED without any permission check.
- *  TC-2  SDK ≥ 33, permission GRANTED → GRANTED.
- *  TC-3  SDK ≥ 33, permission denied + wasAsked=true → DENIED.
- *  TC-4  SDK ≥ 33, permission never asked → UNDETERMINED.
- *  TC-5  areNotificationsEnabled() == false on SDK < 33 → still GRANTED (old API, no runtime perm).
- *  TC-6  openNotificationSettings() builds an intent with ACTION_APP_NOTIFICATION_SETTINGS.
- *  TC-7  targetSdkVersion < 33 on API33+ device: requestPushPermission returns without launching.
- *  TC-8  SDK < 33 (sdkInt=28), targetSdkVersion ≥ 33: no dialog possible (SDK_INT guard wins).
- *  TC-9  Permission already granted: launcher not invoked.
- *  TC-10 SDK 33, targetSdk 33, not granted: launcher IS invoked (happy path).
- *  TC-11 handlePermissionResult denied → persists KEY_PERMISSION_ASKED="true" in SecureStore.
- *  TC-12 handlePermissionResult granted → persists KEY_PERMISSION_ASKED="true" in SecureStore.
+ *  - SDK < 33 → getPermissionStatus() returns GRANTED without any permission check.
+ *  - SDK ≥ 33, permission GRANTED → GRANTED.
+ *  - SDK ≥ 33, permission denied + wasAsked=true → DENIED.
+ *  - SDK ≥ 33, permission never asked → UNDETERMINED.
+ *  - areNotificationsEnabled() == false on SDK < 33 → still GRANTED (old API, no runtime perm).
+ *  - openNotificationSettings() builds an intent with ACTION_APP_NOTIFICATION_SETTINGS.
+ *  - targetSdkVersion < 33 on API33+ device: requestPushPermission returns without launching.
+ *  - SDK < 33 (sdkInt=28), targetSdkVersion ≥ 33: no dialog possible (SDK_INT guard wins).
+ *  - Permission already granted: launcher not invoked.
+ *  - SDK 33, targetSdk 33, not granted: launcher IS invoked (happy path).
+ *  - handlePermissionResult denied → persists KEY_PERMISSION_ASKED="true" in SecureStore.
+ *  - handlePermissionResult granted → persists KEY_PERMISSION_ASKED="true" in SecureStore.
  */
 
 // =============================================================================
@@ -66,7 +66,7 @@ class PermissionManagerSdk28Test {
     }
 
     // =========================================================================
-    // TC-1 — SDK 28 (< 33): getPermissionStatus() returns GRANTED, no dialog possible
+    // SDK 28 (< 33): getPermissionStatus() returns GRANTED, no dialog possible
     // =========================================================================
 
     @Test
@@ -81,8 +81,8 @@ class PermissionManagerSdk28Test {
     }
 
     // =========================================================================
-    // TC-5 — SDK 28: areNotificationsEnabled == false doesn't change permission status.
-    //         Verifies that even when NotificationManagerCompat.areNotificationsEnabled()
+    // SDK 28: areNotificationsEnabled == false doesn't change permission status.
+    // Verifies that even when NotificationManagerCompat.areNotificationsEnabled()
     //         returns false (user disabled the channel via Settings), getPermissionStatus()
     //         still returns GRANTED because POST_NOTIFICATIONS doesn't exist below API 33.
     // =========================================================================
@@ -127,7 +127,7 @@ class PermissionManagerSdk33Test {
     }
 
     // =========================================================================
-    // TC-2 — API 33, permission GRANTED → GRANTED
+    // API 33, permission GRANTED → GRANTED
     // =========================================================================
 
     @Test
@@ -145,7 +145,7 @@ class PermissionManagerSdk33Test {
     }
 
     // =========================================================================
-    // TC-3 — API 33, permission denied + wasAsked=true → DENIED
+    // API 33, permission denied + wasAsked=true → DENIED
     // =========================================================================
 
     @Test
@@ -165,7 +165,7 @@ class PermissionManagerSdk33Test {
     }
 
     // =========================================================================
-    // TC-4 — API 33, permission never asked → UNDETERMINED
+    // API 33, permission never asked → UNDETERMINED
     // =========================================================================
 
     @Test
@@ -190,7 +190,7 @@ class PermissionManagerSdk33Test {
     }
 
     // =========================================================================
-    // TC-6 — openNotificationSettings builds correct intent
+    // openNotificationSettings builds correct intent
     // =========================================================================
 
     @Test
@@ -224,7 +224,7 @@ class PermissionManagerSdk33Test {
 class RequestPermissionGuardTest {
 
     // =========================================================================
-    // TC-7 — targetSdkVersion < 33 on API 33 device: no dialog launched
+    // targetSdkVersion < 33 on API 33 device: no dialog launched
     // =========================================================================
 
     @Test
@@ -255,9 +255,9 @@ class RequestPermissionGuardTest {
     }
 
     // =========================================================================
-    // TC-8 — SDK_INT < 33 with targetSdkVersion >= 33: SDK_INT guard wins, no launch.
-    //         This is the spec scenario: sdkInt=28, targetSdk=33. The device is too old
-    //         for the POST_NOTIFICATIONS permission — even if the app targets API 33.
+    // SDK_INT < 33 with targetSdkVersion >= 33: SDK_INT guard wins, no launch.
+    // This is the scenario: sdkInt=28, targetSdk=33. The device is too old
+    // for the POST_NOTIFICATIONS permission — even if the app targets API 33.
     // =========================================================================
 
     @Test
@@ -283,7 +283,7 @@ class RequestPermissionGuardTest {
     }
 
     // =========================================================================
-    // TC-9 — permission already granted: launcher not invoked
+    // Permission already granted: launcher not invoked
     // =========================================================================
 
     @Test
@@ -307,7 +307,7 @@ class RequestPermissionGuardTest {
     }
 
     // =========================================================================
-    // TC-10 — SDK 33, targetSdk >= 33, not granted: launcher invoked
+    // SDK 33, targetSdk >= 33, not granted: launcher invoked
     // =========================================================================
 
     @Test
@@ -334,14 +334,14 @@ class RequestPermissionGuardTest {
 /**
  * Tests for [handlePermissionResult] — the internal result handler extracted from
  * [espressoPermissionLauncher] to make the KEY_PERMISSION_ASKED persistence testable
- * without a real Activity (CRITICAL AND-9 fix).
+ * without a real Activity (CRITICAL fix).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class PermissionResultHandlerTest {
 
     // =========================================================================
-    // TC-11 — denied result persists KEY_PERMISSION_ASKED="true" in SecureStore
+    // Denied result persists KEY_PERMISSION_ASKED="true" in SecureStore
     // =========================================================================
 
     @Test
@@ -368,8 +368,8 @@ class PermissionResultHandlerTest {
     }
 
     // =========================================================================
-    // TC-12 — granted result also persists KEY_PERMISSION_ASKED="true" in SecureStore
-    //         (the dialog was shown; AND-10 foreground observer must know that).
+    // Granted result also persists KEY_PERMISSION_ASKED="true" in SecureStore
+    // (the dialog was shown; foreground observer must know that).
     // =========================================================================
 
     @Test
@@ -390,8 +390,8 @@ class PermissionResultHandlerTest {
     }
 
     // =========================================================================
-    // TC-13 — after denied dialog + getPermissionStatus(wasAsked) returns DENIED
-    //         End-to-end: handlePermissionResult writes flag → getPermissionStatus reads it.
+    // After denied dialog + getPermissionStatus(wasAsked) returns DENIED
+    // End-to-end: handlePermissionResult writes flag → getPermissionStatus reads it.
     // =========================================================================
 
     @Test

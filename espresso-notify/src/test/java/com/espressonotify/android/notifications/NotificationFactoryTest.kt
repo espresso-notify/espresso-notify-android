@@ -19,21 +19,21 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNotificationManager
 
 /**
- * Unit tests for [NotificationFactory] (AND-11 / #825).
+ * Unit tests for [NotificationFactory].
  *
  * Acceptance criteria:
- *  TC-NF-1  post() delivers a notification to NotificationManager with the given notificationId as tag.
- *  TC-NF-2  Notification has autoCancel = true.
- *  TC-NF-3  Notification title and body are set from data map keys "title" and "body".
- *  TC-NF-4  Notification channel id matches ChannelManager.DEFAULT_CHANNEL_ID.
- *  TC-NF-5  Re-posting with the same tag replaces the previous notification (tag-replace dedup).
- *  TC-NF-6  BigPictureStyle is used when a Bitmap is provided.
- *  TC-NF-7  BigTextStyle is used when no Bitmap is provided and body is set.
- *  TC-NF-8  post() does NOT throw when data map is empty (crash-safe D18).
- *  TC-NF-9  post() uses notificationId from data["notificationId"] when present.
- *  TC-NF-10 post() falls back to data["notification_id"] when primary key is absent.
- *  TC-NF-11 post() uses NotificationManagerCompat (not raw NotificationManager) so
- *           areNotificationsEnabled() is consulted on API < 33, matching PermissionManager semantics.
+ *  - post() delivers a notification to NotificationManager with the given notificationId as tag.
+ *  - Notification has autoCancel = true.
+ *  - Notification title and body are set from data map keys "title" and "body".
+ *  - Notification channel id matches ChannelManager.DEFAULT_CHANNEL_ID.
+ *  - Re-posting with the same tag replaces the previous notification (tag-replace dedup).
+ *  - BigPictureStyle is used when a Bitmap is provided.
+ *  - BigTextStyle is used when no Bitmap is provided and body is set.
+ *  - post() does NOT throw when data map is empty (crash-safe).
+ *  - post() uses notificationId from data["notificationId"] when present.
+ *  - post() falls back to data["notification_id"] when primary key is absent.
+ *  - post() uses NotificationManagerCompat (not raw NotificationManager) so
+ *    areNotificationsEnabled() is consulted on API < 33, matching PermissionManager semantics.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
@@ -57,7 +57,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-1 — post() delivers notification with notificationId as tag
+    // post() delivers notification with notificationId as tag
     // =========================================================================
 
     @Test
@@ -72,7 +72,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-2 — Notification has autoCancel = true
+    // Notification has autoCancel = true
     // =========================================================================
 
     @Test
@@ -93,7 +93,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-3 — title and body from data map
+    // Title and body from data map
     // =========================================================================
 
     @Test
@@ -111,7 +111,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-4 — Channel id matches ChannelManager.DEFAULT_CHANNEL_ID
+    // Channel id matches ChannelManager.DEFAULT_CHANNEL_ID
     // =========================================================================
 
     @Config(sdk = [26])
@@ -131,7 +131,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-5 — Re-posting same notificationId tag replaces the previous notification
+    // Re-posting same notificationId tag replaces the previous notification
     // =========================================================================
 
     @Test
@@ -153,7 +153,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-6 — BigPictureStyle is used when Bitmap is provided
+    // BigPictureStyle is used when Bitmap is provided
     // =========================================================================
 
     @Test
@@ -171,7 +171,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-7 — BigTextStyle when no bitmap and body is set
+    // BigTextStyle when no bitmap and body is set
     // =========================================================================
 
     @Test
@@ -181,7 +181,7 @@ class NotificationFactoryTest {
         NotificationFactory.post(context, data, null)
 
         val nm = getNotificationManager()
-        // AND-32 / #892: post() now also emits a summary notification under SUMMARY_TAG.
+        // post() now also emits a summary notification under SUMMARY_TAG.
         // Select the individual notification (the one that is NOT the summary) to verify its style.
         val sbn = nm.activeNotifications.firstOrNull { it.tag != NotificationFactory.SUMMARY_TAG }
         assertNotNull(sbn)
@@ -192,18 +192,18 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-8 — post() does not throw when data map is empty (D18 crash-safe)
+    // post() does not throw when data map is empty (crash-safe)
     // =========================================================================
 
     @Test
     fun `TC-NF-8 post does not throw when data map is empty`() {
-        // Must not throw — D18 crash safety
+        // Must not throw — crash safety
         val result = runCatching { NotificationFactory.post(context, emptyMap<String, String>(), null) }
         assertTrue("post() with empty data must not throw", result.isSuccess)
     }
 
     // =========================================================================
-    // TC-NF-9 — notificationId from data["notificationId"] (primary key)
+    // notificationId from data["notificationId"] (primary key)
     // =========================================================================
 
     @Test
@@ -217,7 +217,7 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-10 — notificationId falls back to data["notification_id"]
+    // notificationId falls back to data["notification_id"]
     // =========================================================================
 
     @Test
@@ -231,10 +231,10 @@ class NotificationFactoryTest {
     }
 
     // =========================================================================
-    // TC-NF-11 — NotificationManagerCompat is used (not raw NotificationManager service)
+    // NotificationManagerCompat is used (not raw NotificationManager service)
     // Verifies that the Compat variant is consulted for areNotificationsEnabled() semantics.
     // We confirm this indirectly: when NotificationManagerCompat reports notifications enabled
-    // (Robolectric default), the notification IS posted — same observable result as TC-NF-1,
+    // (Robolectric default), the notification IS posted — same observable result as a plain post,
     // but we additionally assert NotificationManagerCompat.areNotificationsEnabled() is true
     // so the test fails if the compat layer is bypassed and the API surfaces diverge.
     // =========================================================================

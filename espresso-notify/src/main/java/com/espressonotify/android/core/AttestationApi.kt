@@ -10,10 +10,10 @@ import com.espressonotify.android.transport.Transport
 import org.json.JSONObject
 
 /**
- * `EspressoNotify.attest()` (NSDK-07 AC5): proves to the backend that this is the genuine app on a genuine device.
+ * `EspressoNotify.attest()`: proves to the backend that this is the genuine app on a genuine device.
  *
  *  1. The token provider of Google Play is prepared (nothing is sent to the API yet, so a device that cannot attest fails here
- *     with [com.espressonotify.android.attest.AttestationUnavailableException], NSDK-07 AC6).
+ *     with [com.espressonotify.android.attest.AttestationUnavailableException]).
  *  2. `POST /v1/attest/challenge` with the `device_id` in the body issues a single-use challenge bound to this device.
  *  3. Play Integrity gives a standard token whose `requestHash` is the lowercase hex SHA-256 of the challenge, a line feed and
  *     the device id (the contract fixture `attest_play_integrity_request_hash` fixes it).

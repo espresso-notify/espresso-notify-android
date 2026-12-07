@@ -37,17 +37,17 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 
 /**
- * NSDK-02 AC10, AC11 and T30 for the rich-notification work (G-S14): the work is expedited, and below API 31 WorkManager runs
+ * For the rich-notification work: the work is expedited, and below API 31 WorkManager runs
  * an expedited request as a foreground service, which needs `getForegroundInfo`; without it the work failed on Android 7 to 11
- * and no image push was shown. The push is the generated `fcm_android_native_full` fixture (AD-208); the image is served from
+ * and no image push was shown. The push is the generated `fcm_android_native_full` fixture; the image is served from
  * memory by the downloader's client.
  *
- *  RW-1  On API 28 the expedited work runs, ends `SUCCEEDED` and posts the notification with the downloaded picture.
- *  RW-2  The same on API 24 and API 30, the two ends of the range that uses a foreground service.
- *  RW-3  `getForegroundInfo` returns a notification of the SDK's own channel, with a stable id, and does not throw.
- *  RW-4  An image over 4 MB (declared by `Content-Length`) is not downloaded; the notification is shown without picture.
- *  RW-5  A reply that is no picture is shown as text only.
- *  RW-6  An image that takes longer than the call timeout is dropped; the notification is shown without picture.
+ *  - On API 28 the expedited work runs, ends `SUCCEEDED` and posts the notification with the downloaded picture.
+ *  - The same on API 24 and API 30, the two ends of the range that uses a foreground service.
+ *  - `getForegroundInfo` returns a notification of the SDK's own channel, with a stable id, and does not throw.
+ *  - An image over 4 MB (declared by `Content-Length`) is not downloaded; the notification is shown without picture.
+ *  - A reply that is no picture is shown as text only.
+ *  - An image that takes longer than the call timeout is dropped; the notification is shown without picture.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE) // a real BitmapFactory: legacy mode decodes any bytes into a fake bitmap

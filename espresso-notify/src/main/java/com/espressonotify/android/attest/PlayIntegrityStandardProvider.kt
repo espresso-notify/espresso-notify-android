@@ -9,11 +9,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Play Integrity **standard** requests for `EspressoNotify.attest()` (NSDK-07 AC5, G-S2).
+ * Play Integrity **standard** requests for `EspressoNotify.attest()`.
  *
  * Google asks the app to prepare a token provider once (it takes a moment, so it is kept and reused) and then to request a
  * token per attestation. The token carries the `requestHash` the app gives, which the backend compares with the SHA-256 of the
- * challenge it issued and the device id (NSDK-07 AC3): a token made for another challenge or device is refused.
+ * challenge it issued and the device id: a token made for another challenge or device is refused.
  *
  * A provider that failed to prepare is not kept, so the next call tries again. A provider that Google reports as expired
  * ([IntegrityFailure.PROVIDER_INVALID]) is prepared again and the token asked once more.

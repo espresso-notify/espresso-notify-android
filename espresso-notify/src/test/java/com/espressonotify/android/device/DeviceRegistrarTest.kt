@@ -23,13 +23,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [DeviceRegistrar] (AND-6 / #820) using [MockWebServer].
+ * Unit tests for [DeviceRegistrar] using [MockWebServer].
  *
  * Robolectric is used to provide the Android runtime environment (specifically
  * [org.json.JSONObject] which is an Android API not available in plain JVM unit tests).
  *
- * Acceptance criteria (from implementation guide):
- *  1. pushToken is camelCase in the request body (contract: `pushToken`, binding `:232`).
+ * Acceptance criteria:
+ *  1. pushToken is camelCase in the request body (contract: `pushToken`, required).
  *  2. platform is exactly "android".
  *  3. provider is "fcm" when non-empty (always for Android — must always be present).
  *  4. provider is OMITTED when explicitly set to empty (back-compat: empty → "expo" default).
@@ -303,7 +303,7 @@ class DeviceRegistrarTest {
 
         registrar.register(pushToken = "fcm-token", deviceInfo = testDeviceInfo, metadata = null)
 
-        // PAR-06: the metadata object always carries the automatic fields (it was omitted before).
+        // The metadata object always carries the automatic fields (it was omitted before).
         val meta = server.takeRequest().bodyJson().getJSONObject("metadata")
         assertEquals(setOf("locale", "timezone", "app_version", "os_version"), meta.keys().asSequence().toSet())
     }
@@ -508,9 +508,9 @@ class DeviceRegistrarTest {
 
     /**
      * Verifies that both [signing_public_key] and [signing_key_type] appear in the
-     * request body when provided (AND-23 / #813 signing path).
+     * request body when provided (signing path).
      *
-     * Regression guard: if a refactor silently drops these fields, the AND-23 HMAC
+     * Regression guard: if a refactor silently drops these fields, the HMAC
      * provisioning handshake would fail server-side with HTTP 400 and the signing_secret
      * would never be returned — a silent breakage with no on-device indication.
      */

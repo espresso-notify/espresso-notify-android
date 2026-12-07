@@ -30,7 +30,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * The badge API of the Android SDK (NPA-06, Q2 and Q3 decided 2026-12-02):
+ * The badge API of the Android SDK:
  *  - `setBadgeCount` re-posts the SDK's notifications with the number, silently, and never touches the host's own;
  *  - a negative count is ignored;
  *  - `clearBadgeOnOpen` (default on) clears at app foreground and at the open of an SDK notification, and the flag turns it off;

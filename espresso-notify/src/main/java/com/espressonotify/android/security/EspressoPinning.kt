@@ -12,21 +12,21 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * TLS certificate pinning manager (AND-20 / #834 — native analog of #808).
+ * TLS certificate pinning manager.
  *
  * ## Design
  * Holds a single **shared** [OkHttpClient] that is rebuilt on every [configure] or
  * [disablePinning] call. The client is consumed by:
  *  - `HttpTransport` (via [current])
- *  - `EventQueueWorker` / `SigningInterceptor` (AND-22/23) — same instance
+ *  - `EventQueueWorker` / `SigningInterceptor` — same instance
  *
  * ## Pin format (cross-platform)
  * The public API accepts **base64 SPKI-SHA256 without the `sha256/` prefix** so that a
- * single list of pins works on both Android and iOS (#864). The prefix is added internally
+ * single list of pins works on both Android and iOS. The prefix is added internally
  * before passing to [CertificatePinner]. As a tolerance measure, any pin that already
  * carries the prefix has it stripped and re-added (no double-prefix).
  *
- * ## Never-throw contract (D18)
+ * ## Never-throw contract
  * [configure], [enableEspressoPinning], and [disablePinning] are **never-throw** at the
  * call site: malformed pins or Keystore errors are absorbed by [runCatching] and fall back
  * to a plain default-trust client.  A mismatched pin surfaces as [javax.net.ssl.SSLPeerUnverifiedException]
@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicReference
  * transport maps this as a network error (retryable). **Do not** swallow the exception
  * as a success; **do not** treat it as a terminal 4xx drop.
  *
- * ## Strict mode (NSDK-07 AC10)
+ * ## Strict mode
  * With `requirePinning` on, the client refuses (before any connection) a request while pinning is not active, or when its host
  * is not the pinned host: [PinningNotActiveException]. Plain `http` is allowed only in a debuggable app: in a release build
  * the client has no cleartext connection spec, and `EspressoNotify.initialize` refuses an `http` `baseUrl`.
@@ -76,7 +76,7 @@ public object EspressoPinning {
 
     /**
      * Whether the client may speak plain `http`. True until [applyPolicy] says otherwise, which `EspressoNotify.initialize`
-     * does with the debuggable flag of the app: a release build gets TLS only (NSDK-07 AC10).
+     * does with the debuggable flag of the app: a release build gets TLS only.
      */
     @Volatile
     private var cleartextAllowed: Boolean = true
@@ -252,7 +252,7 @@ public object EspressoPinning {
  * @param host      The pinned host; a request to any other host is refused (a subdomain of it too, unless [includeSubdomains]).
  * @param includeSubdomains Whether a subdomain of [host] counts as the pinned host.
  * @param isCurrent Whether the client that carries this guard is the shared client now. A pin set installed after the client
- *                  was built belongs to a newer client, so a request through the old one is refused (NV-38).
+ *                  was built belongs to a newer client, so a request through the old one is refused.
  */
 internal class PinningGuard(
     private val active: () -> Boolean,

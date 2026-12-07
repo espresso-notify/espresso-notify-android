@@ -25,16 +25,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [EspressoActionReceiver] (AND-13 / #827).
+ * Unit tests for [EspressoActionReceiver].
  *
  * Acceptance criteria:
- *  TC-AR-1  onReceive dispatches trackClick(nid, actionId) to EspressoNotify.devices — the SDK
- *           posts a "clicked" event to /v1/notifications/track.
- *  TC-AR-2  onReceive cancels the notification by (tag, id) so the shade entry is dismissed.
- *  TC-AR-3  onReceive is a no-op (does not throw) when notification_id is missing (<0) — guard.
- *  TC-AR-4  onReceive is a no-op (does not throw) when action_id extra is absent (null) — guard.
- *  TC-AR-5  onReceive never throws even when Espresso is not initialized (D18 crash-safety).
- *  TC-AR-6  onReceive never propagates an exception thrown inside the try block (D18 crash-safety).
+ *  - onReceive dispatches trackClick(nid, actionId) to EspressoNotify.devices — the SDK
+ *    posts a "clicked" event to /v1/notifications/track.
+ *  - onReceive cancels the notification by (tag, id) so the shade entry is dismissed.
+ *  - onReceive is a no-op (does not throw) when notification_id is missing (<0) — guard.
+ *  - onReceive is a no-op (does not throw) when action_id extra is absent (null) — guard.
+ *  - onReceive never throws even when Espresso is not initialized (crash-safety).
+ *  - onReceive never propagates an exception thrown inside the try block (crash-safety).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -82,7 +82,7 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-1 — trackClick is dispatched: "clicked" event reaches the backend
+    // trackClick is dispatched: "clicked" event reaches the backend
     // =========================================================================
 
     @Test
@@ -110,7 +110,7 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-2 — notification is cancelled from the shade (cancel by tag + id)
+    // Notification is cancelled from the shade (cancel by tag + id)
     // =========================================================================
 
     @Test
@@ -137,7 +137,7 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-3 — guard: no-op when notification_id is missing (< 0)
+    // Guard: no-op when notification_id is missing (< 0)
     // =========================================================================
 
     @Test
@@ -159,7 +159,7 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-4 — guard: no-op when action_id extra is absent (null)
+    // Guard: no-op when action_id extra is absent (null)
     // =========================================================================
 
     @Test
@@ -180,7 +180,7 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-5 — D18: never throws when Espresso is not initialized
+    // Never throws when Espresso is not initialized
     // =========================================================================
 
     @Test
@@ -196,7 +196,7 @@ class EspressoActionReceiverTest {
     }
 
     // =========================================================================
-    // TC-AR-6 — D18: never propagates exceptions thrown inside the try block
+    // Never propagates exceptions thrown inside the try block
     // =========================================================================
 
     @Test
@@ -219,8 +219,8 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-7 — group summary is cancelled when the last individual notification
-    //           in the group is actioned (AND-32 / #892 phantom-summary fix)
+    // Group summary is cancelled when the last individual notification
+    // in the group is actioned (phantom-summary fix)
     // =========================================================================
 
     /**
@@ -268,8 +268,8 @@ class EspressoActionReceiverTest {
         }
 
     // =========================================================================
-    // TC-AR-8 — group summary is NOT cancelled when other individual notifications
-    //           still remain after an action tap
+    // Group summary is NOT cancelled when other individual notifications
+    // still remain after an action tap
     // =========================================================================
 
     @Test

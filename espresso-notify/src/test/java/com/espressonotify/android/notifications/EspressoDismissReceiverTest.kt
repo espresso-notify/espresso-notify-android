@@ -24,16 +24,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [EspressoDismissReceiver] dismissed tracking (AND-16 / #830, #740).
+ * Unit tests for [EspressoDismissReceiver] dismissed tracking.
  *
  * Acceptance criteria:
- *  TC-DR-1  onReceive posts event="dismissed" to /v1/notifications/track with correct notification_id.
- *  TC-DR-2  onReceive is a no-op (no HTTP call) when notification_id extra is absent (< 0).
- *  TC-DR-3  onReceive never throws even when Espresso is not initialized (D18 crash-safety).
- *  TC-DR-4  onReceive never propagates exceptions from inside the try block (D18 crash-safety).
- *  TC-DR-4b The catch branch in onReceive IS exercised: when the try block throws (e.g. NPE from
- *           a null intent), the exception is forwarded to EspressoConfig.onError and not re-thrown.
- *  TC-DR-5  Dismiss payload includes push_token from store.
+ *  - onReceive posts event="dismissed" to /v1/notifications/track with correct notification_id.
+ *  - onReceive is a no-op (no HTTP call) when notification_id extra is absent (< 0).
+ *  - onReceive never throws even when Espresso is not initialized (crash-safety).
+ *  - onReceive never propagates exceptions from inside the try block (crash-safety).
+ *  - The catch branch in onReceive IS exercised: when the try block throws (e.g. NPE from
+ *    a null intent), the exception is forwarded to EspressoConfig.onError and not re-thrown.
+ *  - Dismiss payload includes push_token from store.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -78,7 +78,7 @@ class EspressoDismissReceiverTest {
         }
 
     // =========================================================================
-    // TC-DR-1 — dismissed event is posted to /v1/notifications/track
+    // Dismissed event is posted to /v1/notifications/track
     // =========================================================================
 
     @Test
@@ -104,7 +104,7 @@ class EspressoDismissReceiverTest {
         }
 
     // =========================================================================
-    // TC-DR-2 — no-op when notification_id extra is absent
+    // no-op when notification_id extra is absent
     // =========================================================================
 
     @Test
@@ -121,7 +121,7 @@ class EspressoDismissReceiverTest {
         }
 
     // =========================================================================
-    // TC-DR-3 — D18: never throws when Espresso is not initialized
+    // Never throws when Espresso is not initialized
     // =========================================================================
 
     @Test
@@ -137,7 +137,7 @@ class EspressoDismissReceiverTest {
     }
 
     // =========================================================================
-    // TC-DR-4 — D18: never propagates exceptions from inside the try block
+    // Never propagates exceptions from inside the try block
     // =========================================================================
 
     @Test
@@ -156,19 +156,19 @@ class EspressoDismissReceiverTest {
         }
 
     // =========================================================================
-    // TC-DR-4b — receiverSafeBlock catch branch is actually exercised → onError
+    // receiverSafeBlock catch branch is actually exercised → onError
     // =========================================================================
 
     /**
-     * TC-DR-4 (server 500) does not reach the catch branch because [EventTracker] uses
+     * A server 500 does not reach the catch branch because [EventTracker] uses
      * `throwOnError=false` — 500 is silently consumed inside the coroutine. This companion
      * test directly calls [receiverSafeBlock] — the package-internal function that powers
      * [EspressoDismissReceiver.onReceive]'s crash-safety — with a block that throws, and
      * verifies:
      *  1. The exception is forwarded to [com.espressonotify.android.core.EspressoConfig.onError].
-     *  2. The exception is never re-thrown (D18 crash-safety).
+     *  2. The exception is never re-thrown (crash-safety).
      *
-     * This mirrors the pattern used by TC-10 in [EspressoMessagingServiceTest], which tests
+     * This mirrors the pattern used in [EspressoMessagingServiceTest], which tests
      * [com.espressonotify.android.messaging.safeBlock] directly for the same reason.
      */
     @Test
@@ -195,7 +195,7 @@ class EspressoDismissReceiverTest {
     }
 
     // =========================================================================
-    // TC-DR-5 — Dismiss payload includes push_token from store
+    // Dismiss payload includes push_token from store
     // =========================================================================
 
     @Test
@@ -216,8 +216,8 @@ class EspressoDismissReceiverTest {
         }
 
     // =========================================================================
-    // TC-DR-6 — group summary is cancelled when the last individual notification
-    //           in the group is dismissed (AND-32 / #892 phantom-summary fix)
+    // Group summary is cancelled when the last individual notification
+    // in the group is dismissed (phantom-summary fix)
     // =========================================================================
 
     /**
@@ -270,8 +270,8 @@ class EspressoDismissReceiverTest {
     }
 
     // =========================================================================
-    // TC-DR-7 — group summary is NOT cancelled when other individual notifications
-    //           still remain in the shade (no premature summary removal)
+    // Group summary is NOT cancelled when other individual notifications
+    // still remain in the shade (no premature summary removal)
     // =========================================================================
 
     @Test

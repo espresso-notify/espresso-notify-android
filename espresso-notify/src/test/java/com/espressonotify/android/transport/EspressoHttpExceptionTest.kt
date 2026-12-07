@@ -14,7 +14,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * NSDK-03 AC12 (G-S5, G-14): a non-2xx answer raises a typed error that carries the HTTP status, the `code` of the body, the
+ * A non-2xx answer raises a typed error that carries the HTTP status, the `code` of the body, the
  * `Retry-After` seconds and the request path. The answers are the backend's own, from the contract fixtures.
  */
 class EspressoHttpExceptionTest {

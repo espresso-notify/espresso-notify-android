@@ -48,25 +48,25 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * NPA-54 (AD-298, spec criteria 15 and 16): `wipeLocalData` clears the user data at once and makes ONE attempt to erase the device
+ * `wipeLocalData` clears the user data at once and makes ONE attempt to erase the device
  * on the server; `forgetDevice` keeps its single erase and drops the device the same way when it is confirmed.
  *
  * The SDK runs as an app wires it (`initialize` with `signingEnabled`, the real KeystoreRequestSigner and HttpTransport) over a
  * software key, because a unit test has no Android Keystore. The key alias is the [Keys] object: a key "made" and "dropped" are
  * counted, so a test can tell the key the wipe kept from the one a new device makes.
  *
- *  WE-1  The erase carries the identity token held before the wipe (in memory), is signed with the current key, names the old
- *        device id in the header and the body, has no `push_token`, and nothing about it is written to the store.
- *  WE-2  The same with the token only in the store (the app restarted).
- *  WE-3  204 and 404 `not_found`: nothing is left, the FCM token is deleted once, the key is dropped, the next register is a new
- *        device (new id, new key).
- *  WE-4  403 `identity_verification_failed`, 401 `attestation_required`, 401 `unknown_signing_key`, 500, a timeout and no network:
- *        only the device id and the push token stay (and the key), one warning, no throw, no second erase at the next initialize
- *        or before the next register, and that register goes out under the old id.
- *  WE-5  A register called right after the wipe goes out after the erase answer.
- *  WE-6  `forgetDevice` sends exactly one erase; after its 204 (and its 404) nothing is left, the FCM token is deleted once and the
- *        next register is a new device with a new key.
- *  WE-7  A wipe before `initialize` has no transport: it sends nothing and takes the device id and the key with it.
+ *  - The erase carries the identity token held before the wipe (in memory), is signed with the current key, names the old
+ *    device id in the header and the body, has no `push_token`, and nothing about it is written to the store.
+ *  - The same with the token only in the store (the app restarted).
+ *  - 204 and 404 `not_found`: nothing is left, the FCM token is deleted once, the key is dropped, the next register is a new
+ *    device (new id, new key).
+ *  - 403 `identity_verification_failed`, 401 `attestation_required`, 401 `unknown_signing_key`, 500, a timeout and no network:
+ *    only the device id and the push token stay (and the key), one warning, no throw, no second erase at the next initialize
+ *    or before the next register, and that register goes out under the old id.
+ *  - A register called right after the wipe goes out after the erase answer.
+ *  - `forgetDevice` sends exactly one erase; after its 204 (and its 404) nothing is left, the FCM token is deleted once and the
+ *    next register is a new device with a new key.
+ *  - A wipe before `initialize` has no transport: it sends nothing and takes the device id and the key with it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

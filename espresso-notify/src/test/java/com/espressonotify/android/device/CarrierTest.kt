@@ -22,12 +22,12 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-03 AC7 (T92): `register` sends the `carrier` the device reports (the network operator name), and the field of the
+ * `register` sends the `carrier` the device reports (the network operator name), and the field of the
  * `register_request.json` fixture, which the first version of the SDK ignored, is now part of the body.
  *
- *  CR-1  A register with a carrier sends the body of the fixture, every field of it.
- *  CR-2  The collector reads the operator name of the telephony service, trimmed and cut to the 80 characters the server keeps.
- *  CR-3  A device that reports no operator (empty name, no service) sends no `carrier`.
+ *  - A register with a carrier sends the body of the fixture, every field of it.
+ *  - The collector reads the operator name of the telephony service, trimmed and cut to the 80 characters the server keeps.
+ *  - A device that reports no operator (empty name, no service) sends no `carrier`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -67,7 +67,7 @@ class CarrierTest {
             signingPublicKey = fixture.getString("signing_public_key"), signingKeyType = fixture.getString("signing_key_type"),
         )
 
-        // The SDK merges the automatic fields under the app's metadata (PAR-06).
+        // The SDK merges the automatic fields under the app's metadata.
         assertSameJson(ContractFixtures.withAutomaticMetadata(fixture).toString(), server.takeRequest().body.readUtf8())
     }
 

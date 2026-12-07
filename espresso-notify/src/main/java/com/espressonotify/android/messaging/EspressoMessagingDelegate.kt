@@ -17,11 +17,11 @@ import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.launch
 
 /**
- * What the Espresso Notify SDK does with a message and with a token from FCM (NSDK-03 AC11, G-S10), in one place for the two
+ * What the Espresso Notify SDK does with a message and with a token from FCM, in one place for the two
  * ways in: the SDK's own [EspressoMessagingService], and an app that already has a `FirebaseMessagingService` of its own and
  * hands both callbacks to [EspressoNotify.onMessageReceived] and [EspressoNotify.onNewToken].
  *
- * Never throws; the callers are FCM callbacks (D18).
+ * Never throws; the callers are FCM callbacks.
  */
 internal object EspressoMessagingDelegate {
 
@@ -31,9 +31,9 @@ internal object EspressoMessagingDelegate {
      *  - What is shown comes from [NotificationFactory.displayData]: the `data` keys, and the `notification` block of a push
      *    sent to a token registered by the React Native SDK.
      *  - A message without a notification id is not an Espresso push: nothing is done.
-     *  - A push with neither title nor body is silent (NSDK-02 AC4, NPA-01): nothing is posted and nothing is reported; it is
+     *  - A push with neither title nor body is silent: nothing is posted and nothing is reported; it is
      *    handed to the listeners of [EspressoNotify.onSilentPush] (or queued for the first one) before this returns.
-     *  - While the app is in the foreground, [EspressoConfig.foregroundPresentation] decides how it shows (NPA-02): with no
+     *  - While the app is in the foreground, [EspressoConfig.foregroundPresentation] decides how it shows: with no
      *    list entry nothing is posted (`received` is still reported once), with no banner or no sound it is posted quiet.
      *  - A push with an image is posted by an expedited worker once the image is downloaded (the callback has about ten
      *    seconds); a push without one is posted at once.
@@ -47,26 +47,26 @@ internal object EspressoMessagingDelegate {
         // push (the app's own, or a test from the Firebase console): the SDK leaves it alone and says so.
         if (NotificationIdResolver.resolve(content) == null) return false
 
-        // A push with neither title nor body is silent: nothing is posted and no `received` is reported (NSDK-02 AC4).
+        // A push with neither title nor body is silent: nothing is posted and no `received` is reported.
         if (NotificationFactory.isSilent(content)) {
             dispatchSilent(message)
             return true
         }
 
-        // Track 'received' event for data-only messages (AND-16 / #718, D9).
+        // Track 'received' event for data-only messages.
         // Delegates to the extracted package-internal function so ReceivedTrackingTest exercises
         // the real wiring (not a mirrored helper copy). See trackReceivedFromData() KDoc.
         trackReceivedFromData(message.data)
 
-        // AND-11 (#825): dispatch notification display.
-        // Rich media (image URL present) → offload to expedited WorkManager (D9: onMessageReceived
+        // Dispatch notification display.
+        // Rich media (image URL present) → offload to expedited WorkManager (onMessageReceived
         // has a limited execution window — inline download is not viable).
         // Text-only → post synchronously from the FCM callback (safe within the window).
-        // NPA-02: how the push shows while the app is in the foreground. The decision is made here, once, and the worker
+        // How the push shows while the app is in the foreground. The decision is made here, once, and the worker
         // receives it serialized, so a change of state before the worker runs cannot change it. `received` is already
         // reported above, so a push with no list entry is still counted once.
         val default = EspressoNotify.config?.foregroundPresentation ?: EspressoForegroundPresentation()
-        // NPA-44: in the foreground the app's hook, when set, decides this push in place of the default.
+        // In the foreground the app's hook, when set, decides this push in place of the default.
         val decision = if (ForegroundState.isForeground()) {
             ForegroundHook.decide(foregroundNotification(content, message.data), default)
         } else {
@@ -108,7 +108,7 @@ internal object EspressoMessagingDelegate {
     }
 
     /**
-     * Registers a rotated FCM token (D17, see [TokenRotationHandler]). A no-op before [EspressoNotify.initialize]: there is
+     * Registers a rotated FCM token (see [TokenRotationHandler]). A no-op before [EspressoNotify.initialize]: there is
      * nothing to rotate without a configured backend.
      */
     fun onNewToken(token: String) {
@@ -116,7 +116,7 @@ internal object EspressoMessagingDelegate {
         val scope = EspressoNotify.internalScope ?: return
 
         scope.launch {
-            // D18: wrap the coroutine body in its own try/catch so that any exception thrown
+            // Wrap the coroutine body in its own try/catch so that any exception thrown
             // by handler.onNewToken() (or the TokenRotationHandler internals) is caught here
             // and forwarded to onError. Without this, an uncaught coroutine exception propagates
             // to the SupervisorJob's uncaught-exception handler and bypasses both the

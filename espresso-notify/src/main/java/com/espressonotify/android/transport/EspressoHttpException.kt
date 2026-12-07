@@ -1,7 +1,7 @@
 package com.espressonotify.android.transport
 
 /**
- * The API answered a request with a status outside 2xx (NSDK-03 AC12). Callers branch on [status] and [code] instead of
+ * The API answered a request with a status outside 2xx. Callers branch on [status] and [code] instead of
  * reading the message.
  *
  * It stays an [IllegalStateException], the type these calls have always thrown, so code that catches that keeps working.
@@ -13,7 +13,7 @@ package com.espressonotify.android.transport
  *                           into the seconds until it); null when the answer has no usable header.
  * @property path            The request path, without its query string.
  *
- * Two answers have a subclass of their own, so a caller can catch them without reading [code] (NPA-56):
+ * Two answers have a subclass of their own, so a caller can catch them without reading [code]:
  * [SignatureDeviceMismatchException] for 403 `signature_device_mismatch` and [UnknownSigningKeyException] for 401
  * `unknown_signing_key`. Every other answer, those codes under another status included, is this class.
  */

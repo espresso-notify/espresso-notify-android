@@ -4,7 +4,7 @@ import android.util.Log
 import com.espressonotify.android.transport.EspressoHttpException
 
 /**
- * SDK-internal logger gated by the configured [LogLevel] (SH-15 / #890).
+ * SDK-internal logger gated by the configured [LogLevel].
  *
  * All SDK-internal log output goes through [EspressoLogger.log]. When the configured log level
  * is [LogLevel.NONE] (the app asked for silence; the default is [LogLevel.ERROR]), all calls are silent — nothing is written to
@@ -24,7 +24,7 @@ import com.espressonotify.android.transport.EspressoHttpException
  * A message at level `ERROR` is emitted when the configured level is `ERROR`, `WARN`, `INFO`,
  * or `VERBOSE` — but NOT when it is `NONE`.
  *
- * ### D18 — never throws
+ * ### Never throws
  * All methods in this object are wrapped in try/catch so that a logging call can never crash
  * the host app, even if `android.util.Log` is unavailable or throws.
  */
@@ -57,7 +57,7 @@ internal object EspressoLogger {
                 LogLevel.NONE    -> { /* unreachable — gated above */ }
             }
         } catch (_: Throwable) {
-            // D18: never throw from a logging call
+            // Never throw from a logging call
         }
     }
 
@@ -73,7 +73,7 @@ internal object EspressoLogger {
 
     /**
      * What a log line may say about a failure: its class, and for an HTTP error its status and code. Never its message or its
-     * stack, which can quote the body of an answer, a token or an identifier (AD-191).
+     * stack, which can quote the body of an answer, a token or an identifier.
      */
     fun describe(t: Throwable): String {
         val name = t.javaClass.simpleName.ifEmpty { t.javaClass.name }

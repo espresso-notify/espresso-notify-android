@@ -28,16 +28,16 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-03 AC3 (T100, parity with iOS T64): a push token FCM hands over while `requireConsent` is on and consent is missing is
+ * Parity with iOS: a push token FCM hands over while `requireConsent` is on and consent is missing is
  * held in memory, nothing is stored or sent, and `setConsentGiven(true)` registers it in the same session.
  *
- *  CT-1  Token before consent: nothing is sent or stored; consent given: one register with that token, then it is stored.
- *  CT-2  No token held: consent given registers nothing.
- *  CT-3  Several tokens before consent: the newest is the one registered, once.
- *  CT-4  Consent given again registers nothing more.
- *  CT-5  Consent given while the SDK is disabled registers nothing; `enableSDK()` registers the held token.
- *  CT-6  An erase drops the held token.
- *  CT-7  A token that arrives when consent is already given registers at once and holds nothing.
+ *  - Token before consent: nothing is sent or stored; consent given: one register with that token, then it is stored.
+ *  - No token held: consent given registers nothing.
+ *  - Several tokens before consent: the newest is the one registered, once.
+ *  - Consent given again registers nothing more.
+ *  - Consent given while the SDK is disabled registers nothing; `enableSDK()` registers the held token.
+ *  - An erase drops the held token.
+ *  - A token that arrives when consent is already given registers at once and holds nothing.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

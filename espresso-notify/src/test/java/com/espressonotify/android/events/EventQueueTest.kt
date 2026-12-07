@@ -14,20 +14,20 @@ import java.io.File
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Unit tests for [EventQueue] (AND-22 / #836).
+ * Unit tests for [EventQueue].
  *
  * Acceptance criteria:
- *  EQ-1  enqueue adds an entry; peek returns it.
- *  EQ-2  enqueue with duplicate dedupKey is a no-op (dedup).
- *  EQ-3  enqueue multiple distinct entries; peek returns all in order.
- *  EQ-4  removeAll removes exactly the specified entries.
- *  EQ-5  clear removes all entries.
- *  EQ-6  size() reflects the count accurately.
- *  EQ-7  peek on empty queue returns empty list (no throw).
- *  EQ-8  The unused action and value fields of an earlier build's file are dropped and never sent.
- *  EQ-9  Entries survive across separate EventQueue instances (file persistence).
- *  EQ-10 MAX_SIZE cap: enqueue beyond 500 drops oldest entries.
- *  EQ-10b The 501st event drops exactly the oldest one: the 500 newest stay, in order, and the drop is counted.
+ *  - enqueue adds an entry; peek returns it.
+ *  - enqueue with duplicate dedupKey is a no-op (dedup).
+ *  - enqueue multiple distinct entries; peek returns all in order.
+ *  - removeAll removes exactly the specified entries.
+ *  - clear removes all entries.
+ *  - size() reflects the count accurately.
+ *  - peek on empty queue returns empty list (no throw).
+ *  - The unused action and value fields of an earlier build's file are dropped and never sent.
+ *  - Entries survive across separate EventQueue instances (file persistence).
+ *  - MAX_SIZE cap: enqueue beyond 500 drops oldest entries.
+ *  - The 501st event drops exactly the oldest one: the 500 newest stay, in order, and the drop is counted.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -49,7 +49,7 @@ class EventQueueTest {
         pushToken: String = "token-abc",
     ) = EventQueue.Entry(notificationId, event, pushToken)
 
-    // EQ-1: enqueue + peek round-trip
+    // Enqueue + peek round-trip
     @Test
     fun `EQ-1 enqueue adds entry and peek returns it`() {
         val q = queue()
@@ -61,7 +61,7 @@ class EventQueueTest {
         assertEquals("token-abc", entries[0].pushToken)
     }
 
-    // EQ-2: duplicate dedupKey is a no-op
+    // Duplicate dedupKey is a no-op
     @Test
     fun `EQ-2 enqueue with same dedupKey is a no-op`() {
         val q = queue()
@@ -70,7 +70,7 @@ class EventQueueTest {
         assertEquals("duplicate entry must be ignored — queue must have exactly 1 entry", 1, q.size())
     }
 
-    // EQ-3: multiple distinct entries
+    // Multiple distinct entries
     @Test
     fun `EQ-3 enqueue multiple distinct entries all appear in peek`() {
         val q = queue()
@@ -84,7 +84,7 @@ class EventQueueTest {
         assertEquals(3L, entries[2].notificationId)
     }
 
-    // EQ-4: removeAll removes exactly specified entries
+    // removeAll removes exactly specified entries
     @Test
     fun `EQ-4 removeAll removes only specified entries`() {
         val q = queue()
@@ -106,7 +106,7 @@ class EventQueueTest {
         assertEquals("clicked", remaining[0].event)
     }
 
-    // EQ-5: clear removes all
+    // Clear removes all
     @Test
     fun `EQ-5 clear removes all entries`() {
         val q = queue()
@@ -116,7 +116,7 @@ class EventQueueTest {
         assertEquals("queue must be empty after clear()", 0, q.size())
     }
 
-    // EQ-6: size() accuracy
+    // size() accuracy
     @Test
     fun `EQ-6 size reflects entry count`() {
         val q = queue()
@@ -127,7 +127,7 @@ class EventQueueTest {
         assertEquals(2, q.size())
     }
 
-    // EQ-7: peek on empty queue
+    // Peek on empty queue
     @Test
     fun `EQ-7 peek on empty queue returns empty list without throwing`() {
         val q = queue()
@@ -135,7 +135,7 @@ class EventQueueTest {
         assertTrue("peek on empty queue must return an empty list", entries.isEmpty())
     }
 
-    // EQ-8: the unused action and value fields are gone (T40, NSDK-10 AC4)
+    // The unused action and value fields are gone
     @Test
     fun `EQ-8 action and value of a file written by an earlier build are dropped and never sent`() {
         val cipher = AesGcmCipher { SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES") }
@@ -159,7 +159,7 @@ class EventQueueTest {
         q.clear()
     }
 
-    // EQ-9: persistence across instances
+    // Persistence across instances
     @Test
     fun `EQ-9 entries survive across separate EventQueue instances`() {
         queue().enqueue(entry(notificationId = 99L, event = "received", pushToken = "tok-persist"))
@@ -173,7 +173,7 @@ class EventQueueTest {
         assertEquals("tok-persist", entries[0].pushToken)
     }
 
-    // EQ-10b (T101, NSDK-04 edge case "the queue holds 500"): the 501st event drops the OLDEST one, by identity, not just the size
+    // Edge case "the queue holds 500": the 501st event drops the OLDEST one, by identity, not just the size
     @Test
     fun `EQ-10b the 501st event drops the oldest entry and keeps the 500 newest in order`() {
         val q = queue()
@@ -194,7 +194,7 @@ class EventQueueTest {
         assertEquals(before + 2, EventQueue.dropped())
     }
 
-    // EQ-10: MAX_SIZE cap (test with a smaller threshold by checking cap behaviour at 501 entries)
+    // MAX_SIZE cap (test with a smaller threshold by checking cap behaviour at 501 entries)
     @Test
     fun `EQ-10 queue caps at MAX_SIZE and drops oldest entries`() {
         val q = queue()

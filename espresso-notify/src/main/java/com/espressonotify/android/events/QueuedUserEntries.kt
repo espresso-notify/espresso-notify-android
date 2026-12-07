@@ -9,7 +9,7 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * The pending entries of the user the device has, as the running SDK holds them: the durable [EventQueue] and the calls of the
- * [ConsentBuffer] (NPA-58). Android queues events only: metadata is sent when the app sets it and is never queued.
+ * [ConsentBuffer]. Android queues events only: metadata is sent when the app sets it and is never queued.
  *
  * A switch waits for the writes already asked and for a running [EventQueueDrain], records the entries in memory (nothing is
  * written to them), and holds every drain until it ends. Its one flush sends only those entries.

@@ -5,27 +5,26 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Unit tests for the pure crypto / canonical helpers used by [KeystoreRequestSigner]
- * (AND-23 / #837).
+ * Unit tests for the pure crypto / canonical helpers used by [KeystoreRequestSigner].
  *
  * All helpers under test are pure JVM — no Android Keystore access, no Robolectric required.
  * The functions are marked `internal` in `KeystoreRequestSigner.kt` so this same-module test
  * can reach them directly.
  *
- * RS-1   derToP1363_knownVector               — known DER → 64-byte P1363 r||s
- * RS-2   goQueryEscape_space                  — ' ' → '+'
- * RS-3   goQueryEscape_tilde_unescaped        — '~' stays '~'
- * RS-4   goQueryEscape_star_escaped           — '*' → '%2A' (differs from java.net.URLEncoder)
- * RS-5   buildSortedQuery_multipleKeys_byteOrder — keys sorted by ASCII/byte value
- * RS-6   buildSortedQuery_empty               — "" → ""
- * RS-7   sha256Hex_emptyBody                  — SHA256("") NIST constant
- * RS-8   sha256Hex_knownInput                 — SHA256("abc") NIST FIPS 180-4 test vector
- * RS-9   buildCanonical_includes7Lines        — exactly 7 newline-separated fields
- * RS-10  pathNotLowercased                    — canonical preserves path casing verbatim
+ * - derToP1363_knownVector               — known DER → 64-byte P1363 r||s
+ * - goQueryEscape_space                  — ' ' → '+'
+ * - goQueryEscape_tilde_unescaped        — '~' stays '~'
+ * - goQueryEscape_star_escaped           — '*' → '%2A' (differs from java.net.URLEncoder)
+ * - buildSortedQuery_multipleKeys_byteOrder — keys sorted by ASCII/byte value
+ * - buildSortedQuery_empty               — "" → ""
+ * - sha256Hex_emptyBody                  — SHA256("") NIST constant
+ * - sha256Hex_knownInput                 — SHA256("abc") NIST FIPS 180-4 test vector
+ * - buildCanonical_includes7Lines        — exactly 7 newline-separated fields
+ * - pathNotLowercased                    — canonical preserves path casing verbatim
  */
 class RequestSigningTest {
 
-    // ─── RS-1: DER → P1363 (IEEE P1363) conversion ─────────────────────────────
+    // ─── DER → P1363 (IEEE P1363) conversion ─────────────────────────────
 
     /**
      * Constructs a known DER-encoded ECDSA signature with 32-byte r and s (first bytes < 0x80
@@ -79,7 +78,7 @@ class RequestSigningTest {
         assertArrayEquals("Last 32 bytes must match s after stripping leading zero", expectedS, p1363.copyOfRange(32, 64))
     }
 
-    // ─── RS-2: goQueryEscape — space → '+' ──────────────────────────────────────
+    // ─── goQueryEscape — space → '+' ──────────────────────────────────────
 
     @Test
     fun `RS-2 goQueryEscape encodes space as plus sign`() {
@@ -87,7 +86,7 @@ class RequestSigningTest {
         assertEquals("hello+world", goQueryEscape("hello world"))
     }
 
-    // ─── RS-3: goQueryEscape — tilde is unreserved ──────────────────────────────
+    // ─── goQueryEscape — tilde is unreserved ──────────────────────────────
 
     @Test
     fun `RS-3 goQueryEscape leaves tilde unescaped`() {
@@ -97,7 +96,7 @@ class RequestSigningTest {
         assertEquals("a~b", goQueryEscape("a~b"))
     }
 
-    // ─── RS-4: goQueryEscape — star is percent-encoded ──────────────────────────
+    // ─── goQueryEscape — star is percent-encoded ──────────────────────────
 
     @Test
     fun `RS-4 goQueryEscape encodes asterisk as %2A`() {
@@ -107,7 +106,7 @@ class RequestSigningTest {
         assertEquals("a%2Ab", goQueryEscape("a*b"))
     }
 
-    // ─── RS-5: buildSortedQuery — keys sorted in bytewise order ─────────────────
+    // ─── buildSortedQuery — keys sorted in bytewise order ─────────────────
 
     @Test
     fun `RS-5 buildSortedQuery sorts multiple keys in bytewise ASCII order`() {
@@ -125,14 +124,14 @@ class RequestSigningTest {
         assertEquals("k=a&k=b&k=c", result)
     }
 
-    // ─── RS-6: buildSortedQuery — empty string ───────────────────────────────────
+    // ─── buildSortedQuery — empty string ───────────────────────────────────
 
     @Test
     fun `RS-6 buildSortedQuery with empty input returns empty string`() {
         assertEquals("", buildSortedQuery(""))
     }
 
-    // ─── RS-7: SHA-256 of empty string ──────────────────────────────────────────
+    // ─── SHA-256 of empty string ──────────────────────────────────────────
 
     @Test
     fun `RS-7 sha256Hex of empty string returns NIST well-known constant`() {
@@ -145,7 +144,7 @@ class RequestSigningTest {
         )
     }
 
-    // ─── RS-8: SHA-256 of "abc" (NIST FIPS 180-4 test vector) ───────────────────
+    // ─── SHA-256 of "abc" (NIST FIPS 180-4 test vector) ───────────────────
 
     @Test
     fun `RS-8 sha256Hex of abc returns correct SHA-256 digest`() {
@@ -158,7 +157,7 @@ class RequestSigningTest {
         )
     }
 
-    // ─── RS-9: buildCanonical — exactly 7 newline-separated fields ───────────────
+    // ─── buildCanonical — exactly 7 newline-separated fields ───────────────
 
     @Test
     fun `RS-9 buildCanonical produces exactly 7 newline-separated fields`() {
@@ -202,7 +201,7 @@ class RequestSigningTest {
         assertEquals("Field 6 (device_id)", deviceId, parts[6])
     }
 
-    // ─── RS-10: path case preservation ──────────────────────────────────────────
+    // ─── Path case preservation ──────────────────────────────────────────
 
     @Test
     fun `RS-10 buildCanonical preserves path case verbatim`() {

@@ -1,12 +1,12 @@
 name: Publish Android SDK to Maven Central
 
 # Publishes com.espressonotify:espresso-notify-android (the AAR, sources, Dokka javadoc, POM and signatures) to the Central Portal
-# when a release tag is pushed to THIS repository, the public Android mirror of the monorepo (NSDK-08 AC3). This file is copied
-# here from the private monorepo (`sdk-android/.github/workflows/publish.yml`) on every mirror sync; do not edit it here, the next
-# sync replaces it. It is inert in the monorepo: GitHub runs workflows only from the root `.github/` of a repository.
+# when a release tag is pushed to THIS repository, the public Android repository of the SDK. This file is kept in step with the
+# source of the SDK and copied here on every sync; do not edit it here, the next sync replaces it. It is inert anywhere but the
+# root `.github/` of a repository, because GitHub runs workflows only from there.
 #
-# Nothing publishes by itself. Every one of these conditions must hold, and the owner sets them (T87); the workflow creates none:
-#   1. GitHub: create the environment `maven-central` (Settings > Environments) with REQUIRED REVIEWERS (the owner), limited to
+# Nothing publishes by itself. Every one of these conditions must hold, and the maintainer sets them; the workflow creates none:
+#   1. GitHub: create the environment `maven-central` (Settings > Environments) with REQUIRED REVIEWERS (the maintainer), limited to
 #      the tags `v*`, and store the five secrets below in that environment, not in the repository. The reviewers are what makes
 #      a person approve each run before the job starts, and the secrets stay out of reach of a run that was not approved. The
 #      workflow cannot check this: if the environment does not exist GitHub creates it on the first run with no reviewers, and the

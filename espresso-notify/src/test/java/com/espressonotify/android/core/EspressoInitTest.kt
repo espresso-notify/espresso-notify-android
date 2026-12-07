@@ -19,26 +19,26 @@ import org.robolectric.annotation.Config
 
 /**
  * Unit tests for [EspressoNotify.initialize], [EspressoNotify.validateProjectId],
- * [EspressoConfig] defaults, and the [Devices] facade delegation (AND-2 / #816).
+ * [EspressoConfig] defaults, and the [Devices] facade delegation.
  *
  * TDD acceptance criteria:
- *  AI-1  initialize with sk_ projectId throws IllegalArgumentException.
- *  AI-2  initialize with projectId containing "secret" throws.
- *  AI-3  initialize with empty projectId throws.
- *  AI-4  initialize with non-pk_ (e.g. "abc_123") does NOT throw (only warns).
- *  AI-5  initialize with valid pk_ succeeds.
- *  AI-6  initialize is idempotent — calling twice does NOT throw or re-wire.
- *  AI-7  EspressoConfig defaults: autoTrack=true, requireConsent=false, logLevel=ERROR, provider=FCM.
- *  AI-8  EspressoConfig baseUrl defaults to BuildConfig.DEFAULT_API_URL ("https://api.espressonotify.com").
- *  AI-9  EspressoNotify.devices is not null after initialize.
- *  AI-10 EspressoNotify.devices before initialize returns a safe "not initialized" facade (no NPE).
- *  AI-11 capabilities() returns a non-null map with at least "provider" and "initialized" keys.
- *  AI-12 capabilities() does not expose the projectId / pk_ value.
- *  AI-13 destroy() can be called after initialize without throwing.
- *  AI-14 destroy() resets initialized state so a subsequent initialize() works.
- *  AI-15 validateProjectId standalone: sk_ throws, non-pk_ does not throw, pk_ passes.
- *  AI-16 onError callback in config is wired: errors from init path invoke onError.
- *  AI-17 initialize() calls ChannelManager.ensure() on API 26+ (AND-11 step 7).
+ *  - initialize with sk_ projectId throws IllegalArgumentException.
+ *  - initialize with projectId containing "secret" throws.
+ *  - initialize with empty projectId throws.
+ *  - initialize with non-pk_ (e.g. "abc_123") does NOT throw (only warns).
+ *  - initialize with valid pk_ succeeds.
+ *  - initialize is idempotent — calling twice does NOT throw or re-wire.
+ *  - EspressoConfig defaults: autoTrack=true, requireConsent=false, logLevel=ERROR, provider=FCM.
+ *  - EspressoConfig baseUrl defaults to BuildConfig.DEFAULT_API_URL ("https://api.espressonotify.com").
+ *  - EspressoNotify.devices is not null after initialize.
+ *  - EspressoNotify.devices before initialize returns a safe "not initialized" facade (no NPE).
+ *  - capabilities() returns a non-null map with at least "provider" and "initialized" keys.
+ *  - capabilities() does not expose the projectId / pk_ value.
+ *  - destroy() can be called after initialize without throwing.
+ *  - destroy() resets initialized state so a subsequent initialize() works.
+ *  - validateProjectId standalone: sk_ throws, non-pk_ does not throw, pk_ passes.
+ *  - onError callback in config is wired: errors from init path invoke onError.
+ *  - initialize() calls ChannelManager.ensure() on API 26+.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -54,7 +54,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-1 to AI-3 — projectId validation throws on bad keys
+    // projectId validation throws on bad keys
     // =========================================================================
 
     @Test
@@ -73,7 +73,7 @@ class EspressoInitTest {
 
     @Test
     fun `AI-2 initialize with projectId containing secret but not starting with sk_ does not throw`() {
-        // The rule is the secret-key prefix and format (Q23), not a loose `secret` substring.
+        // The rule is the secret-key prefix and format, not a loose `secret` substring.
         EspressoNotify.initialize(context, EspressoConfig(projectId = "mysecretkey"))
     }
 
@@ -88,7 +88,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-4 — non-pk_ warns but does NOT throw
+    // non-pk_ warns but does NOT throw
     // =========================================================================
 
     @Test
@@ -99,7 +99,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-5 — valid pk_ succeeds
+    // Valid pk_ succeeds
     // =========================================================================
 
     @Test
@@ -109,7 +109,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-6 — idempotent: double-initialize does not throw or re-wire
+    // Idempotent: double-initialize does not throw or re-wire
     // =========================================================================
 
     @Test
@@ -126,7 +126,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-7 — EspressoConfig defaults
+    // EspressoConfig defaults
     // =========================================================================
 
     @Test
@@ -141,7 +141,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-8 — EspressoConfig baseUrl default
+    // EspressoConfig baseUrl default
     // =========================================================================
 
     @Test
@@ -155,7 +155,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-9 — devices is not null after initialize
+    // Devices is not null after initialize
     // =========================================================================
 
     @Test
@@ -165,7 +165,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-10 — devices before initialize returns safe facade (no NPE)
+    // Devices before initialize returns safe facade (no NPE)
     // =========================================================================
 
     @Test
@@ -176,7 +176,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-11 — capabilities() returns map with expected keys
+    // capabilities() returns map with expected keys
     // =========================================================================
 
     @Test
@@ -190,7 +190,7 @@ class EspressoInitTest {
         assertTrue("initialized must be true after init", caps["initialized"] == true)
     }
 
-    // NPA-05 — capabilities() carries the shared key set
+    // capabilities() carries the shared key set
     @Test
     fun `NPA-05 capabilities carries every shared key with the right values`() {
         EspressoNotify.initialize(context, EspressoConfig(projectId = "pk_live_test", signingEnabled = true))
@@ -216,7 +216,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-12 — capabilities() does not expose pk_ value
+    // capabilities() does not expose pk_ value
     // =========================================================================
 
     @Test
@@ -234,7 +234,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-13 — destroy() after initialize does not throw
+    // destroy() after initialize does not throw
     // =========================================================================
 
     @Test
@@ -244,7 +244,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-14 — destroy() resets state so re-initialize works
+    // destroy() resets state so re-initialize works
     // =========================================================================
 
     @Test
@@ -260,7 +260,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-15 — validateProjectId standalone
+    // validateProjectId standalone
     // =========================================================================
 
     @Test
@@ -292,7 +292,7 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-16 — onError callback is wired and invoked on errors
+    // onError callback is wired and invoked on errors
     // =========================================================================
 
     @Test
@@ -315,8 +315,8 @@ class EspressoInitTest {
     }
 
     // =========================================================================
-    // AI-17 — initialize() calls ChannelManager.ensure() on API 26+
-    // Spec: AND-11 step 7 — ensure() must be called in Internals.create() so the default
+    // initialize() calls ChannelManager.ensure() on API 26+
+    // ensure() must be called in Internals.create() so the default
     // notification channel exists before the first FCM message arrives on API 26+.
     // =========================================================================
 

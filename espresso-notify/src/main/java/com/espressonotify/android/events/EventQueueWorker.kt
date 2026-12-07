@@ -17,19 +17,19 @@ import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
 /**
- * WorkManager [CoroutineWorker] that drains the [EventQueue] (AND-22 / #836, NSDK-04 AC4 to AC6).
+ * WorkManager [CoroutineWorker] that drains the [EventQueue].
  *
  * ## Contract
  * - Requires [NetworkType.CONNECTED]: it does not run offline.
  * - Sends through [EspressoNotify.internalTransport], the transport of the foreground requests: the same pinned client, and
- *   the same signer, so a project that requires request signing gets signed queued requests (G-B4). A worker that built its
+ *   the same signer, so a project that requires request signing gets signed queued requests. A worker that built its
  *   own unsigned transport would be refused 401 forever.
  * - Judges every answer with [EventQueueDrain]: a 4xx other than 408 and 429 drops the event, a 408, 429, 5xx or a network
  *   failure keeps it with a backoff, a `Retry-After` holds the queue, an event older than three days is dropped.
  * - When entries remain, it schedules its own next run for the time the soonest is due (not sooner than WorkManager's ten
  *   seconds), so the wait the server asked for is the wait it gets; the run itself returns [Result.success].
  * - Sends nothing while the SDK is not initialized, is disabled, or waits for consent: the entries stay for later.
- * - D18: ALL exceptions are caught; the worker never crashes the host process.
+ * - ALL exceptions are caught; the worker never crashes the host process.
  *
  * ## Dedup
  * [EventQueue.enqueue] already ensures no duplicate delivery event in the queue; the server also enforces idempotency
@@ -64,7 +64,7 @@ internal class EventQueueWorker(
 
         /**
          * Enqueues a one-time drain with the network constraint. With [delayMs] > 0 the work waits that long; a run already
-         * waiting for the same ten seconds is kept instead of a second one. Never throws (D18).
+         * waiting for the same ten seconds is kept instead of a second one. Never throws.
          */
         fun enqueue(context: Context, delayMs: Long = 0L) {
             runCatching {
@@ -108,7 +108,7 @@ internal class EventQueueWorker(
         } catch (t: CancellationException) {
             throw t
         } catch (t: Throwable) {
-            // D18: worker must never crash the host process.
+            // Worker must never crash the host process.
             EspressoLogger.sdkLog(LogLevel.WARN, "EventQueueWorker", "queue run failed, will retry (${EspressoLogger.describe(t)})")
             Result.retry()
         }

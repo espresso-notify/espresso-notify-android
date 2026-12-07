@@ -14,22 +14,22 @@ import java.net.UnknownHostException
 import javax.net.ssl.SSLPeerUnverifiedException
 
 /**
- * NSDK-03 AC5 (G-S6): `register` and `identify` retry a network error, a 5xx, a 408 and a 429 with exponential back-off and
- * jitter, honoring `Retry-After`, up to 6 attempts (the first call and five retries, as
- * `sdk/src/retry.ts`); any other failure is final. The rules are those of `sdk/src/retry.ts`.
+ * `register` and `identify` retry a network error, a 5xx, a 408 and a 429 with exponential back-off and
+ * jitter, honoring `Retry-After`, up to 6 attempts (the first call and five retries); any other failure is final.
+ * The rules are those of the React Native SDK.
  *
  * feature: queue.retry
  *
- *  RT-1  408, 429 and every 5xx are retryable.
- *  RT-2  Every other 4xx is final.
- *  RT-3  A network failure is retryable; a failed pin check, an SDK error and a cancellation are not.
- *  RT-4  A call that keeps failing is tried 6 times in all and the last error is thrown.
- *  RT-5  A final error is thrown at the first try, with no wait.
- *  RT-6  The wait is a random number between 0 and a window that doubles from 1 s: attempt 1 to 5 wait up to 1, 2, 4, 8, 16 s.
- *  RT-7  The back-off window stops growing at 5 minutes.
- *  RT-8  A Retry-After wins over the back-off and is stretched by a random 0 to 25%.
- *  RT-9  A Retry-After is cut at one hour.
- *  RT-10 A call that succeeds after failures returns its value.
+ *  - 408, 429 and every 5xx are retryable.
+ *  - Every other 4xx is final.
+ *  - A network failure is retryable; a failed pin check, an SDK error and a cancellation are not.
+ *  - A call that keeps failing is tried 6 times in all and the last error is thrown.
+ *  - A final error is thrown at the first try, with no wait.
+ *  - The wait is a random number between 0 and a window that doubles from 1 s: attempt 1 to 5 wait up to 1, 2, 4, 8, 16 s.
+ *  - The back-off window stops growing at 5 minutes.
+ *  - A Retry-After wins over the back-off and is stretched by a random 0 to 25%.
+ *  - A Retry-After is cut at one hour.
+ *  - A call that succeeds after failures returns its value.
  */
 class RetryTest {
 
@@ -86,7 +86,7 @@ class RetryTest {
 
         val (tries, result) = triesUntil(failures = 99, failure = last, policy = RetryPolicy(sleep = clock.sleep))
 
-        // sdk-parity T48: the number of tries is read from the shared constants (retry.attempts is 6), not a literal.
+        // The number of tries is read from the shared constants (retry.attempts is 6), not a literal.
         val attempts = ParityConstants.int("retry.attempts")
         assertEquals("tries in all", attempts, tries)
         assertEquals("waits between the tries", attempts - 1, clock.waits.size)

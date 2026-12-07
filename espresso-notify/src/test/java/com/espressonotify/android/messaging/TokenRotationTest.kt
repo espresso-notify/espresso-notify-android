@@ -25,18 +25,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-03 AC2 and G-B5: when the push token changes the SDK registers the new token with the fields `register()` sends,
+ * When the push token changes the SDK registers the new token with the fields `register()` sends,
  * identifies the user the device already has, and does so even if unregistering the old token fails. The bodies are read
- * against the contract fixtures (AD-208).
+ * against the contract fixtures.
  *
- *  TR-1  The old token's unregister answers 404 `unknown_device`: the new token is still registered, the user identified.
- *  TR-2  The old token's unregister answers 500: the same.
- *  TR-3  The register body is the fixture's: device id, versions, time zone, language, `sdk`, provider, signing key.
- *  TR-4  The user is identified with the stored external id and name, on the new token, after the register.
- *  TR-5  A device without a user sends no identify.
- *  TR-6  An identify that fails does not stop the `subscription` event.
- *  TR-7  A register that fails leaves the stored token alone, sends neither identify nor event, and reports the error.
- *  TR-8  While the SDK is disabled or waits for consent a rotation sends nothing and stores nothing.
+ *  - The old token's unregister answers 404 `unknown_device`: the new token is still registered, the user identified.
+ *  - The old token's unregister answers 500: the same.
+ *  - The register body is the fixture's: device id, versions, time zone, language, `sdk`, provider, signing key.
+ *  - The user is identified with the stored external id and name, on the new token, after the register.
+ *  - A device without a user sends no identify.
+ *  - An identify that fails does not stop the `subscription` event.
+ *  - A register that fails leaves the stored token alone, sends neither identify nor event, and reports the error.
+ *  - While the SDK is disabled or waits for consent a rotation sends nothing and stores nothing.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -139,7 +139,7 @@ class TokenRotationTest {
         handler().onNewToken(newToken)
 
         // The fixture is a register with a user, metadata and a carrier; a rotation brings none of the three, only the automatic
-        // metadata fields every register carries (PAR-06).
+        // metadata fields every register carries.
         val expected = ContractFixtures.withAutomaticMetadata(JSONObject(fixture.toString()).apply { remove("user"); remove("metadata"); remove("carrier") })
         assertSameJson(expected.toString(), bodyOf("/v1/devices/register").toString())
     }

@@ -12,15 +12,14 @@ import com.espressonotify.android.messaging.NotificationIdResolver
 import com.google.firebase.messaging.RemoteMessage
 
 /**
- * Builds and posts Android notifications for Espresso push payloads (AND-11 / #825,
- * AND-12 / #826, AND-32 / #892).
+ * Builds and posts Android notifications for Espresso push payloads.
  *
  * ### Styles
  *  - **[NotificationCompat.BigPictureStyle]** — used when a [Bitmap] is provided (rich push).
  *    The bitmap comes from [ImageDownloader] via [RichNotificationWorker].
  *  - **[NotificationCompat.BigTextStyle]** — used when no bitmap is provided (text-only push).
  *
- * ### Grouping & summary (AND-32 / #892, D16)
+ * ### Grouping & summary
  * When multiple Espresso notifications are delivered, they are grouped in the notification shade:
  *  - Each individual notification calls `.setGroup(GROUP_KEY)`.
  *  - A summary notification ([NotificationCompat.InboxStyle]) is posted with
@@ -29,12 +28,12 @@ import com.google.firebase.messaging.RemoteMessage
  *  - This causes Android to collapse the group automatically once two or more notifications are
  *    present, showing the InboxStyle summary in the collapsed view.
  *
- * ### Collapse key / tag-replace dedup (D16)
+ * ### Collapse key / tag-replace dedup
  * The notification tag used for replacement is resolved as follows:
  *  1. If the FCM data payload contains `"collapse_key"`, that value is used as the tag.
  *     This mirrors FCM's collapse-key semantics: a new delivery with the same collapse_key
  *     replaces the previous one rather than stacking.
- *  2. Otherwise, `String(notificationId)` is used (same behaviour as before AND-32).
+ *  2. Otherwise, `String(notificationId)` is used (same behaviour as before).
  *
  * ### Threads (`thread_id`)
  * A push with a `thread_id` belongs to the group of that thread ([threadGroupKey]) and not to the general group above, and
@@ -48,7 +47,7 @@ import com.google.firebase.messaging.RemoteMessage
  * show a count on the app icon read. Android has no standard cross-OEM API for a launcher badge count beyond it; OEM-specific
  * integrations (Samsung `ShortcutBadger`, MIUI, Huawei) are out of scope for this SDK.
  *
- * ### Android 12+ trampoline ban (AND-12 / #826)
+ * ### Android 12+ trampoline ban
  * Content intents open the host app's launch Activity **directly** via
  * [IntentFactory.content] ([PendingIntent.getActivity]). No BroadcastReceiver/Service
  * intermediary is used — the Android 12+ trampoline ban forbids that path.
@@ -57,13 +56,13 @@ import com.google.firebase.messaging.RemoteMessage
  * unaffected by the ban.
  * All PendingIntents use [PendingIntent.FLAG_IMMUTABLE] (mandatory on API 31+).
  *
- * ### D18 — crash safety
+ * ### Crash safety
  * All logic is wrapped in try/catch. A crash inside [post] would prevent the notification
  * from being displayed but must NOT propagate to [EspressoMessagingService.onMessageReceived]
  * or [RichNotificationWorker.doWork], which have their own crash-safety requirements.
  *
  * ### Payload keys
- * The data-only push the backend sends to `android-native` tokens (NSDK-02) carries, all strings and each only when set:
+ * The data-only push the backend sends to `android-native` tokens carries, all strings and each only when set:
  *  - `"notificationId"` or `"notification_id"` — resolved via [NotificationIdResolver].
  *  - `"title"` — notification title.
  *  - `"body"` — notification body.
@@ -81,12 +80,12 @@ import com.google.firebase.messaging.RemoteMessage
  * push with a `notification` block and the title and body outside `data`. [displayData] reads those from the
  * [RemoteMessage.getNotification] block when `data` has none, so such a push is shown with its text and not blank.
  *
- * ### Category actions (AND-13 / #827)
+ * ### Category actions
  * When the data payload includes a `"category"` key (mirroring the RN/iOS `category` data
  * key convention — `PushNotificationIOS` `details["category"]`), [post] looks up the matching
  * cached category via [com.espressonotify.android.core.EspressoNotify.internalCategoryManager] and adds
  * its [NotificationCompat.Action]s. No-op when the SDK is not initialized, no `"category"` key
- * is present, or no category is cached for that identifier — never throws (silent, D18).
+ * is present, or no category is cached for that identifier — never throws (silent).
  *
  * @see ChannelManager
  * @see IntentFactory
@@ -99,7 +98,7 @@ import com.google.firebase.messaging.RemoteMessage
 internal object NotificationFactory {
 
     /**
-     * Shared group key used by all Espresso notifications (AND-32 / #892, D16).
+     * Shared group key used by all Espresso notifications.
      *
      * Setting the same group key on every individual notification and the summary causes the
      * Android shade to collapse them as a group. This is the standard Android notification
@@ -108,7 +107,7 @@ internal object NotificationFactory {
     const val GROUP_KEY: String = "com.espresso.notify.GROUP"
 
     /**
-     * Fixed tag used for the InboxStyle group summary notification (AND-32 / #892).
+     * Fixed tag used for the InboxStyle group summary notification.
      *
      * Posting the summary with this constant tag ensures it is updated-in-place (tag-replace
      * dedup) rather than creating a new summary entry on every push delivery.
@@ -124,7 +123,7 @@ internal object NotificationFactory {
      * guarantees uniqueness in the shade's `(tag, id)` namespace.
      *
      * Package-internal so that [EspressoDismissReceiver] and [EspressoActionReceiver] can cancel
-     * the summary via [cancelSummaryIfGroupEmpty] (AND-32 / #892 phantom-summary fix).
+     * the summary via [cancelSummaryIfGroupEmpty] (phantom-summary fix).
      */
     internal const val SUMMARY_ID: Int = 0
 
@@ -134,7 +133,7 @@ internal object NotificationFactory {
     /**
      * The map [post] and the rich-notification worker display, from the [message] FCM delivered.
      *
-     *  - The `data` of the message is the base (the data-only push of NSDK-02 is only that).
+     *  - The `data` of the message is the base (a data-only push is only that).
      *  - `collapse_key` is a reserved word of the FCM client: [RemoteMessage.getData] never returns it, so the collapse key
      *    the backend also sets on the message (`android.collapse_key`) is read from [RemoteMessage.getCollapseKey].
      *  - The FCM priority of the message goes in under [NotificationStyle.PRIORITY_KEY].
@@ -162,12 +161,12 @@ internal object NotificationFactory {
     /**
      * The `Int` id the system knows a notification by, from its [notificationId]: the hash of the whole `Long`
      * ([Long.hashCode], high and low half combined). `toInt()` cut the id to its low 32 bits, so ids that differ only above
-     * them replaced each other under the same tag (G-N7). Everything that posts or cancels a notification of the SDK uses
+     * them replaced each other under the same tag. Everything that posts or cancels a notification of the SDK uses
      * this one function.
      */
     fun systemId(notificationId: Long): Int = notificationId.hashCode()
 
-    /** True when [data] has neither a title nor a body: nothing to show, so the push is silent (NSDK-02 AC4). */
+    /** True when [data] has neither a title nor a body: nothing to show, so the push is silent. */
     fun isSilent(data: Map<String, String?>): Boolean =
         data["title"].isNullOrEmpty() && data["body"].isNullOrEmpty()
 
@@ -178,18 +177,18 @@ internal object NotificationFactory {
      * [NotificationCompat.BigTextStyle]. Both styles fall back gracefully to the compact
      * form when the notification shade is not expanded.
      *
-     * ### Tag resolution (AND-32 / #892, D16)
+     * ### Tag resolution
      * The notification tag is resolved as follows:
      *  1. `data["collapse_key"]` — when present, used verbatim as the tag. Subsequent messages
      *     with the same collapse_key replace the existing notification.
      *  2. `String(notificationId)` — fallback when no collapse_key is present.
      *
-     * ### Group & summary (AND-32 / #892, D16)
+     * ### Group & summary
      * Each individual notification sets `.setGroup(GROUP_KEY)`. After posting the individual
      * notification, a summary ([NotificationCompat.InboxStyle]) is posted (or updated) using the
      * fixed [SUMMARY_TAG]. Both the individual and summary are posted under [GROUP_KEY].
      *
-     * Content and delete intents are wired via [IntentFactory] (AND-12):
+     * Content and delete intents are wired via [IntentFactory]:
      *  - `contentIntent` → [IntentFactory.content]: opens the launch Activity directly.
      *  - `deleteIntent`  → [IntentFactory.delete]: fires [EspressoDismissReceiver] on dismiss.
      *
@@ -199,10 +198,10 @@ internal object NotificationFactory {
      */
     fun post(ctx: Context, data: Map<String, String?>, bitmap: Bitmap?, decision: ForegroundDecision = ForegroundDecision.FULL) {
         try {
-            // The foreground presentation took the list away: nothing is drawn (NPA-02 AC6).
+            // The foreground presentation took the list away: nothing is drawn.
             if (!decision.post) return
 
-            // Neither title nor body: a silent push, there is nothing to show (NSDK-02 AC4, G-S15).
+            // Neither title nor body: a silent push, there is nothing to show.
             if (isSilent(data)) return
 
             val title = data["title"].orEmpty()
@@ -210,16 +209,16 @@ internal object NotificationFactory {
             val subtitle = data["subtitle"]?.takeIf { it.isNotEmpty() }
             val notificationId: Long = NotificationIdResolver.resolve(data) ?: 0L
 
-            // AND-32 / #892 (D16): collapse_key → tag for FCM-style replacement; fallback to nid.
+            // collapse_key → tag for FCM-style replacement; fallback to nid.
             val tag: String = data["collapse_key"]?.takeIf { it.isNotEmpty() }
                 ?: notificationId.toString()
 
             // The link of the tap: `url`, as in the React Native SDK; `deep_link` only as a fallback for older payloads.
             val deepLink: String? = (data["url"]?.takeIf { it.isNotEmpty() } ?: data["deep_link"]?.takeIf { it.isNotEmpty() })
 
-            // AND-12 / #826: content intent opens Activity directly (trampoline ban).
+            // Content intent opens Activity directly (trampoline ban).
             val contentIntent = IntentFactory.content(ctx, notificationId, deepLink, data)
-            // AND-12 / #826: delete intent fires EspressoDismissReceiver on swipe/clear.
+            // Delete intent fires EspressoDismissReceiver on swipe/clear.
             val deleteIntent = IntentFactory.delete(ctx, notificationId)
 
             // A push with a thread_id is grouped with the others of its thread; the rest share the general group.
@@ -232,15 +231,15 @@ internal object NotificationFactory {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
-                .setContentIntent(contentIntent)   // AND-12: tap → Activity (no trampoline)
-                .setDeleteIntent(deleteIntent)     // AND-12: dismiss → EspressoDismissReceiver
-                .setGroup(groupKey)                // AND-32 / #892 (D16): the thread's group, else the Espresso group
-            // NPA-07: the subtitle of the push is the sub text of the notification (the line next to the app name).
+                .setContentIntent(contentIntent)   // Tap → Activity (no trampoline)
+                .setDeleteIntent(deleteIntent)     // Dismiss → EspressoDismissReceiver
+                .setGroup(groupKey)                // The thread's group, else the Espresso group
+            // The subtitle of the push is the sub text of the notification (the line next to the app name).
             if (subtitle != null) builder.setSubText(subtitle)
-            // NSDK-02 AC9: the accent color of the app, and the sound and priority of the push.
+            // The accent color of the app, and the sound and priority of the push.
             NotificationStyle.apply(builder, ctx, data, decision)
 
-            // AND-13 / #827: render cached category actions, when a category is specified
+            // Render cached category actions, when a category is specified
             // and the SDK is initialized. Silent no-op otherwise (never throws).
             EspressoNotify.internalCategoryManager?.applyActions(
                 builder = builder,
@@ -276,7 +275,7 @@ internal object NotificationFactory {
             @Suppress("MissingPermission") // POST_NOTIFICATIONS permission is managed by PermissionManager
             nm.notify(tag, systemId(notificationId), builder.build())
 
-            // AND-32 / #892 (D16): post / update the InboxStyle group summary notification.
+            // Post / update the InboxStyle group summary notification.
             // The summary is always updated after each individual delivery so the shade shows
             // the correct collapsed group count. It is posted under the fixed SUMMARY_TAG so
             // it replaces itself in-place on every push.
@@ -286,7 +285,7 @@ internal object NotificationFactory {
                 postGroupSummary(ctx, nm, title, body, decision)
             }
         } catch (t: Throwable) {
-            // D18: never propagate from notification display
+            // Never propagate from notification display
             EspressoLogger.sdkLog(LogLevel.ERROR, "NotificationFactory", "notification not posted (${EspressoLogger.describe(t)})")
         }
     }
@@ -359,7 +358,7 @@ internal object NotificationFactory {
     }
 
     /**
-     * Posts (or replaces) the InboxStyle group summary notification (AND-32 / #892, D16).
+     * Posts (or replaces) the InboxStyle group summary notification.
      *
      * The summary is posted under the fixed [SUMMARY_TAG] / [SUMMARY_ID] pair and carries
      * `.setGroupSummary(true)` so that Android treats it as the collapsed representation of the
@@ -401,7 +400,7 @@ internal object NotificationFactory {
 
     /**
      * Cancels the group summary notification ([SUMMARY_TAG] / [SUMMARY_ID]) if no individual
-     * Espresso notifications remain in the notification shade (AND-32 / #892 phantom-summary fix).
+     * Espresso notifications remain in the notification shade (phantom-summary fix).
      *
      * Called by [EspressoDismissReceiver] and [EspressoActionReceiver] after each notification
      * is removed from the shade. Android fires `deleteIntent` (or the receiver processes the
@@ -413,7 +412,7 @@ internal object NotificationFactory {
      * and those of the threads), if no individual notification of its group remains, the summary is a phantom entry — cancel it
      * so the shade is clean.
      *
-     * ### D18 — crash safety
+     * ### Crash safety
      * The function never throws. Any [Throwable] is silently swallowed; this runs inside the
      * already-try/catch-wrapped bodies of [EspressoDismissReceiver] and [EspressoActionReceiver].
      *
@@ -431,7 +430,7 @@ internal object NotificationFactory {
                 if (!hasIndividual) NotificationManagerCompat.from(ctx).cancel(summary.tag, summary.id)
             }
         } catch (t: Throwable) {
-            // D18: never propagate; caller is already in a try/catch.
+            // Never propagate; caller is already in a try/catch.
             EspressoLogger.sdkLog(LogLevel.WARN, "NotificationFactory", "group summary not updated (${EspressoLogger.describe(t)})")
         }
     }

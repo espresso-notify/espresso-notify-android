@@ -9,7 +9,7 @@ import com.espressonotify.android.core.LogLevel
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The launcher badge of the notifications the SDK posted (NPA-06, best effort).
+ * The launcher badge of the notifications the SDK posted (best effort).
  *
  * Android has no API that sets the number on the app icon. What the SDK can do is set [android.app.Notification.number] on
  * its own notifications, and a launcher that shows a count on the icon (a launcher with notification dots, or one of the
@@ -47,7 +47,7 @@ internal object BadgeController {
     fun currentCount(): Int = count
 
     /**
-     * The count a push asks for (NPA-43, Q2): a valid `badge` overwrites the kept count and is returned as it is; a
+     * The count a push asks for: a valid `badge` overwrites the kept count and is returned as it is; a
      * `badge_increment` (1 to 99, as the server accepts) is added to the kept count and the sum is returned; a push with
      * neither, or with an invalid value, returns `null` and leaves the count alone. The count is kept on the device so a
      * push that starts a new process continues from it; the sum is capped at 999999999. Best effort: two pushes handled at

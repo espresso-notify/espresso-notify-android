@@ -39,21 +39,21 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * Security review of T31: the launcher Activity a notification opens is exported, so any app can start it with extras of its
+ * Security review: the launcher Activity a notification opens is exported, so any app can start it with extras of its
  * own. The SDK acts on a tap (tracks it, opens its link) only when the Intent carries the tag it put there (`TapSigner`,
- * HMAC-SHA256 over the id, the link and the action, with a per-install key). The ids and links are the generated fixtures
- * (AD-208); `handleDeepLinks` is on and the link is allowed in every test, so a link that stays closed is closed by the proof,
+ * HMAC-SHA256 over the id, the link and the action, with a per-install key). The ids and links are the generated fixtures;
+ * `handleDeepLinks` is on and the link is allowed in every test, so a link that stays closed is closed by the proof,
  * not by the allow-list.
  *
- *  TS-1  A forged Intent (the extras of a real push, no tag) tracks nothing, opens nothing, and reaches the listener with
- *        `verified = false` and its url.
- *  TS-2  A wrong tag does the same.
- *  TS-3  A tag made for another url (the url was tampered) does the same; so does a tampered id.
- *  TS-4  The Intent of a notification the SDK posted is verified: `opened` is tracked once, the link opens, `verified = true`.
- *  TS-5  An action Intent carries a tag over its action: it verifies, a tampered action does not (no `clicked`), and the
- *        tag of the notification cannot be replayed as the tag of an action.
- *  TS-6  The key is made once and is the same after a restart of the SDK; another install (empty storage) has another key.
- *  TS-7  A verified link the host app handles is sent to the host app's own package; one it does not handle goes out unaddressed.
+ *  - A forged Intent (the extras of a real push, no tag) tracks nothing, opens nothing, and reaches the listener with
+ *    `verified = false` and its url.
+ *  - A wrong tag does the same.
+ *  - A tag made for another url (the url was tampered) does the same; so does a tampered id.
+ *  - The Intent of a notification the SDK posted is verified: `opened` is tracked once, the link opens, `verified = true`.
+ *  - An action Intent carries a tag over its action: it verifies, a tampered action does not (no `clicked`), and the
+ *    tag of the notification cannot be replayed as the tag of an action.
+ *  - The key is made once and is the same after a restart of the SDK; another install (empty storage) has another key.
+ *  - A verified link the host app handles is sent to the host app's own package; one it does not handle goes out unaddressed.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

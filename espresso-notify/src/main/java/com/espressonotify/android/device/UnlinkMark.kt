@@ -4,7 +4,7 @@ import com.espressonotify.android.storage.SecureStore
 import org.json.JSONArray
 
 /**
- * The unlink mark of a user switch (NPA-57, Q12 as amended by AD-299): the push tokens that may still be linked to the previous
+ * The unlink mark of a user switch: the push tokens that may still be linked to the previous
  * user on the server, kept in the [SecureStore] under [SecureStore.KEY_UNLINK_PENDING] and nothing else (no user id).
  *
  * It is written ahead, synchronously, when a switch starts, so a process killed at any point of the switch still finds it. A token

@@ -16,22 +16,22 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [IntentFactory] and [EspressoDismissReceiver] (AND-12 / #826).
+ * Unit tests for [IntentFactory] and [EspressoDismissReceiver].
  *
  * Acceptance criteria:
- *  TC-IF-1  content() returns a PendingIntent created via getActivity (not getBroadcast/getService).
- *  TC-IF-2  content() PendingIntent has FLAG_IMMUTABLE set on API 31+.
- *  TC-IF-3  content() intent extras contain both "notification_id" and "notificationId" with the same nid.
- *  TC-IF-4  content() intent extras contain "deep_link" when deepLink is non-null.
- *  TC-IF-5  content() intent does NOT contain "deep_link" extra when deepLink is null.
- *  TC-IF-6  delete() returns a PendingIntent created via getBroadcast (not getActivity).
- *  TC-IF-7  delete() PendingIntent has FLAG_IMMUTABLE set.
- *  TC-IF-8  delete() intent targets EspressoDismissReceiver class.
- *  TC-IF-9  delete() intent extras contain "notification_id" with the correct nid value.
- *  TC-IF-10 Different notificationIds produce different request codes (not the same PendingIntent key).
- *  TC-IF-11 EspressoDismissReceiver.onReceive does NOT throw (D18).
- *  TC-IF-12 NotificationFactory.post attaches a content intent (contentIntent != null).
- *  TC-IF-13 NotificationFactory.post attaches a delete intent (deleteIntent != null).
+ *  - content() returns a PendingIntent created via getActivity (not getBroadcast/getService).
+ *  - content() PendingIntent has FLAG_IMMUTABLE set on API 31+.
+ *  - content() intent extras contain both "notification_id" and "notificationId" with the same nid.
+ *  - content() intent extras contain "deep_link" when deepLink is non-null.
+ *  - content() intent does NOT contain "deep_link" extra when deepLink is null.
+ *  - delete() returns a PendingIntent created via getBroadcast (not getActivity).
+ *  - delete() PendingIntent has FLAG_IMMUTABLE set.
+ *  - delete() intent targets EspressoDismissReceiver class.
+ *  - delete() intent extras contain "notification_id" with the correct nid value.
+ *  - Different notificationIds produce different request codes (not the same PendingIntent key).
+ *  - EspressoDismissReceiver.onReceive does NOT throw.
+ *  - NotificationFactory.post attaches a content intent (contentIntent != null).
+ *  - NotificationFactory.post attaches a delete intent (deleteIntent != null).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -45,7 +45,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-1 — content() returns a getActivity PendingIntent (not getBroadcast/getService)
+    // content() returns a getActivity PendingIntent (not getBroadcast/getService)
     // =========================================================================
 
     @Test
@@ -57,7 +57,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-2 — content() PendingIntent has FLAG_IMMUTABLE on API 31+
+    // content() PendingIntent has FLAG_IMMUTABLE on API 31+
     // =========================================================================
 
     @Test
@@ -72,7 +72,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-3 — content() extras contain both "notification_id" and "notificationId"
+    // content() extras contain both "notification_id" and "notificationId"
     // =========================================================================
 
     @Test
@@ -95,7 +95,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-4 — content() extras contain "deep_link" when provided
+    // content() extras contain "deep_link" when provided
     // =========================================================================
 
     @Test
@@ -113,7 +113,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-5 — content() does NOT include "deep_link" extra when null
+    // content() does NOT include "deep_link" extra when null
     // =========================================================================
 
     @Test
@@ -129,7 +129,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-6 — delete() returns a getBroadcast PendingIntent
+    // delete() returns a getBroadcast PendingIntent
     // =========================================================================
 
     @Test
@@ -141,7 +141,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-7 — delete() PendingIntent has FLAG_IMMUTABLE
+    // delete() PendingIntent has FLAG_IMMUTABLE
     // =========================================================================
 
     @Test
@@ -156,7 +156,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-8 — delete() intent targets EspressoDismissReceiver
+    // delete() intent targets EspressoDismissReceiver
     // =========================================================================
 
     @Test
@@ -173,7 +173,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-9 — delete() extras contain "notification_id"
+    // delete() extras contain "notification_id"
     // =========================================================================
 
     @Test
@@ -191,7 +191,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-10 — different nids produce different request codes
+    // Different nids produce different request codes
     // =========================================================================
 
     @Test
@@ -206,7 +206,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-11 — EspressoDismissReceiver.onReceive does NOT throw (D18)
+    // EspressoDismissReceiver.onReceive does NOT throw
     // =========================================================================
 
     @Test
@@ -220,7 +220,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-12 — NotificationFactory.post attaches a content intent
+    // NotificationFactory.post attaches a content intent
     // =========================================================================
 
     @Test
@@ -238,7 +238,7 @@ class IntentFactoryTest {
     }
 
     // =========================================================================
-    // TC-IF-13 — NotificationFactory.post attaches a delete intent
+    // NotificationFactory.post attaches a delete intent
     // =========================================================================
 
     @Test

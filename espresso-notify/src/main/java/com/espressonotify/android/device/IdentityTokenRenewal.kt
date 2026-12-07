@@ -6,7 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 
 /**
- * The identity token and its single renewal (JWT-24, JWT-25, JWT-26, JWT-28, JWT-29).
+ * The identity token and its single renewal.
  *
  * A project that verifies identity wants a signed token (a JWT the app's server mints, `sub` = the external id) with every call
  * that links a device to a user or reads that user's data. A token expires, so the app gives the SDK a provider,

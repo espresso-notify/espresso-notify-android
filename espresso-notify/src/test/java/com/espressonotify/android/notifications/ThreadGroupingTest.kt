@@ -14,17 +14,17 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-02 (T92): a push with a `thread_id` is grouped with the other pushes of its thread, and its `badge` becomes the count of
+ * A push with a `thread_id` is grouped with the other pushes of its thread, and its `badge` becomes the count of
  * the notification (`setNumber`). The push is the generated `fcm_android_native_no_image` fixture (`thread_id`
  * `offers-thread`, `badge` 3); the fixtures the backend sends are the only source of the keys.
  *
- *  TG-1  Two pushes of one thread post one group: both notifications carry the thread's group key and there is one summary of
- *        that group (a group summary, InboxStyle) listing both.
- *  TG-2  Two threads are two groups with a summary each; a push with no `thread_id` stays in the general group and keeps the
- *        general summary.
- *  TG-3  Removing the last notification of a thread removes its summary and leaves the other thread's.
- *  TG-4  A thread with one notification still has its group key (the summary is hidden by the system until a second arrives).
- *  BD-1  `badge` reaches `Notification.number`; no badge, or a value that is not a number of 0 or more, leaves it 0.
+ *  - Two pushes of one thread post one group: both notifications carry the thread's group key and there is one summary of
+ *    that group (a group summary, InboxStyle) listing both.
+ *  - Two threads are two groups with a summary each; a push with no `thread_id` stays in the general group and keeps the
+ *    general summary.
+ *  - Removing the last notification of a thread removes its summary and leaves the other thread's.
+ *  - A thread with one notification still has its group key (the summary is hidden by the system until a second arrives).
+ *  - `badge` reaches `Notification.number`; no badge, or a value that is not a number of 0 or more, leaves it 0.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

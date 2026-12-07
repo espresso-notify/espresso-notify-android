@@ -16,17 +16,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Handles two foreground duties every time the app comes to the foreground:
  *
- * 1. **Permission change detection (AND-10 / #824):** reads the current push permission
+ * 1. **Permission change detection:** reads the current push permission
  *    status and, if it differs from the last-known value in SecureStore, calls
  *    [LifecycleRecorder.recordLifecycle] with `kind="permission"`.
  *
- * 2. **Influenced-open emission (AND-17 / #831):** fires one `app_opened` sentinel event
- *    per foreground session via [EventTracker.trackAppOpened]. The backend (#722) correlates
+ * 2. **Influenced-open emission:** fires one `app_opened` sentinel event
+ *    per foreground session via [EventTracker.trackAppOpened]. The backend correlates
  *    this against recent deliveries to the same push token within a 30-minute window.
  *    Debounced to exactly ONE emission per foreground session ([onStop] resets the flag).
  *
  * ### Lifecycle integration
- * Register with [ProcessLifecycleOwner] during SDK init (or App Startup AND-28).
+ * Register with [ProcessLifecycleOwner] during SDK init (or App Startup).
  * [onStart] fires every time any Activity in the app becomes visible (foreground).
  * [onStop] fires when the app leaves the foreground.
  *
@@ -47,9 +47,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * ### app_opened debounce
  * [sentThisSession] is an [AtomicBoolean] that is set to `true` on the first [onStart]
  * of each foreground session and reset to `false` by [onStop]. This ensures exactly one
- * `app_opened` event per foreground visit (per spec D17 / AND-17).
+ * `app_opened` event per foreground visit.
  *
- * ### Silent best-effort (D18 / SH-5)
+ * ### Silent best-effort
  * Both [onStart] and [onStop] are wrapped in try/catch. All exceptions are forwarded to
  * [onError] but never re-thrown. A crash in [onStart] would kill the FCM message-handling
  * process and silently break push delivery for the host app.
@@ -70,13 +70,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  *                                  by [Internals.create] is passed here.
  * @param isConsentGranted          Optional lambda that returns `true` when the SDK may talk to the
  *                                  server: consent is given or not required, and the SDK is not
- *                                  disabled (AND-29 / #886, NSDK-06 AC2). When non-null and returning
+ *                                  disabled. When non-null and returning
  *                                  `false`, [onStart] does nothing: no `app_opened` (not buffered —
  *                                  the consent gate in [DevicesImpl] buffers explicit API calls), no
  *                                  permission lifecycle event and no `perm_status` written. When
  *                                  `null`, gating is disabled (default — backwards compatible).
  * @param onError                   Optional callback invoked with any caught exception. Must
- *                                  never itself throw (D18). Defaults to no-op.
+ *                                  never itself throw. Defaults to no-op.
  * @param onForeground              Called first on every foreground, with no consent gate (it sends nothing): the SDK clears the badge
  *                                  of its notifications there when [com.espressonotify.android.core.EspressoConfig.clearBadgeOnOpen] is on.
  * @param coroutineScope            Scope used to launch async background work. Defaults to a
@@ -131,7 +131,7 @@ internal class EspressoForegroundObserver(
      * 4. If both old AND new exist AND they differ → recordLifecycle("permission", old, new).
      * 5. Always persist the current status (regardless of change).
      *
-     * All steps are wrapped in try/catch (D18).
+     * All steps are wrapped in try/catch.
      */
     override fun onStart(owner: LifecycleOwner) {
         onStart()
@@ -154,15 +154,15 @@ internal class EspressoForegroundObserver(
      * this directly so they don't need to create a [LifecycleOwner] stub.
      */
     internal fun onStart() {
-        // NPA-06: the app came to the foreground; clears the badge when the app asked for it. Local only, so it needs no consent.
+        // The app came to the foreground; clears the badge when the app asked for it. Local only, so it needs no consent.
         try {
             onForeground?.invoke()
         } catch (t: Throwable) {
             EspressoLogger.reportError("EspressoForegroundObserver", t, onError)
         }
         try {
-            // --- AND-17: influenced_open (app_opened) — once per foreground session ---
-            // AND-29: skip trackAppOpened when consent is required but not yet given.
+            // --- influenced_open (app_opened) — once per foreground session ---
+            // Skip trackAppOpened when consent is required but not yet given.
             // The call is suppressed here rather than buffered — explicit API calls go through
             // DevicesImpl.gateOrBuffer(); the foreground observer fires a new event per session,
             // so there is no value in buffering a stale "previous session" app_opened.
@@ -175,17 +175,17 @@ internal class EspressoForegroundObserver(
                     try {
                         eventTracker?.trackAppOpened()
                     } catch (t: Throwable) {
-                        // D18: never propagate from a lifecycle callback
+                        // Never propagate from a lifecycle callback
                         EspressoLogger.reportError("EspressoForegroundObserver", t, onError)
                     }
                 }
             }
 
             // While consent is missing (or the SDK is disabled) nothing is sent and nothing is stored: not even the status
-            // the next foreground would compare against (NSDK-06 AC2).
+            // the next foreground would compare against.
             if (!consentAllows) return
 
-            // --- AND-10: permission change detection ---
+            // --- Permission change detection ---
             val now = permissionStatusProvider().name.lowercase()   // e.g. "granted", "denied", "undetermined"
             val last = store.get(KEY_PERM_STATUS)
 
@@ -198,7 +198,7 @@ internal class EspressoForegroundObserver(
                     try {
                         recorder.recordLifecycle("permission", from = last, to = now)
                     } catch (t: Throwable) {
-                        // D18: recordLifecycle is already silent, but catch here for safety
+                        // recordLifecycle is already silent, but catch here for safety
                         EspressoLogger.reportError("EspressoForegroundObserver", t, onError)
                     }
                 }
@@ -208,7 +208,7 @@ internal class EspressoForegroundObserver(
             // Always persist the current status so the NEXT foreground check has a baseline.
             store.put(KEY_PERM_STATUS, now)
         } catch (t: Throwable) {
-            // D18: never propagate from a lifecycle callback
+            // Never propagate from a lifecycle callback
             EspressoLogger.reportError("EspressoForegroundObserver", t, onError)
         }
     }
@@ -227,7 +227,7 @@ internal class EspressoForegroundObserver(
     /**
      * Removes this observer from [ProcessLifecycleOwner] and cancels the internal scope.
      *
-     * Call from the SDK's [destroy] / teardown flow (AND-2 / #816).
+     * Call from the SDK's [destroy] / teardown flow.
      */
     fun unregister() {
         try {
@@ -247,7 +247,7 @@ internal class EspressoForegroundObserver(
     /**
      * Registers this observer with [ProcessLifecycleOwner].
      *
-     * Called by the SDK's [initialize] path (or App Startup AND-28). Idempotent:
+     * Called by the SDK's [initialize] path (or App Startup). Idempotent:
      * calling twice does not register twice (lifecycle API deduplicates by reference).
      *
      * Must be called on the main thread (Lifecycle API requirement).

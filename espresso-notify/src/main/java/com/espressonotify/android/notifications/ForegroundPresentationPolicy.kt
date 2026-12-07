@@ -50,7 +50,7 @@ internal data class ForegroundDecision(
     val sound: Boolean,
     val badge: Boolean,
 ) {
-    /** True when the push is posted at all: Android has no banner without a shade entry, so `list` decides (NPA-02 AC6). */
+    /** True when the push is posted at all: Android has no banner without a shade entry, so `list` decides. */
     val post: Boolean get() = list
 
     /** True when the notification must not alert: no banner (low priority) or no sound. */

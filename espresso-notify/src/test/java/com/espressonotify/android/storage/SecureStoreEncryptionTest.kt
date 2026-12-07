@@ -10,22 +10,22 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * AND-21 (#835) — EncryptedSharedPreferences round-trip and fallback tests.
+ * EncryptedSharedPreferences round-trip and fallback tests.
  *
  * Acceptance criteria:
- *  ENC-1  device_id written via put() survives a read-back (round-trip).
- *  ENC-2  push_token written via putCommit() survives a read-back (round-trip).
- *  ENC-3  signing_secret written via putCommit() survives a read-back (round-trip).
- *  ENC-4  Two separate store instances sharing the same app context read the same value
- *         (same EncryptedSharedPreferences file / MasterKey alias).
- *  ENC-5  Fallback store (plain SharedPreferences) round-trips correctly — SDK operation
- *         is never blocked when EncryptedSharedPreferences is unavailable.
- *  ENC-6  signing_secret putCommit returns true (synchronous commit succeeded).
- *  ENC-7  putCommit for signing_secret survives a same-process "re-open" of the store.
- *  ENC-8  A fresh store instance has no device_id (returns null on first open).
- *  ENC-9  wipe() removes all stored values so they cannot be read back.
- *  ENC-10 wipe() is idempotent — calling it twice does not throw.
- *  ENC-11 Values written after wipe() are readable (store remains usable post-wipe).
+ *  - device_id written via put() survives a read-back (round-trip).
+ *  - push_token written via putCommit() survives a read-back (round-trip).
+ *  - signing_secret written via putCommit() survives a read-back (round-trip).
+ *  - Two separate store instances sharing the same app context read the same value
+ *    (same EncryptedSharedPreferences file / MasterKey alias).
+ *  - Fallback store (plain SharedPreferences) round-trips correctly — SDK operation
+ *    is never blocked when EncryptedSharedPreferences is unavailable.
+ *  - signing_secret putCommit returns true (synchronous commit succeeded).
+ *  - putCommit for signing_secret survives a same-process "re-open" of the store.
+ *  - A fresh store instance has no device_id (returns null on first open).
+ *  - wipe() removes all stored values so they cannot be read back.
+ *  - wipe() is idempotent — calling it twice does not throw.
+ *  - Values written after wipe() are readable (store remains usable post-wipe).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -33,7 +33,7 @@ class SecureStoreEncryptionTest {
 
     private val context get() = RuntimeEnvironment.getApplication()
 
-    // ENC-1: device_id round-trip via put/get
+    // device_id round-trip via put/get
     @Test
     fun `ENC-1 device_id round-trip via put and get`() {
         val store = SharedPreferencesSecureStore(context)
@@ -45,7 +45,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-2: push_token round-trip via putCommit/get
+    // push_token round-trip via putCommit/get
     @Test
     fun `ENC-2 push_token round-trip via putCommit and get`() {
         val store = SharedPreferencesSecureStore(context)
@@ -58,7 +58,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-3: signing_secret round-trip via putCommit/get (one-time secret, critical path)
+    // signing_secret round-trip via putCommit/get (one-time secret, critical path)
     @Test
     fun `ENC-3 signing_secret round-trip via putCommit and get`() {
         val store = SharedPreferencesSecureStore(context)
@@ -72,7 +72,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-4: Two store instances sharing same context read the same value
+    // Two store instances sharing same context read the same value
     @Test
     fun `ENC-4 two store instances share the same persisted value`() {
         val store1 = SharedPreferencesSecureStore(context)
@@ -86,7 +86,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-5: Fallback store (PlainSharedPreferencesSecureStore) round-trips correctly
+    // Fallback store (PlainSharedPreferencesSecureStore) round-trips correctly
     @Test
     fun `ENC-5 fallback plain store round-trips correctly`() {
         val store = PlainSharedPreferencesSecureStore(context)
@@ -98,7 +98,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-6: signing_secret putCommit returns true
+    // signing_secret putCommit returns true
     @Test
     fun `ENC-6 putCommit for signing_secret returns true`() {
         val store = SharedPreferencesSecureStore(context)
@@ -108,7 +108,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-7: signing_secret survives a same-process re-open of the store
+    // signing_secret survives a same-process re-open of the store
     @Test
     fun `ENC-7 signing_secret persists across store re-open within same process`() {
         val secret = "aabbccddeeff001122334455"
@@ -123,7 +123,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-8: Fresh store has no device_id
+    // Fresh store has no device_id
     @Test
     fun `ENC-8 fresh store returns null for device_id`() {
         // Use a unique context to avoid sharing state with other tests
@@ -137,7 +137,7 @@ class SecureStoreEncryptionTest {
         )
     }
 
-    // ENC-9: wipe() removes all stored values
+    // wipe() removes all stored values
     @Test
     fun `ENC-9 wipe removes all stored values`() {
         val store = SharedPreferencesSecureStore(context)
@@ -152,7 +152,7 @@ class SecureStoreEncryptionTest {
         assertNull("device_id must be null after wipe()", store.get("device_id"))
     }
 
-    // ENC-10: wipe() is idempotent — no throw on double-wipe
+    // wipe() is idempotent — no throw on double-wipe
     @Test
     fun `ENC-10 wipe is idempotent and does not throw on second call`() {
         val store = SharedPreferencesSecureStore(context)
@@ -162,7 +162,7 @@ class SecureStoreEncryptionTest {
         store.wipe()
     }
 
-    // ENC-11: Values written after wipe() are readable
+    // Values written after wipe() are readable
     @Test
     fun `ENC-11 store is usable after wipe`() {
         val store = SharedPreferencesSecureStore(context)

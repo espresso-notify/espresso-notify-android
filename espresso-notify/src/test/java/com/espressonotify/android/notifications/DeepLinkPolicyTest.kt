@@ -5,15 +5,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * NSDK-05 AC2: the SDK opens the `url` of a push only when its scheme and host are in the app's allow-list. The policy is
+ * The SDK opens the `url` of a push only when its scheme and host are in the app's allow-list. The policy is
  * pure, so it is tested without Android; the same table is the contract that React Native's `_deepLinkVerdict` follows.
  *
- *  DL-1  A scheme entry allows every link of the scheme, whatever its case.
- *  DL-2  A host entry allows exactly that host (and port); another host, port, scheme or lookalike is not allowed.
- *  DL-3  A scheme with a host entry (`myapp://offers`) allows only that host.
- *  DL-4  Dangerous schemes, spaces, control characters, an overlong link, no scheme, credentials and an empty host are
- *        refused even when the list names them.
- *  DL-5  An empty list, or one with entries of no valid shape, allows nothing.
+ *  - A scheme entry allows every link of the scheme, whatever its case.
+ *  - A host entry allows exactly that host (and port); another host, port, scheme or lookalike is not allowed.
+ *  - A scheme with a host entry (`myapp://offers`) allows only that host.
+ *  - Dangerous schemes, spaces, control characters, an overlong link, no scheme, credentials and an empty host are
+ *    refused even when the list names them.
+ *  - An empty list, or one with entries of no valid shape, allows nothing.
  */
 class DeepLinkPolicyTest {
 

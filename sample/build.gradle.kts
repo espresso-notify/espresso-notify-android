@@ -55,7 +55,7 @@ android {
 }
 
 dependencies {
-    // Depend on the library module — validates AAR integration locally (AND-1 smoke)
+    // Depend on the library module — validates AAR integration locally (smoke)
     implementation(project(":espresso-notify"))
 
     implementation(libs.core.ktx)
@@ -66,7 +66,7 @@ dependencies {
     testImplementation(libs.junit)
 }
 
-// NSDK-10 AC1 (T45): the R8 build of the sample keeps, unrenamed and with the constructor the system or WorkManager calls, every
+// The R8 build of the sample keeps, unrenamed and with the constructor the system or WorkManager calls, every
 // class of the SDK that is created by name. It reads the mapping R8 writes, so it fails the build when a rule is wrong.
 val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
     val mapping = layout.buildDirectory.file("outputs/mapping/release/mapping.txt")

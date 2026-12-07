@@ -25,23 +25,23 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [NotificationTapHandler] (AND-14 / #828).
+ * Unit tests for [NotificationTapHandler].
  *
  * Covers cold-start and warm-tap (onNewIntent) paths: extracting the notification ID from
  * Activity Intent extras deposited by [IntentFactory.content] and calling trackOpen via
  * [EspressoNotify.devices], plus exposing the deep-link URL to the host app.
  *
  * Acceptance criteria:
- *  TC-NTH-1  handle() returns non-null [NotificationTapResult] when "notificationId" extra present.
- *  TC-NTH-2  handle() returns non-null [NotificationTapResult] when "notification_id" extra present.
- *  TC-NTH-3  handle() prefers "notificationId" over "notification_id" when both are present.
- *  TC-NTH-4  handle() returns null (no-op) when neither ID extra is present.
- *  TC-NTH-5  handle() dispatches trackOpen and the "opened" event reaches the backend.
- *  TC-NTH-6  handle() result exposes the deep_link URL from the intent extra.
- *  TC-NTH-7  handle() result has null deepLink when "deep_link" extra is absent.
- *  TC-NTH-8  handle() is silent/no-op (does not throw) when Espresso is not initialized.
- *  TC-NTH-9  handle() is silent (does not throw) when backend returns non-2xx.
- *  TC-NTH-10 handle() returns null for an Intent with no extras at all (cold-start without SDK payload).
+ *  - handle() returns non-null [NotificationTapResult] when "notificationId" extra present.
+ *  - handle() returns non-null [NotificationTapResult] when "notification_id" extra present.
+ *  - handle() prefers "notificationId" over "notification_id" when both are present.
+ *  - handle() returns null (no-op) when neither ID extra is present.
+ *  - handle() dispatches trackOpen and the "opened" event reaches the backend.
+ *  - handle() result exposes the deep_link URL from the intent extra.
+ *  - handle() result has null deepLink when "deep_link" extra is absent.
+ *  - handle() is silent/no-op (does not throw) when Espresso is not initialized.
+ *  - handle() is silent (does not throw) when backend returns non-2xx.
+ *  - handle() returns null for an Intent with no extras at all (cold-start without SDK payload).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -81,7 +81,7 @@ class NotificationTapHandlerTest {
     }
 
     // =========================================================================
-    // TC-NTH-1 — handle() returns result when "notificationId" (camelCase) extra present
+    // handle() returns result when "notificationId" (camelCase) extra present
     // =========================================================================
 
     @Test
@@ -98,7 +98,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-2 — handle() returns result when "notification_id" (snake_case) extra present
+    // handle() returns result when "notification_id" (snake_case) extra present
     // =========================================================================
 
     @Test
@@ -115,7 +115,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-3 — handle() prefers "notificationId" when both keys are present
+    // handle() prefers "notificationId" when both keys are present
     // =========================================================================
 
     @Test
@@ -135,7 +135,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-4 — handle() returns null when neither ID key is present
+    // handle() returns null when neither ID key is present
     // =========================================================================
 
     @Test
@@ -146,7 +146,7 @@ class NotificationTapHandlerTest {
     }
 
     // =========================================================================
-    // TC-NTH-5 — handle() dispatches trackOpen and "opened" event reaches backend
+    // handle() dispatches trackOpen and "opened" event reaches backend
     // =========================================================================
 
     @Test
@@ -172,7 +172,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-6 — handle() result exposes deep_link URL
+    // handle() result exposes deep_link URL
     // =========================================================================
 
     @Test
@@ -193,7 +193,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-7 — handle() result has null deepLink when extra absent
+    // handle() result has null deepLink when extra absent
     // =========================================================================
 
     @Test
@@ -210,7 +210,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-8 — handle() is silent when Espresso is not initialized (D18)
+    // handle() is silent when Espresso is not initialized
     // =========================================================================
 
     @Test
@@ -226,7 +226,7 @@ class NotificationTapHandlerTest {
     }
 
     // =========================================================================
-    // TC-NTH-9 — handle() is silent when backend returns non-2xx (SH-5)
+    // handle() is silent when backend returns non-2xx
     // =========================================================================
 
     @Test
@@ -243,7 +243,7 @@ class NotificationTapHandlerTest {
         }
 
     // =========================================================================
-    // TC-NTH-10 — handle() returns null for an Intent with no extras
+    // handle() returns null for an Intent with no extras
     // =========================================================================
 
     @Test

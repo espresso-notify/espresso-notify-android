@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Unit tests for [EspressoForegroundObserver] (AND-10 / #824).
+ * Unit tests for [EspressoForegroundObserver].
  *
  * ### Test strategy
  * Tests inject [this] (the [TestScope] created by [runTest]) into [EspressoForegroundObserver]
@@ -31,20 +31,20 @@ import java.util.concurrent.ConcurrentHashMap
  * the test scheduler runs all pending coroutines to completion before assertions execute.
  *
  * Acceptance criteria:
- *  TC-1  Permission unchanged (GRANTED→GRANTED) → no lifecycle call, counter stays 0.
- *  TC-2  Permission changed (GRANTED→DENIED) + foreground → exactly 1 lifecycle call.
- *  TC-3  Permission changed (UNDETERMINED→GRANTED) → exactly 1 lifecycle call.
- *  TC-4  Lifecycle payload: snake_case push_token + kind="permission" + from/to.
- *  TC-5  Lifecycle post goes to /v1/devices/lifecycle (not /v1/devices/session).
- *  TC-6  store.put("perm_status", newStatus) is called on every onStart regardless of change.
- *  TC-7  No prior perm_status in store (first launch) → status written but NO lifecycle call.
- *  TC-8  Exceptions inside onStart are caught; onError invoked; never re-thrown (D18).
- *  TC-9  Lifecycle call is SILENT: even if transport throws, onStart does not propagate.
- *  TC-10 Multiple foreground cycles with same permission → 0 total lifecycle calls (dedup).
- *  TC-11 Multiple foreground cycles with 1 change then stable → exactly 1 lifecycle call.
- *  TC-12 onError callback is invoked (not null-checked silently) when transport throws.
- *  TC-13 Lifecycle payload push_token comes from store key "push_token" (last-seen token).
- *  TC-14 Lifecycle payload push_token is empty string when no token in store (safe default).
+ *  - Permission unchanged (GRANTED→GRANTED) → no lifecycle call, counter stays 0.
+ *  - Permission changed (GRANTED→DENIED) + foreground → exactly 1 lifecycle call.
+ *  - Permission changed (UNDETERMINED→GRANTED) → exactly 1 lifecycle call.
+ *  - Lifecycle payload: snake_case push_token + kind="permission" + from/to.
+ *  - Lifecycle post goes to /v1/devices/lifecycle (not /v1/devices/session).
+ *  - store.put("perm_status", newStatus) is called on every onStart regardless of change.
+ *  - No prior perm_status in store (first launch) → status written but NO lifecycle call.
+ *  - Exceptions inside onStart are caught; onError invoked; never re-thrown.
+ *  - Lifecycle call is SILENT: even if transport throws, onStart does not propagate.
+ *  - Multiple foreground cycles with same permission → 0 total lifecycle calls (dedup).
+ *  - Multiple foreground cycles with 1 change then stable → exactly 1 lifecycle call.
+ *  - onError callback is invoked (not null-checked silently) when transport throws.
+ *  - Lifecycle payload push_token comes from store key "push_token" (last-seen token).
+ *  - Lifecycle payload push_token is empty string when no token in store (safe default).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -147,7 +147,7 @@ class ForegroundObserverTest {
     )
 
     // =========================================================================
-    // TC-1 — Permission unchanged: GRANTED stored, GRANTED again → 0 lifecycle calls
+    // Permission unchanged: GRANTED stored, GRANTED again → 0 lifecycle calls
     // =========================================================================
 
     @Test
@@ -163,7 +163,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-2 — Permission changed: GRANTED → DENIED → exactly 1 lifecycle call
+    // Permission changed: GRANTED → DENIED → exactly 1 lifecycle call
     // =========================================================================
 
     @Test
@@ -180,7 +180,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-3 — Permission changed: UNDETERMINED → GRANTED → exactly 1 lifecycle call
+    // Permission changed: UNDETERMINED → GRANTED → exactly 1 lifecycle call
     // =========================================================================
 
     @Test
@@ -197,7 +197,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-4 — Lifecycle payload: snake_case push_token, kind="permission", from, to
+    // Lifecycle payload: snake_case push_token, kind="permission", from, to
     // =========================================================================
 
     @Test
@@ -229,7 +229,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-5 — Lifecycle call targets /v1/devices/lifecycle, NOT /v1/devices/session
+    // Lifecycle call targets /v1/devices/lifecycle, NOT /v1/devices/session
     // =========================================================================
 
     @Test
@@ -249,7 +249,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-6 — perm_status is always written on every onStart (regardless of change)
+    // perm_status is always written on every onStart (regardless of change)
     // =========================================================================
 
     @Test
@@ -272,7 +272,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-7 — No prior perm_status (first launch): write status, but NO lifecycle call
+    // No prior perm_status (first launch): write status, but NO lifecycle call
     // =========================================================================
 
     @Test
@@ -291,7 +291,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-8 — Exceptions inside onStart are caught; onError invoked; not re-thrown (D18)
+    // Exceptions inside onStart are caught; onError invoked; not re-thrown
     // =========================================================================
 
     @Test
@@ -321,7 +321,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-9 — Lifecycle call is SILENT: transport throw does not propagate to caller
+    // Lifecycle call is SILENT: transport throw does not propagate to caller
     // =========================================================================
 
     @Test
@@ -346,7 +346,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-10 — Multiple foreground cycles, same permission → 0 lifecycle calls (dedup)
+    // Multiple foreground cycles, same permission → 0 lifecycle calls (dedup)
     // =========================================================================
 
     @Test
@@ -368,7 +368,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-11 — 1 change then stable → exactly 1 lifecycle call total
+    // 1 change then stable → exactly 1 lifecycle call total
     // =========================================================================
 
     @Test
@@ -401,7 +401,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-12 — onError callback is invoked when transport throws
+    // onError callback is invoked when transport throws
     // =========================================================================
 
     @Test
@@ -431,7 +431,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-13 — push_token in payload comes from store key "push_token"
+    // push_token in payload comes from store key "push_token"
     // =========================================================================
 
     @Test
@@ -455,7 +455,7 @@ class ForegroundObserverTest {
     }
 
     // =========================================================================
-    // TC-14 — push_token is empty string when no token in store (safe default)
+    // push_token is empty string when no token in store (safe default)
     // =========================================================================
 
     @Test

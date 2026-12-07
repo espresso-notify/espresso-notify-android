@@ -10,7 +10,7 @@ import com.espressonotify.android.core.EspressoNotify
 
 /**
  * Receives notification action-button taps (including inline-reply submissions) and records
- * them as `clicked` analytics tracking events (AND-13 / #827).
+ * them as `clicked` analytics tracking events.
  *
  * This receiver is the target of every [androidx.core.app.NotificationCompat.Action]
  * [android.app.PendingIntent] built by [CategoryManager.applyActions] via
@@ -21,11 +21,11 @@ import com.espressonotify.android.core.EspressoNotify
  * - Submitting an inline-reply ([androidx.core.app.RemoteInput]) action — the system delivers
  *   the reply text as part of this same broadcast's extras before invoking [onReceive].
  *
- * ### trackClick (silent, SH-5)
+ * ### trackClick (silent)
  * Forwards the notification id and the id of the tapped action to [EspressoNotify.devices]`.trackClick` — a **silent**
- * best-effort call (SH-5); failures never propagate from this receiver.
+ * best-effort call; failures never propagate from this receiver.
  *
- * ### D18 — crash safety
+ * ### Crash safety
  * The entire [onReceive] body is wrapped in try/catch, matching [EspressoDismissReceiver].
  * [BroadcastReceiver.onReceive] runs on the main thread with a short deadline; an uncaught
  * exception here would crash the host app process — never propagate.
@@ -71,8 +71,8 @@ public class EspressoActionReceiver : BroadcastReceiver() {
             val actionId = intent.getStringExtra("action_id")
             if (nid < 0 || actionId == null) return // no valid (notification, action) pair
 
-            // Inline-reply: the system injects the reply text into this same intent's extras. It goes to the app's listener
-            // (NSDK-05 AC3); the backend has no field for free text, so it is not sent anywhere else.
+            // Inline-reply: the system injects the reply text into this same intent's extras. It goes to the app's listener;
+            // the backend has no field for free text, so it is not sent anywhere else.
             val replyText = RemoteInput.getResultsFromIntent(intent)
                 ?.getCharSequence(CategoryManager.KEY_REPLY)?.toString()
 
@@ -93,15 +93,15 @@ public class EspressoActionReceiver : BroadcastReceiver() {
             // of the push when it had one, else under its id: NotificationFactory.cancel finds the tag it carries.
             NotificationFactory.cancel(context, nid)
 
-            // AND-32 / #892: cancel the group summary when this was the last individual
+            // Cancel the group summary when this was the last individual
             // notification. The cancel() above already removed the actioned notification, so
             // cancelSummaryIfGroupEmpty sees the up-to-date shade state.
             NotificationFactory.cancelSummaryIfGroupEmpty(context)
 
-            // NPA-06: an action is an interaction with the notification: clears the badge as an open does.
+            // An action is an interaction with the notification: clears the badge as an open does.
             BadgeController.onOpen(context)
 
-            // Tell the app which action was chosen, with the payload and the reply (NSDK-05 AC1, AC3). After the tracking, so
+            // Tell the app which action was chosen, with the payload and the reply. After the tracking, so
             // a listener that fails never costs the `clicked` event.
             NotificationOpenDispatcher.dispatch(
                 NotificationOpenedEvent(
@@ -113,7 +113,7 @@ public class EspressoActionReceiver : BroadcastReceiver() {
                 ),
             )
         } catch (t: Throwable) {
-            // D18: never propagate from a BroadcastReceiver callback.
+            // Never propagate from a BroadcastReceiver callback.
             EspressoLogger.reportError("EspressoActionReceiver", t, EspressoNotify.config?.onError)
         }
     }

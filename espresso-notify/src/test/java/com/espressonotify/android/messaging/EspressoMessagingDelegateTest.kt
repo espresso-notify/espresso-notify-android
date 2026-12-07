@@ -33,21 +33,21 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * NSDK-03 AC11 (G-S10): an app with its own `FirebaseMessagingService` hands both FCM callbacks to the SDK. The host service
- * below is exactly what the documentation tells the app to write; the pushes are the generated `fcm_*` fixtures (AD-208)
+ * An app with its own `FirebaseMessagingService` hands both FCM callbacks to the SDK. The host service
+ * below is exactly what the documentation tells the app to write; the pushes are the generated `fcm_*` fixtures
  * delivered as the `RemoteMessage` the FCM client builds.
  *
- *  MD-1  A delegated data-only push is posted with its title and body, `received` is reported once, and the call says it was
- *        an Espresso push.
- *  MD-2  A delegated silent push posts nothing and reports nothing, and is still an Espresso push.
- *  MD-3  A message that is not an Espresso push (no notification id) posts and reports nothing and says so, so the app can
- *        handle it.
- *  MD-4  A delegated legacy push (notification block) is shown with the text of the block.
- *  MD-5  A delegated token reaches the backend as a register of that token and is kept as the push token.
- *  MD-7  A silent push (fixture `fcm_android_native_silent`) reaches the listener once through the built-in service and once
- *        through `EspressoNotify.onMessageReceived`, with no track call and no notification (NPA-01).
- *  MD-8  A silent push handled before any listener exists reaches the listener registered 5 s later (fake clock).
- *  MD-6  Before initialize, both calls do nothing and do not throw.
+ *  - A delegated data-only push is posted with its title and body, `received` is reported once, and the call says it was
+ *    an Espresso push.
+ *  - A delegated silent push posts nothing and reports nothing, and is still an Espresso push.
+ *  - A message that is not an Espresso push (no notification id) posts and reports nothing and says so, so the app can
+ *    handle it.
+ *  - A delegated legacy push (notification block) is shown with the text of the block.
+ *  - A delegated token reaches the backend as a register of that token and is kept as the push token.
+ *  - A silent push (fixture `fcm_android_native_silent`) reaches the listener once through the built-in service and once
+ *    through `EspressoNotify.onMessageReceived`, with no track call and no notification.
+ *  - A silent push handled before any listener exists reaches the listener registered 5 s later (fake clock).
+ *  - Before initialize, both calls do nothing and do not throw.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

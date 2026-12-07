@@ -22,32 +22,32 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [IdentityStateMachine] (AND-19 / #833) — identity state transitions
+ * Unit tests for [IdentityStateMachine] — identity state transitions
  * wired with [LifecycleRecorder] lifecycle events.
  *
  * State machine:
  *   (a) mount → register anon       (initial registration, no externalId)
  *   (b) null → id  = identify       → POST /v1/devices/identify + lifecycle "identity"
  *   (c) id → null  = unregister anon → POST /v1/devices/unregister + lifecycle "identity" (the device id is kept)
- *   (d) id1 → id2  = re-identify    → one identify of the new id (no unregister, NPA-17) + lifecycle "identity"
+ *   (d) id1 → id2  = re-identify    → one identify of the new id (no unregister) + lifecycle "identity"
  *
- * Contract (SDK_NATIVE_CONTRACT.md SH-4 §6 / AND-19 / backend `:1180`):
+ * Contract:
  *   POST /v1/devices/lifecycle payload: `{push_token, kind:"identity", from, to}`
  *   - push_token snake_case (NOT pushToken — lifecycle is one of two snake_case endpoints)
  *   - kind (NOT type) — binding:"required"
  *
  * Acceptance criteria:
- *  SM-1  mount: identify() from null emits lifecycle kind=identity, from=null, to=externalId
- *  SM-2  identify() debounce: same externalId → no identify POST, no lifecycle POST
- *  SM-3  logout (unregister anon): id→null emits lifecycle kind=identity, from=id, to=null
- *  SM-4  logout resets externalId to null
- *  SM-5  re-identify: id1→id2 POSTs one identify(new) and no unregister
- *  SM-6  re-identify emits lifecycle kind=identity, from=id1, to=id2
- *  SM-7  LifecycleRecorder uses snake_case push_token (not pushToken)
- *  SM-8  LifecycleRecorder uses key "kind" (not "type")
- *  SM-9  LifecycleRecorder POSTs to /v1/devices/lifecycle (not /session)
- *  SM-10 identify() throws on backend 500; lifecycle NOT posted on failure
- *  SM-11 unregister() is SILENT: lifecycle never throws; errors route to onError
+ *  - mount: identify() from null emits lifecycle kind=identity, from=null, to=externalId
+ *  - identify() debounce: same externalId → no identify POST, no lifecycle POST
+ *  - logout (unregister anon): id→null emits lifecycle kind=identity, from=id, to=null
+ *  - logout resets externalId to null
+ *  - re-identify: id1→id2 POSTs one identify(new) and no unregister
+ *  - re-identify emits lifecycle kind=identity, from=id1, to=id2
+ *  - LifecycleRecorder uses snake_case push_token (not pushToken)
+ *  - LifecycleRecorder uses key "kind" (not "type")
+ *  - LifecycleRecorder POSTs to /v1/devices/lifecycle (not /session)
+ *  - identify() throws on backend 500; lifecycle NOT posted on failure
+ *  - unregister() is SILENT: lifecycle never throws; errors route to onError
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -103,7 +103,7 @@ class IdentityStateMachineTest {
     )
 
     // -------------------------------------------------------------------------
-    // SM-1: mount → null identify → POSTs lifecycle identity from=null to=externalId
+    // Mount → null identify → POSTs lifecycle identity from=null to=externalId
     // -------------------------------------------------------------------------
 
     @Test
@@ -132,7 +132,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-2: debounce — same externalId → no identify, no lifecycle
+    // Debounce — same externalId → no identify, no lifecycle
     // -------------------------------------------------------------------------
 
     @Test
@@ -145,7 +145,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-3: logout (id → null) emits lifecycle kind=identity from=id to=null
+    // Logout (id → null) emits lifecycle kind=identity from=id to=null
     // -------------------------------------------------------------------------
 
     @Test
@@ -175,7 +175,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-4: logout resets externalId to null
+    // Logout resets externalId to null
     // -------------------------------------------------------------------------
 
     @Test
@@ -190,7 +190,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-5: re-identify — one identify call, no unregister (NPA-17, Q12)
+    // re-identify — one identify call, no unregister
     // feature: identity.identify
     // -------------------------------------------------------------------------
 
@@ -212,7 +212,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-6: re-identify emits lifecycle kind=identity, from=id1, to=id2
+    // re-identify emits lifecycle kind=identity, from=id1, to=id2
     // -------------------------------------------------------------------------
 
     @Test
@@ -237,7 +237,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-7: LifecycleRecorder uses snake_case push_token (NOT pushToken)
+    // LifecycleRecorder uses snake_case push_token (NOT pushToken)
     // -------------------------------------------------------------------------
 
     @Test
@@ -260,7 +260,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-8: LifecycleRecorder uses key "kind" (NOT "type")
+    // LifecycleRecorder uses key "kind" (NOT "type")
     // -------------------------------------------------------------------------
 
     @Test
@@ -280,7 +280,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-9: LifecycleRecorder POSTs to /v1/devices/lifecycle (not /session)
+    // LifecycleRecorder POSTs to /v1/devices/lifecycle (not /session)
     // -------------------------------------------------------------------------
 
     @Test
@@ -302,7 +302,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-10: identify() throws on backend 500; lifecycle NOT posted on failure
+    // identify() throws on backend 500; lifecycle NOT posted on failure
     // -------------------------------------------------------------------------
 
     @Test
@@ -330,7 +330,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-11: logout lifecycle POST failure is SILENT — error routes to onError, never re-thrown
+    // Logout lifecycle POST failure is SILENT — error routes to onError, never re-thrown
     // -------------------------------------------------------------------------
 
     @Test
@@ -360,7 +360,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-12: lifecycle body includes external_id field for identity kind
+    // Lifecycle body includes external_id field for identity kind
     // -------------------------------------------------------------------------
 
     @Test
@@ -389,7 +389,7 @@ class IdentityStateMachineTest {
     }
 
     // -------------------------------------------------------------------------
-    // SM-13: logout keeps the device id and does not register again (NSDK-07 AC2, SEC1-08)
+    // Logout keeps the device id and does not register again
     // -------------------------------------------------------------------------
 
     @Test

@@ -1,7 +1,7 @@
 package com.espressonotify.android.attest
 
 /**
- * This device cannot attest now (NSDK-07 AC6): Google Play gave no Play Integrity token, or the SDK has no Google Cloud
+ * This device cannot attest now: Google Play gave no Play Integrity token, or the SDK has no Google Cloud
  * project to ask it for. The request that follows is judged by the project's `attestation_mode`: `soft` accepts it and flags it
  * as unattested, `hard` refuses it. Thrown by `EspressoNotify.attest()` before anything is sent to the Espresso Notify API.
  *

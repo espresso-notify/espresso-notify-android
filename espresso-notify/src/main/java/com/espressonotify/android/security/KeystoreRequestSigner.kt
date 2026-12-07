@@ -20,7 +20,7 @@ import java.security.spec.ECGenParameterSpec
 import java.util.UUID
 
 // =============================================================================
-// Pure helper functions — internal so tests can call them directly (AND-23 / #837)
+// Pure helper functions — internal so tests can call them directly
 // =============================================================================
 
 /**
@@ -247,7 +247,7 @@ private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
 /**
  * Deletes the signing key of the Android Keystore, so the next signature or `getPublicKeyBase64` makes a new one.
  *
- * Called when the server confirmed the erase of the device (AD-298): it deleted the public key it held for the device id, and a
+ * Called when the server confirmed the erase of the device: it deleted the public key it held for the device id, and a
  * new device starts with a key of its own. Best-effort and never throws: a Keystore that cannot be opened has no key to drop.
  */
 internal fun deleteSigningKey() {
@@ -255,7 +255,7 @@ internal fun deleteSigningKey() {
 }
 
 /**
- * [RequestSigner] backed by the Android Keystore — ECDSA P-256 / SHA-256 (AND-23 / #837).
+ * [RequestSigner] backed by the Android Keystore — ECDSA P-256 / SHA-256.
  *
  * ### Key lifecycle
  *  - Alias: `"espresso_signing_key"` in `"AndroidKeyStore"`.
@@ -284,8 +284,8 @@ internal fun deleteSigningKey() {
  * ### Fails closed
  *  A request that needs a signature and cannot get one (no key, a failure of the Keystore or of the signature) is **not sent
  *  unsigned**: [sign] throws [SigningUnavailableException], an [java.io.IOException], so the foreground call fails and the
- *  queue keeps the event for a later try. An unsigned request would only be refused by a project that requires signing
- *  (NSDK-04 AC6, NSDK-07 AC1). The register is the one exception: when it cannot be signed it goes unsigned, so a device
+ *  queue keeps the event for a later try. An unsigned request would only be refused by a project that requires signing.
+ *  The register is the one exception: when it cannot be signed it goes unsigned, so a device
  *  with no usable key still registers (React Native does the same).
  *
  * @param store    [SecureStore] — reserved for future per-key metadata; not actively written.

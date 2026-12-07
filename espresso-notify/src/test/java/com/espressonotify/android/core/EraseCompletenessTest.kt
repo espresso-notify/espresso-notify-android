@@ -34,16 +34,16 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * NSDK-06 AC3 (G-S19, G-36): when `forgetDevice` or `wipeLocalData` completes, no identity, token or queued event
+ * When `forgetDevice` or `wipeLocalData` completes, no identity, token or queued event
  * remains on the device. The device is filled through the SDK's own calls (register with a user and an identity token, identify, the
  * foreground status, the cached categories, consent) plus queue entries on disk, and then every file under the app's data
  * directory is scanned for the values that were put in.
  *
- *  ER-1  forgetDevice: the preference files are empty, the queue files are gone, no file holds any of the values.
- *  ER-2  forgetDevice with the identity token and the external id of the user: the same.
- *  ER-3  wipeLocalData alone leaves the same once its one erase request is answered 204, and the SDK forgets the user and the
- *        consent it held in memory.
- *  ER-4  forgetDevice answered 404: the same.
+ *  - forgetDevice: the preference files are empty, the queue files are gone, no file holds any of the values.
+ *  - forgetDevice with the identity token and the external id of the user: the same.
+ *  - wipeLocalData alone leaves the same once its one erase request is answered 204, and the SDK forgets the user and the
+ *    consent it held in memory.
+ *  - forgetDevice answered 404: the same.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

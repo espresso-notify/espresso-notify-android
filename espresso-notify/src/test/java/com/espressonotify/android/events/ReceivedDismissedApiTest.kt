@@ -33,10 +33,10 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * feature: tracking.received
  * feature: tracking.dismissed
  *
- *  RD-1  trackReceived sends `received` with the notification id as the fixture's body.
- *  RD-2  trackDismissed sends `dismissed` with the notification id as the fixture's body.
- *  RD-3  Before initialize both calls do nothing and never throw.
- *  RD-4  Consent and disableSDK gate both calls, and what waited for consent leaves once it is given.
+ *  - trackReceived sends `received` with the notification id as the fixture's body.
+ *  - trackDismissed sends `dismissed` with the notification id as the fixture's body.
+ *  - Before initialize both calls do nothing and never throw.
+ *  - Consent and disableSDK gate both calls, and what waited for consent leaves once it is given.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

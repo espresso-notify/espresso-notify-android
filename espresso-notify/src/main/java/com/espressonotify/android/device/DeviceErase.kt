@@ -9,7 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * The single `DELETE /v1/devices` that `wipeLocalData` makes (NPA-54, AD-298).
+ * The single `DELETE /v1/devices` that `wipeLocalData` makes.
  *
  * The request names the device by its old `device_id` only, never by `push_token`: a row the device registered under an earlier
  * token is reached too. The transport signs it with the current key when signing applies, and it carries the identity token the
@@ -44,7 +44,7 @@ internal object DeviceErase {
 
 /**
  * The erase attempt of `wipeLocalData` that is under way. `register` waits for its answer, so a register called right after the
- * wipe goes out under the id and the key the answer leaves (AD-298). Attempts run one after the other.
+ * wipe goes out under the id and the key the answer leaves. Attempts run one after the other.
  */
 internal class DeviceEraseGate {
     private val lock = Any()

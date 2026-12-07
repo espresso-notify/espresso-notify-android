@@ -5,7 +5,7 @@ import com.espressonotify.android.core.EspressoNotify
 
 /**
  * Extracts Espresso notification data from an Activity's [Intent] and emits a
- * `trackOpen` event (AND-14 / #828).
+ * `trackOpen` event.
  *
  * ## Usage
  *
@@ -37,10 +37,10 @@ import com.espressonotify.android.core.EspressoNotify
  * | `action_id`       | String | Present only when a foreground action button started the Activity |
  *
  * Both ID keys are always present in intents deposited by [IntentFactory.content] so that
- * any convention used by extraction code works correctly (index.ts:468-470 parity). When
+ * any convention used by extraction code works correctly (parity with the React Native SDK). When
  * both are present, `notificationId` (camelCase) takes precedence.
  *
- * ## Silent best-effort (SH-5 / D18)
+ * ## Silent best-effort
  * [handle] never throws. If the SDK is not initialized, [EspressoNotify.devices.trackOpen] is a
  * no-op on [com.espressonotify.android.core.NotInitializedDevices], which never throws either.
  */
@@ -101,10 +101,10 @@ public object NotificationTapHandler {
         // SDK's tag (TapSigner) is acted on; any other is reported to the app as unverified and nothing else happens.
         val verified = TapSigner.verify(EspressoNotify.applicationContext, nid, deepLink, actionId, payload, intent.getStringExtra(TapSigner.EXTRA_TAG))
 
-        // Silent best-effort — never throws (SH-5 / D18).
+        // Silent best-effort — never throws.
         // NotInitializedDevices.trackOpen is a true no-op, so this is safe before initialize().
         if (verified) {
-            // NPA-06: opening a notification of the SDK clears the badge (and, when asked, its other notifications).
+            // Opening a notification of the SDK clears the badge (and, when asked, its other notifications).
             BadgeController.onOpen(EspressoNotify.applicationContext)
             try {
                 if (actionId == null) {
@@ -119,7 +119,7 @@ public object NotificationTapHandler {
                     }
                 }
             } catch (_: Throwable) {
-                // Swallow — D18: callbacks that must never re-throw.
+                // Swallow: callbacks that must never re-throw.
             }
         }
         // Once the SDK could report it, this Intent is spent. Before initialize() the tap is not reported, so it stays open
@@ -133,7 +133,7 @@ public object NotificationTapHandler {
                 NotificationOpenedEvent(notificationId = nid, payload = payload, url = deepLink, actionId = actionId, replyText = null, verified = verified),
             )
         } catch (_: Throwable) {
-            // Swallow — D18: callbacks that must never re-throw.
+            // Swallow: callbacks that must never re-throw.
         }
 
         return NotificationTapResult(notificationId = nid, deepLink = deepLink, verified = verified, actionId = actionId)

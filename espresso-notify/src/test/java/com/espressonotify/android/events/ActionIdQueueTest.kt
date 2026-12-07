@@ -20,14 +20,14 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * PAR-16 and PAR-19 on the offline queue: the `action_id` of a button click survives the durable queue and goes out on both
+ * On the offline queue: the `action_id` of a button click survives the durable queue and goes out on both
  * routes, the single one (`track_clicked_action.json`) and the batch one.
  *
  * feature: tracking.tap-semantics
  *
- *  AQ-1  A queued click with an action id is written to the queue file and read back with it.
- *  AQ-2  The body of a single click entry is the `track_clicked_action.json` fixture; an `opened` entry has no `action_id`.
- *  AQ-3  A batch holding an `opened` and a `clicked` with an action id puts `action_id` on the click only.
+ *  - A queued click with an action id is written to the queue file and read back with it.
+ *  - The body of a single click entry is the `track_clicked_action.json` fixture; an `opened` entry has no `action_id`.
+ *  - A batch holding an `opened` and a `clicked` with an action id puts `action_id` on the click only.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

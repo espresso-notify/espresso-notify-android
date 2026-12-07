@@ -20,7 +20,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
 /**
- * Robolectric unit tests for [DeviceInfoCollector] (AND-5 / #819).
+ * Robolectric unit tests for [DeviceInfoCollector].
  *
  * Acceptance criteria:
  *  1. device_id is a stable UUID (same call = same value; persisted across instances).

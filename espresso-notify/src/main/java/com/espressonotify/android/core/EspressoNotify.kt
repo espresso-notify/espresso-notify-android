@@ -58,8 +58,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 // =============================================================================
 
 /**
- * Identifies the status of the push notification permission. Mirrors RN `PermissionStatus`
- * (`index.ts:7`).
+ * Identifies the status of the push notification permission. Mirrors the React Native `PermissionStatus`.
  */
 public enum class PermissionStatus {
     /** The user allowed notifications (below Android 13 the permission is always granted). */
@@ -86,7 +85,7 @@ public enum class PermissionStatus {
 public class DeviceUser(public val externalId: String, public val name: String? = null, public val identityToken: String? = null)
 
 /**
- * What the offline queue holds (NSDK-04 AC8).
+ * What the offline queue holds.
  *
  * @property pending Events waiting to be sent.
  * @property dropped Events the queue gave up on since the process started: over its cap, older than 3 days, or refused by the
@@ -94,7 +93,7 @@ public class DeviceUser(public val externalId: String, public val name: String? 
  */
 public class QueueStats(public val pending: Int, public val dropped: Int)
 
-/** Push provider. Android always uses FCM (D2) — there is no APNs path on Android. */
+/** Push provider. Android always uses FCM — there is no APNs path on Android. */
 public enum class Provider {
     /** Firebase Cloud Messaging, the only push provider of Android. */
     FCM,
@@ -126,12 +125,12 @@ public enum class LogLevel {
  * @property baseUrl         API base URL (scheme + host, no trailing slash). Defaults to
  *                            [com.espressonotify.android.BuildConfig.DEFAULT_API_URL].
  * @property autoTrack       Whether the SDK auto-tracks lifecycle/session events. Default `true`.
- * @property provider        Push provider. Android is FCM-only (D2); default [Provider.FCM].
+ * @property provider        Push provider. Android is FCM-only; default [Provider.FCM].
  * @property requireConsent  When `true`, mutating operations no-op until
- *                            `setConsentGiven(true)` is called (D13 / AND-29 / #886).
+ *                            `setConsentGiven(true)` is called.
  * @property logLevel        SDK-internal log verbosity. Default [LogLevel.ERROR].
  * @property pins             Optional TLS certificate pins (SHA-256 SPKI base64, no `sha256/`
- *                            prefix) for [EspressoPinning] (AND-20 / #834). Supply ≥2 pins
+ *                            prefix) for [EspressoPinning]. Supply ≥2 pins
  *                            (leaf + backup) for rotation resilience. An empty list (default)
  *                            leaves the SDK in default-trust mode. Pins are applied during
  *                            [EspressoNotify.initialize] before any network call is made. Never throws —
@@ -142,9 +141,9 @@ public enum class LogLevel {
  *                            a subdomain of [pinHost] is accepted as pinned. Default `false`: only [pinHost] itself.
  * @property requirePinning   When `true`, the SDK sends nothing while certificate pinning is not active for [pinHost]: a request
  *                            fails with an `IOException` (the offline queue keeps its event) and never reaches the network.
- *                            Pass the [pins] of your API host to use it. Default `false` (NSDK-07 AC10).
+ *                            Pass the [pins] of your API host to use it. Default `false`.
  * @property signingEnabled   When `true`, all requests carry ECDSA-P256 request signing headers
- *                            (`X-KM-*`) via [KeystoreRequestSigner] (AND-23 / #837). The key is
+ *                            (`X-KM-*`) via [KeystoreRequestSigner]. The key is
  *                            generated in the Android Keystore on first use (StrongBox preferred;
  *                            TEE fallback). The public key is sent to the backend on
  *                            [Devices.register], which is signed with it; a register that cannot
@@ -152,7 +151,7 @@ public enum class LogLevel {
  *                            attestation calls are not signed. Default `false` (signing opt-in).
  * @property onError         Optional sink for errors from silent/best-effort operations
  *                            (track*, recordLifecycle, registerCategories) and from framework
- *                            callbacks that must never re-throw (D18). Never invoked for
+ *                            callbacks that must never re-throw. Never invoked for
  *                            THROW operations (register/identify/unregister/updateMetadata) —
  *                            those surface failures via thrown exceptions to the caller instead.
  * @property handleDeepLinks  When `true`, the SDK opens the `url` of a push when the user taps the notification (not an
@@ -238,9 +237,9 @@ internal fun explicitLanguage(value: String?): String? {
 /**
  * Device-scoped operations exposed via [EspressoNotify.devices].
  *
- * ### Throw vs silent (SH-5)
+ * ### Throw vs silent
  * - [register], [identify], [unregister], [updateMetadata] are `suspend` and **THROW** on
- *   any failure (`index.ts:1074-1078`) — mutations that affect identity/registration must
+ *   any failure — mutations that affect identity/registration must
  *   surface errors to the caller.
  * - [trackOpen], [trackClick], [recordLifecycle] and [EspressoNotify.trackConversion] are **silent**
  *   fire-and-forget — they never throw; failures are routed to [EspressoConfig.onError].
@@ -322,12 +321,12 @@ public interface Devices {
     public fun trackClick(notificationId: Long, actionId: String? = null)
 
     /**
-     * Records an influenced-open (app_opened) event for backend correlation (AND-17 / #831).
+     * Records an influenced-open (app_opened) event for backend correlation.
      *
      * Sends `{ "notification_id": 0, "event": "app_opened", "push_token": "<token>" }` to
      * `POST /v1/notifications/track`. The backend correlates via push_token against recent
-     * deliveries within the last 30 minutes (#722). Sentinel `notification_id: 0` is the
-     * SH-4 convention. Client never computes the correlation window. Silent, fire-and-forget.
+     * deliveries within the last 30 minutes. The sentinel 0 stands for no notification: it marks an influenced open.
+     * The client never computes the correlation window. Silent, fire-and-forget.
      */
     public fun trackAppOpened()
 
@@ -363,7 +362,7 @@ public interface Devices {
  *
  * `BuildConfig` constants ([com.espressonotify.android.BuildConfig.DEFAULT_API_URL],
  * [com.espressonotify.android.BuildConfig.SDK_VERSION]) are generated by AGP `buildConfigField`
- * entries in `espresso-notify/build.gradle.kts` (AND-4 / #818).
+ * entries in `espresso-notify/build.gradle.kts`.
  */
 public object EspressoNotify {
 
@@ -472,7 +471,7 @@ public object EspressoNotify {
      *
      * Before [initialize] (or after [destroy]) this returns [NotInitializedDevices] — a
      * safe no-op/throwing facade — rather than `null`, so callers never hit an NPE even if
-     * they call `EspressoNotify.devices` before wiring the SDK (AI-10).
+     * they call `EspressoNotify.devices` before wiring the SDK.
      */
     public val devices: Devices
         get() = internals?.devices ?: NotInitializedDevices
@@ -506,7 +505,7 @@ public object EspressoNotify {
     /**
      * The internal [CategoryManager], for SDK-internal collaborators only (e.g.
      * [com.espressonotify.android.notifications.NotificationFactory.post] applying cached category
-     * actions — AND-13 / #827). `null` before [initialize].
+     * actions). `null` before [initialize].
      */
     @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     internal val internalCategoryManager: CategoryManager?
@@ -519,7 +518,7 @@ public object EspressoNotify {
      * to fire silent track events without going through the public [Devices] facade.
      * `null` before [initialize] / after [destroy].
      *
-     * AND-16 / #830: used to wire trackReceived() and trackDismissed().
+     * Used to wire trackReceived() and trackDismissed().
      */
     @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     internal val internalEventTracker: com.espressonotify.android.events.EventTracker?
@@ -527,14 +526,14 @@ public object EspressoNotify {
 
     /**
      * Whether the SDK may talk to the server now: it is initialized, not disabled and, when the app requires consent, consent was
-     * given. The queue worker sends nothing while it is `false` (NSDK-06 AC2).
+     * given. The queue worker sends nothing while it is `false`.
      */
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     internal fun internalMayCommunicate(): Boolean = internals?.mayCommunicate() ?: false
 
     /**
      * The handler of an FCM token rotation, wired with the SDK's transport, store, device fields, signing key and consent gate
-     * (NSDK-03 AC2). `null` before [initialize] / after [destroy].
+     * `null` before [initialize] / after [destroy].
      */
     @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     internal val internalTokenRotationHandler: com.espressonotify.android.messaging.TokenRotationHandler?
@@ -553,7 +552,7 @@ public object EspressoNotify {
      * [op] is silently dropped — the same behaviour as calling track* on
      * [NotInitializedDevices].
      *
-     * AND-29 / #886: ensures trackReceived() and trackDismissed() honour the consent gate
+     * Ensures trackReceived() and trackDismissed() honour the consent gate
      * even when triggered by OS callbacks (FCM service / BroadcastReceiver) that have no
      * access to [Devices].
      */
@@ -564,9 +563,9 @@ public object EspressoNotify {
 
     /**
      * The [EspressoForegroundObserver] registered when [EspressoConfig.autoTrack] is `true`,
-     * or `null` when autoTrack is `false` (AND-18 / #832).
+     * or `null` when autoTrack is `false`.
      *
-     * Test-only: allows AND-18 tests to drive the observer's [EspressoForegroundObserver.onStart]
+     * Test-only: allows tests to drive the observer's [EspressoForegroundObserver.onStart]
      * directly without needing to spin up [ProcessLifecycleOwner].
      *
      * `null` when autoTrack=false, before [initialize], or after [destroy].
@@ -588,7 +587,7 @@ public object EspressoNotify {
      * @param config  Immutable SDK configuration.
      * @throws IllegalArgumentException if [EspressoConfig.projectId] is a secret key (`sk_`)
      *         or empty (see [validateProjectId]), or if [EspressoConfig.baseUrl] is not `https` in an app that is not
-     *         debuggable (NSDK-07 AC10).
+     *         debuggable.
      */
     public fun initialize(context: Context, config: EspressoConfig) {
         validateProjectId(config.projectId, config.logLevel)
@@ -608,11 +607,11 @@ public object EspressoNotify {
      * Use this from `@Before` test setup to pass a [kotlinx.coroutines.test.TestScope]
      * (backed by [kotlinx.coroutines.test.UnconfinedTestDispatcher]) so that fire-and-forget
      * `scope.launch {}` calls inside [EventTracker] and [LifecycleRecorder] run eagerly on the
-     * calling coroutine — eliminating the real-thread timing race that makes DF-5/DF-6/DF-7
+     * calling coroutine — eliminating the real-thread timing race that makes the silent-call tests
      * structurally reliant on MockWebServer's default timeout rather than deterministic
      * coroutine completion.
      *
-     * Internal: the tests of this module reach it, an app cannot (NSDK-08 AC9).
+     * Internal: the tests of this module reach it, an app cannot.
      */
     internal fun initialize(context: Context, config: EspressoConfig, testScope: CoroutineScope) {
         validateProjectId(config.projectId, config.logLevel)
@@ -628,8 +627,8 @@ public object EspressoNotify {
 
     /**
      * Calls [listener] for every tap on a notification of the SDK or on one of its action buttons, with the id, the payload,
-     * the `url`, the `actionId` (`null` for a tap on the notification itself) and the text typed into a text-input action
-     * (NSDK-05 AC1, AC3). Returns a handle: `close()` removes the listener.
+     * the `url`, the `actionId` (`null` for a tap on the notification itself) and the text typed into a text-input action.
+     * Returns a handle: `close()` removes the listener.
      *
      * A tap on the notification is delivered when the app hands the Activity's Intent to
      * [com.espressonotify.android.notifications.NotificationTapHandler.handle] (`onCreate` and `onNewIntent`); a tap on an
@@ -708,7 +707,7 @@ public object EspressoNotify {
 
     /**
      * For an app that has its own `FirebaseMessagingService`: call it from `onMessageReceived` to let the SDK show the push
-     * and report `received` (NSDK-03 AC11, G-S10). It shows what the backend sent (title, body, image, action buttons,
+     * and report `received`. It shows what the backend sent (title, body, image, action buttons,
      * channel), stays silent for a push with neither title nor body, and reads the `notification` block of a push sent to a
      * token registered by the React Native SDK.
      *
@@ -746,7 +745,7 @@ public object EspressoNotify {
 
     /**
      * For an app that has its own `FirebaseMessagingService`: call it from `onNewToken` so the SDK registers the new token
-     * (and reaps the old one) with the backend (NSDK-03 AC11, G-S10). A no-op before [initialize]. Never throws.
+     * (and reaps the old one) with the backend. A no-op before [initialize]. Never throws.
      */
     public fun onNewToken(token: String) {
         try {
@@ -758,7 +757,7 @@ public object EspressoNotify {
 
     /**
      * The status of the notification permission: [PermissionStatus.GRANTED], [PermissionStatus.DENIED] when the user was asked
-     * and refused, [PermissionStatus.UNDETERMINED] when never asked (NSDK-05 AC4). Below Android 13 there is no runtime
+     * and refused, [PermissionStatus.UNDETERMINED] when never asked. Below Android 13 there is no runtime
      * permission and the status is always GRANTED. [PermissionStatus.UNDETERMINED] before [initialize].
      */
     public fun permissionStatus(): PermissionStatus {
@@ -824,7 +823,7 @@ public object EspressoNotify {
 
     /**
      * Reports a business event of your app ("signed_up", "order.completed") to Espresso Notify. It drives journeys (event
-     * triggers, waits and goals) and is never counted on a notification (NSDK-04 AC8). The name is 1 to 64 letters, digits, `_`,
+     * triggers, waits and goals) and is never counted on a notification. The name is 1 to 64 letters, digits, `_`,
      * `.`, `:` or `-`, starting with a letter or a digit; the six names of the delivery lifecycle (`opened`, `clicked`,
      * `received`, `dismissed`, `converted`, `app_opened`) are refused. An invalid name sends nothing and reaches
      * [EspressoConfig.onError] as an [IllegalArgumentException].
@@ -919,7 +918,7 @@ public object EspressoNotify {
 
     /**
      * The notification preferences of the user of this device: for each category the user opted out of (or back into), the
-     * category identifier and `true` when opted out (NSDK-06 AC1, `POST /v1/preferences/query`). The server only answers for a
+     * category identifier and `true` when opted out (`POST /v1/preferences/query`). The server only answers for a
      * device that is linked to that user, so identify the device (or register it with a user) first.
      *
      * [externalId] is optional: without it the call uses the user of the device. [identityToken] is the signed token that proves
@@ -933,7 +932,7 @@ public object EspressoNotify {
         (internals ?: throw notInitialized("getPreferences")).preferences.get(externalId, identityToken)
 
     /**
-     * Writes the notification preferences of the user of this device (NSDK-06 AC1, `POST /v1/preferences`): a category mapped to
+     * Writes the notification preferences of the user of this device (`POST /v1/preferences`): a category mapped to
      * `true` stops receiving sends of that category, `false` puts the user back in it. 1 to 50 preferences per call, each
      * category identifier 1 to 64 UTF-8 bytes; anything else throws [IllegalArgumentException] before the call. Returns how many
      * preferences the server updated. [externalId], [identityToken] and the failures are those of [getPreferences].
@@ -942,7 +941,7 @@ public object EspressoNotify {
         (internals ?: throw notInitialized("setPreferences")).preferences.set(preferences, externalId, identityToken)
 
     /**
-     * Proves to the backend that this is the genuine app on a genuine device (NSDK-07 AC5): it asks the server for a challenge,
+     * Proves to the backend that this is the genuine app on a genuine device: it asks the server for a challenge,
      * gets a Play Integrity standard token whose `requestHash` is the SHA-256 of the challenge and the device id, and sends it
      * with `provider: "play-integrity-standard"`. Register the device first. Needs Google Play services and the Firebase
      * project of the app linked to it in the Play Console; the project must have its Android package and Google service
@@ -967,7 +966,7 @@ public object EspressoNotify {
     /**
      * Turns the SDK back on after [disableSDK], also after the app restarted, and clears the stored opt-out. It registers a push
      * token that FCM handed over meanwhile. Consent is not given again: with `requireConsent` the app still calls
-     * [setConsentGiven] (`true`). Safe to call before [initialize] and when the SDK is not disabled. Never throws (D18).
+     * [setConsentGiven] (`true`). Safe to call before [initialize] and when the SDK is not disabled. Never throws.
      */
     public fun enableSDK() {
         try {
@@ -978,7 +977,7 @@ public object EspressoNotify {
     }
 
     /**
-     * Sets the user's GDPR/LGPD consent status (AND-29 / #886 / D13).
+     * Sets the user's GDPR/LGPD consent status.
      *
      * When [given] is `true`:
      *  - All buffered operations (track*, recordLifecycle, register, identify, etc.) that
@@ -994,7 +993,7 @@ public object EspressoNotify {
      *  - The SDK returns to the gated (buffering) state.
      *  - The persisted consent flag is removed from [SecureStore].
      *
-     * Safe to call before [initialize] (no-op). Never throws (D18).
+     * Safe to call before [initialize] (no-op). Never throws.
      */
     public fun setConsentGiven(given: Boolean) {
         try {
@@ -1008,8 +1007,8 @@ public object EspressoNotify {
      * Returns a diagnostic snapshot of SDK state — for support/debugging only.
      *
      * **Never exposes [EspressoConfig.projectId]** (or any other secret-shaped value) —
-     * only coarse-grained booleans/enums (AI-12). The keys start with the shared set of `sdk-parity/constants.json`
-     * (`capabilities.keys`), the one the iOS and React Native reports carry too: `initialized`, `provider`, `autoTrack`,
+     * only coarse-grained booleans/enums. The keys are the set shared across the SDKs, the one the
+     * iOS and React Native reports carry too (a report may add keys of its own): `initialized`, `provider`, `autoTrack`,
      * `requireConsent`, `consentGiven`, `logLevel`, `pinningActive` (certificate pinning is on), `signingEnabled`
      * (`EspressoConfig.signingEnabled`) and `sdkVersion` ([version]).
      */
@@ -1031,7 +1030,7 @@ public object EspressoNotify {
 
     /**
      * Stops all data collection and sending — equivalent to revoking consent and blocking
-     * all future SDK operations silently (AND-30 / #887 / D13).
+     * all future SDK operations silently.
      *
      * After this call:
      *  - All buffered/pending track* and lifecycle calls are dropped.
@@ -1045,7 +1044,7 @@ public object EspressoNotify {
      * SDK-disabled flag so even non-consent-gated paths (e.g. autoTrack=false callers that
      * never opted into requireConsent) are blocked.
      *
-     * Safe to call before [initialize] (no-op). Never throws (D18).
+     * Safe to call before [initialize] (no-op). Never throws.
      */
     public fun disableSDK() {
         try {
@@ -1056,15 +1055,14 @@ public object EspressoNotify {
     }
 
     /**
-     * Clears what the SDK stored for the user on the phone at once, then erases the device on the server in one request
-     * (AND-30 / #887 / D13, NPA-54).
+     * Clears what the SDK stored for the user on the phone at once, then erases the device on the server in one request.
      *
      * Clears at once:
      *  - The [SecureStore] keys of the user: `signing_secret`, `external_id` and its name and identity proof, `perm_status`,
      *    `categories`, `consent_given`. The stored `device_id` and `push_token` stay, with the Keystore signing key (see below).
      *  - The [com.espressonotify.android.events.EventQueue] durable file (all pending offline events), and the scheduled drain.
      *  - What the running SDK holds in memory: the identified user, the consent, the operations that waited for consent
-     *    (NSDK-06 AC3: no identity, token or queued event stays on the device).
+     *    (no identity, token or queued event stays on the device).
      *
      * Then it makes ONE attempt to erase the device on the server: `DELETE /v1/devices` with the old `device_id` only, signed with
      * the current key when [EspressoConfig.signingEnabled] is on, and with the identity token the SDK held for the old user (read
@@ -1081,7 +1079,7 @@ public object EspressoNotify {
      * after the answer. The opt-out of [disableSDK] is kept. For an erase that must fail loudly, call [forgetDevice]. Before
      * [initialize] there is no transport, so only the local data goes (the device id and the signing key with it).
      *
-     * Safe to call before or after [initialize]. Never throws (D18).
+     * Safe to call before or after [initialize]. Never throws.
      *
      * @param context Android context — used to resolve the EventQueue file path and the
      *                SharedPreferences backing store. Application context is captured internally.
@@ -1119,7 +1117,7 @@ public object EspressoNotify {
 
     /**
      * GDPR Art.17 / LGPD Art.18-VI right-to-erasure: hard-deletes the device record on the
-     * backend and then wipes all local SDK data (AND-30 / #887 / SH-14 / D13).
+     * backend and then wipes all local SDK data.
      *
      * Steps:
      *  1. Calls `DELETE /v1/devices` with `push_token` and/or `device_id` in the body.
@@ -1127,9 +1125,9 @@ public object EspressoNotify {
      *     push token (the FCM token is deleted too): the server deleted the key it held for the id, so the next register starts a
      *     new device. It sends no second erase.
      *
-     * **Throws** on any non-2xx response other than 404 (per SH-5 contract for erasure operations —
+     * **Throws** on any non-2xx response other than 404 (per the contract for erasure operations —
      * failures must surface to the caller so they can inform the user), and then clears nothing. A 404 means the server
-     * no longer knows the device: the local data is still cleared (NSDK-03 AC8).
+     * no longer knows the device: the local data is still cleared.
      *
      * Safe to call before [initialize] — will skip the network call (no-op local wipe only)
      * since there is no active transport.
@@ -1216,7 +1214,7 @@ public object EspressoNotify {
     /**
      * Validates a candidate `projectId` before any network call.
      *
-     * Mirrors `validateProjectId` (`index.ts:874-886`, RN SDK symbol):
+     * Mirrors `validateProjectId` of the React Native SDK:
      *  - Empty/blank → **throws** (a blank key can never be a valid `pk_`).
      *  - Starts with `pk_` → always **passes** (a confirmed public key is never treated as
      *    secret-shaped, even if it happens to contain the substring `secret` — e.g. a
@@ -1230,7 +1228,7 @@ public object EspressoNotify {
      * @throws IllegalArgumentException on empty or secret-shaped input.
      */
     /**
-     * Refuses a [baseUrl] that is not `https` unless the app is [debuggable] (NSDK-07 AC10): a release build never sends the
+     * Refuses a [baseUrl] that is not `https` unless the app is [debuggable]: a release build never sends the
      * project key, the push token or the identity over plain `http`.
      *
      * @throws IllegalArgumentException in a release build when [baseUrl] does not start with `https://`.
@@ -1283,15 +1281,15 @@ internal class Internals private constructor(
     internal val store: SecureStore,
     internal val transport: Transport,
     internal val scope: CoroutineScope,
-    // AND-18: tracks whether `scope` was SDK-created (should be cancelled on destroy) vs
+    // Tracks whether `scope` was SDK-created (should be cancelled on destroy) vs
     // externally injected by tests (must NOT be cancelled — the test owns its lifecycle).
     private val ownedScope: Boolean,
     private val registrar: DeviceRegistrar,
     private val identityManager: DeviceIdentityManager,
-    // Renews an expired identity token once for every call that carries it (JWT-25); shared with the manager, the preferences,
+    // Renews an expired identity token once for every call that carries it; shared with the manager, the preferences,
     // the erasure and the token rotation, so calls of one user that expire together share one provider call.
     private val identityTokens: IdentityTokenRenewal,
-    // AND-19: full identity state machine — orchestrates identify/unregister/lifecycle.
+    // Full identity state machine — orchestrates identify/unregister/lifecycle.
     // identityStateMachine.identify() and .logout() replace the bare DeviceIdentityManager
     // delegation for DevicesImpl.identify() and DevicesImpl.unregister() so that lifecycle
     // events are actually emitted (was dead code — identityManager never fired lifecycle).
@@ -1303,21 +1301,21 @@ internal class Internals private constructor(
     private val lifecycleRecorder: LifecycleRecorder,
     internal val eventTracker: EventTracker,
     internal val categoryManager: CategoryManager,
-    // AND-18: null when autoTrack=false; non-null when autoTrack=true (registered at init).
+    // null when autoTrack=false; non-null when autoTrack=true (registered at init).
     internal val foregroundObserverOrNull: EspressoForegroundObserver?,
-    // NSDK-04 AC3: replays the queue at start and at each foreground; independent of autoTrack.
+    // Replays the queue at start and at each foreground; independent of autoTrack.
     private val queueDrainTrigger: QueueDrainTrigger,
     private val fcmProvider: FcmProvider,
-    // AND-29: consent state. Initialized from SecureStore at create() time.
+    // Consent state. Initialized from SecureStore at create() time.
     internal val consentGiven: AtomicBoolean,
-    // AND-29: the calls held while consent is missing; a user switch deletes the previous user's (NPA-58).
+    // The calls held while consent is missing; a user switch deletes the previous user's.
     private val consentBuffer: ConsentBuffer,
-    // AND-23: optional request signer — non-null when config.signingEnabled = true. Lazy: the device id and the Keystore key
+    // Optional request signer — non-null when config.signingEnabled = true. Lazy: the device id and the Keystore key
     // are made when the first request is signed, not at initialize, because a device that waits for consent keeps nothing.
     private val signer: Lazy<KeystoreRequestSigner>? = null,
-    // NSDK-03 AC5: how register and identify retry a failure that can pass.
+    // How register and identify retry a failure that can pass.
     private val retry: RetryPolicy = RetryPolicy.Default,
-    // AND-30: set by disableSDK(); shared with the foreground observer, which is built before this instance.
+    // Set by disableSDK(); shared with the foreground observer, which is built before this instance.
     internal val sdkDisabled: AtomicBoolean = AtomicBoolean(false),
 ) {
 
@@ -1327,7 +1325,7 @@ internal class Internals private constructor(
     /**
      * The language the app chose with [Devices.setLanguage], normalized, or null while it chose none. It is the only value the
      * top-level `language` of a registration ever carries: the language of the device goes in `metadata.locale`
-     * (`i18n/sdk-locale-contract.json`). Restored from the encrypted store at start (it is written only while the SDK may talk
+     * (the shared locale contract). Restored from the encrypted store at start (it is written only while the SDK may talk
      * to the server); a registration that carries none leaves the server to fill the language from `metadata.locale`.
      */
     private val chosenLanguage = java.util.concurrent.atomic.AtomicReference<String?>(
@@ -1342,14 +1340,14 @@ internal class Internals private constructor(
      */
     private val lastRegistration = java.util.concurrent.atomic.AtomicReference<LastRegistration?>(null)
 
-    /** NPA-19: the device id an attestation after register succeeded for in this process (a logout makes a new id) / one is running now. */
+    /** The device id an attestation after register succeeded for in this process (a logout makes a new id) / one is running now. */
     private val attestedDevice = java.util.concurrent.atomic.AtomicReference<String?>(null)
     private val attesting = AtomicBoolean(false)
 
-    /** The one erase attempt of `wipeLocalData` that is under way: a register waits for its answer (AD-298). */
+    /** The one erase attempt of `wipeLocalData` that is under way: a register waits for its answer. */
     private val eraseGate = DeviceEraseGate()
 
-    /** [timezone] and [locale] are the ones of the device that this registration sent (NPA-49). */
+    /** [timezone] and [locale] are the ones of the device that this registration sent. */
     private class LastRegistration(val metadata: Map<String, Any?>?, val timezone: String, val locale: String)
 
     init {
@@ -1357,7 +1355,7 @@ internal class Internals private constructor(
         identityStateMachine.onUserCleared = { lastRegistration.set(null) }
     }
 
-    /** Tells the SDK once per change of the time zone or locale of the device (NPA-49); created after the SDK is wired. */
+    /** Tells the SDK once per change of the time zone or locale of the device; created after the SDK is wired. */
     private var deviceChangeWatcher: DeviceChangeWatcher? = null
 
     /**
@@ -1371,7 +1369,7 @@ internal class Internals private constructor(
     }
 
     /**
-     * The device changed its time zone, or its locale while the app chose no language (NPA-49): the device registers again once with
+     * The device changed its time zone, or its locale while the app chose no language: the device registers again once with
      * the same metadata, the user the SDK holds now and what the device has now. Nothing is sent while the SDK is disabled or waits for
      * consent, for a device this process did not register (or that was logged out), or when the zone and the locale are the ones the
      * last registration sent. A failure is only logged: the next registration carries the new values.
@@ -1399,7 +1397,7 @@ internal class Internals private constructor(
 
     val devices: Devices = DevicesImpl()
 
-    /** The preferences calls of the facade (NSDK-06 AC1); they obey the same gate as register and identify. */
+    /** The preferences calls of the facade; they obey the same gate as register and identify. */
     val preferences: PreferencesApi = PreferencesApi(
         transport = transport,
         store = store,
@@ -1408,7 +1406,7 @@ internal class Internals private constructor(
         identityTokens = identityTokens,
     )
 
-    /** `EspressoNotify.attest()` (NSDK-07 AC5); it obeys the same gate as register and identify. */
+    /** `EspressoNotify.attest()`; it obeys the same gate as register and identify. */
     val attestation: AttestationApi = AttestationApi(
         transport = transport,
         store = store,
@@ -1436,7 +1434,7 @@ internal class Internals private constructor(
     }
 
     /**
-     * Updates the consent state for this [Internals] instance (AND-29 / #886).
+     * Updates the consent state for this [Internals] instance.
      *
      * When [given] is `true`:
      *  1. Persists `"true"` to SecureStore under [KEY_CONSENT_GIVEN].
@@ -1450,7 +1448,7 @@ internal class Internals private constructor(
      *  Note: the buffer is NOT cleared when consent is revoked — existing buffered calls
      *  remain and will be replayed on the next `setConsentGiven(true)`, unless a user switch deleted them meanwhile.
      *
-     * Never throws (D18).
+     * Never throws.
      */
     fun setConsentGiven(given: Boolean) {
         try {
@@ -1460,14 +1458,14 @@ internal class Internals private constructor(
                 // A language chosen while consent was missing is written now that the SDK may talk to the server.
                 persistLanguage()
                 if (prepareIntegrityInBackground && !sdkDisabled.get()) playIntegrity.warmUp(scope)
-                // An unlink mark that waited for consent gets its attempt (NPA-57).
+                // An unlink mark that waited for consent gets its attempt.
                 identityStateMachine.attemptAtStartUp(scope)
-                // A token that arrived before consent is registered now, in the same session (NSDK-03 AC3).
+                // A token that arrived before consent is registered now, in the same session.
                 registerHeldToken()
                 // Drain the buffer in FIFO order.
                 while (true) {
                     val op = consentBuffer.poll() ?: break
-                    try { op() } catch (_: Throwable) { /* silent — D18 */ }
+                    try { op() } catch (_: Throwable) { /* silent */ }
                 }
             } else {
                 store.remove(KEY_CONSENT_GIVEN)
@@ -1476,7 +1474,7 @@ internal class Internals private constructor(
                 store.remove(KEY_LANGUAGE)
             }
         } catch (_: Throwable) {
-            // D18: never propagate
+            // Never propagate
         }
     }
 
@@ -1484,26 +1482,26 @@ internal class Internals private constructor(
      * Enqueues [op] in the consent buffer if consent is required and not yet given,
      * or executes [op] immediately if the SDK should allow it through.
      *
-     * Short-circuits silently when [sdkDisabled] is set (AND-30 / #887).
+     * Short-circuits silently when [sdkDisabled] is set.
      *
      * The buffer is bounded to [CONSENT_BUFFER_MAX] entries. Excess entries are silently
      * dropped (oldest-first policy: new entries are dropped when the cap is reached).
      */
     internal fun gateOrBuffer(op: () -> Unit) {
-        // AND-30: disableSDK() sets this flag — all ops are silently dropped.
+        // disableSDK() sets this flag — all ops are silently dropped.
         if (sdkDisabled.get()) return
 
         if (!config.requireConsent || consentGiven.get()) {
             op()
         } else {
-            // If cap reached: silently drop (spec: "bounded, max 100 entries per type").
+            // If cap reached: silently drop (bounded: max 100 entries per type).
             consentBuffer.add(op)
         }
     }
 
     /**
      * Disables the SDK — sets [sdkDisabled] so all future gateOrBuffer calls are dropped
-     * silently. Also revokes consent (AND-30 / #887 / D13). Never throws (D18).
+     * silently. Also revokes consent. Never throws.
      */
     fun disable() {
         try {
@@ -1515,7 +1513,7 @@ internal class Internals private constructor(
                 setConsentGiven(false)
             }
         } catch (_: Throwable) {
-            // D18: never propagate
+            // Never propagate
         }
     }
 
@@ -1593,7 +1591,7 @@ internal class Internals private constructor(
     /**
      * What a wipe reads before it clears anything: the device id and the push token it keeps until the server confirms the erase,
      * the identity token the SDK holds for the old user (in memory, or the entry of the store) and the unlink mark of a user
-     * switch, which only an answer of the server ends (NPA-57). The token is for the one erase request: it is never written to the
+     * switch, which only an answer of the server ends. The token is for the one erase request: it is never written to the
      * store, the queue or a log.
      */
     internal class HeldBeforeWipe(val deviceId: String?, val pushToken: String?, val identityToken: String?, val unlinkPending: String?)
@@ -1611,7 +1609,7 @@ internal class Internals private constructor(
     }
 
     /**
-     * The erase of the device that `wipeLocalData` makes after the local files went (NPA-54, AD-298): the user data goes at once and
+     * The erase of the device that `wipeLocalData` makes after the local files went: the user data goes at once and
      * the device id and the push token stay (a device that never registered has none: everything goes); then ONE `DELETE /v1/devices` runs on the SDK scope. The answer decides: 204 or 404
      * `not_found` drops the key, the id and the token ([dropDevice]); anything else keeps them and logs one warning.
      */
@@ -1647,7 +1645,7 @@ internal class Internals private constructor(
     internal suspend fun settleUnlink() = identityStateMachine.settleStartUp()
 
     /**
-     * The confirmed branch (AD-298), shared by a confirmed `wipeLocalData` and a `forgetDevice` whose erase answered 204 or 404: the
+     * The confirmed branch, shared by a confirmed `wipeLocalData` and a `forgetDevice` whose erase answered 204 or 404: the
      * server deleted the key it held for the id, so the signing key, the device id and the stored push token go, and the FCM token
      * too, and the next register starts a new device with a new id, key and token. Never throws.
      */
@@ -1657,7 +1655,7 @@ internal class Internals private constructor(
             store.remove(DeviceInfoCollector.KEY_DEVICE_ID)
             store.remove(DeviceRegistrar.KEY_PUSH_TOKEN)
         }
-        // The erase reached every row of the device: no token of it is linked to a user any more (NPA-57).
+        // The erase reached every row of the device: no token of it is linked to a user any more.
         identityManager.unlinkMark.clear()
         if (signer != null) EspressoNotify.dropSigningKey()
         fcmProvider.deleteToken()
@@ -1690,7 +1688,7 @@ internal class Internals private constructor(
 
     /**
      * Undoes [disable]: operations flow again and the stored opt-out is cleared. Consent, which [disable] revoked, stays revoked.
-     * A push token that FCM handed over while the SDK was off is registered now. Never throws (D18).
+     * A push token that FCM handed over while the SDK was off is registered now. Never throws.
      */
     fun enable() {
         sdkDisabled.set(false)
@@ -1718,10 +1716,10 @@ internal class Internals private constructor(
     }
 
     /**
-     * Sends `DELETE /v1/devices` to hard-delete this device's records on the backend (SH-14 / AND-30 / #887 / GDPR Art.17),
+     * Sends `DELETE /v1/devices` to hard-delete this device's records on the backend (GDPR Art.17),
      * with the [identityToken] when the project verifies identities. **Throws** on a failure other than 404 (erasure
-     * failures must surface to the caller per the SH-5 contract); a 404 means the server no longer knows the device, so the
-     * caller goes on to clear the local data (NSDK-03 AC8). The identity the SDK holds in memory is dropped either way.
+     * failures must surface to the caller per the throw-versus-silent contract); a 404 means the server no longer knows the device, so the
+     * caller goes on to clear the local data. The identity the SDK holds in memory is dropped either way.
      */
     internal suspend fun forgetDevice(identityToken: String? = null, externalId: String? = null) {
         DeviceIdentityRequests.forget(transport, store, identityToken, externalId, identityTokens)
@@ -1732,13 +1730,13 @@ internal class Internals private constructor(
     }
 
     companion object {
-        /** SecureStore key for the language the app chose with [Devices.setLanguage] (NPA-16). */
+        /** SecureStore key for the language the app chose with [Devices.setLanguage]. */
         internal const val KEY_LANGUAGE = "explicit_language"
 
-        /** SecureStore key for persisted consent status (AND-29 / #886). */
+        /** SecureStore key for persisted consent status. */
         internal const val KEY_CONSENT_GIVEN = "consent_given"
 
-        /** Maximum buffered consent operations per type (bounded buffer per spec). */
+        /** Maximum buffered consent operations per type (bounded buffer). */
         internal const val CONSENT_BUFFER_MAX = 100
 
         /**
@@ -1752,7 +1750,7 @@ internal class Internals private constructor(
          * @param testScope When non-null (test-only), used instead of the default
          *   [CoroutineScope](SupervisorJob + Dispatchers.IO). Allows tests to inject a
          *   [kotlinx.coroutines.test.TestScope] so fire-and-forget launches run eagerly,
-         *   eliminating the real-thread timing race in DF-5/DF-6/DF-7.
+         *   eliminating the real-thread timing race.
          */
         fun create(
             context: Context,
@@ -1769,9 +1767,9 @@ internal class Internals private constructor(
             val ownedScope: Boolean = testScope == null
             val scope: CoroutineScope = testScope ?: CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-            // AND-20: configure certificate pinning BEFORE constructing the transport so
+            // Configure certificate pinning BEFORE constructing the transport so
             // every outbound network call (register, identify, track, queue worker) uses the
-            // pinned OkHttpClient. Never throws (D18) — malformed pins fall back to default-trust.
+            // pinned OkHttpClient. Never throws — malformed pins fall back to default-trust.
             // Called unconditionally so that a destroy() + re-initialize(no pins) correctly
             // clears any prior pinned client (instead of leaving stale pinning active).
             EspressoPinning.applyPolicy(pins = config.pins, host = config.pinHost, requirePinning = config.requirePinning, allowCleartext = EspressoNotify.isDebuggable(context), includeSubdomains = config.includeSubdomains)
@@ -1781,9 +1779,9 @@ internal class Internals private constructor(
             // subsequent calls to collect() return the same stable UUID.
             val deviceInfoCollector = DeviceInfoCollector(context = context, store = store)
 
-            // AND-23: create request signer only when opt-in flag is set (default: false).
+            // Create request signer only when opt-in flag is set (default: false).
             // The signer uses the stable device_id so canonical strings match the registered key. It is made on first use:
-            // asking for the device id here would store one at initialize, before the user gave consent (NSDK-06 AC2).
+            // asking for the device id here would store one at initialize, before the user gave consent.
             val signer: Lazy<KeystoreRequestSigner>? = if (config.signingEnabled) {
                 lazy { KeystoreRequestSigner(store = store, deviceId = { deviceInfoCollector.deviceId() }, privateKeyProvider = EspressoNotify.testSigningKey, publicKeyProvider = EspressoNotify.testSigningPublicKey) }
             } else null
@@ -1802,32 +1800,32 @@ internal class Internals private constructor(
                 EspressoLogger.sdkLog(LogLevel.WARN, "EspressoNotify", "wrapperSdk is not a wrapper this SDK knows, so the registration keeps the android-native marker")
             }
             val registrar = DeviceRegistrar(transport = transport, store = store, sdkMarker = DeviceRegistrar.markerFor(config.wrapperSdk))
-            // JWT-25: one renewal for every call that carries the identity token.
+            // One renewal for every call that carries the identity token.
             val identityTokens = IdentityTokenRenewal.create(config.identityTokenProvider, store)
             val identityManager = DeviceIdentityManager(transport = transport, store = store, identityTokens = identityTokens)
-            // AND-22: production path uses durable EventQueue + WorkManager.
+            // Production path uses durable EventQueue + WorkManager.
             // Test path (testScope != null): context=null → direct transport, no WorkManager dependency.
             val eventTracker = EventTracker(transport = transport, store = store, scope = scope, onError = onError, context = if (testScope != null && !EspressoNotify.testDurableQueue) null else context)
-            // NSDK-04 AC9: the device lifecycle events take the same queue as the track events (signed, with an event_id).
+            // The device lifecycle events take the same queue as the track events (signed, with an event_id).
             val lifecycleRecorder = LifecycleRecorder(transport = transport, store = store, onError = onError, queued = eventTracker::trackLifecycle)
             val categoryManager = CategoryManager(transport = transport, store = store, onError = onError)
             val fcmProvider = FcmProvider(tokenGetter = EspressoNotify.fcmTokenGetter, tokenDeleter = EspressoNotify.fcmTokenDeleter, onError = onError)
 
-            // AND-29: read persisted consent from store. If requireConsent=false this is
+            // Read persisted consent from store. If requireConsent=false this is
             // irrelevant (gateOrBuffer always passes through), but we read it unconditionally
             // so the state is accurate for capabilities() reporting.
             val consentGiven = AtomicBoolean(store.get(KEY_CONSENT_GIVEN) == "true")
-            // NSDK-06: disableSDK() survives a restart; only enableSDK() lifts it.
+            // disableSDK() survives a restart; only enableSDK() lifts it.
             val sdkDisabled = AtomicBoolean(store.get(SecureStore.KEY_SDK_DISABLED) == "true")
             // The foreground duties (app_opened, permission changes), the queue drains and the unlink attempts send and store
-            // nothing while the SDK is disabled or waits for consent (NSDK-06 AC2).
+            // nothing while the SDK is disabled or waits for consent.
             val isConsentGranted: () -> Boolean = { !sdkDisabled.get() && (!config.requireConsent || consentGiven.get()) }
             val consentBuffer = ConsentBuffer(CONSENT_BUFFER_MAX)
 
-            // AND-19: IdentityStateMachine is the authoritative owner of identify/logout state
+            // IdentityStateMachine is the authoritative owner of identify/logout state
             // transitions and lifecycle event emission. It delegates raw HTTP calls to identityManager. A logout keeps the
-            // device id and the signing key (NSDK-07 AC2), so the token needs no new registration.
-            // NPA-17, NPA-58: before another user is linked, the pending events go once while the token is still the previous
+            // device id and the signing key, so the token needs no new registration.
+            // Before another user is linked, the pending events go once while the token is still the previous
             // user's, and what is left of them is deleted.
             val identityStateMachine = IdentityStateMachine(
                 identityManager = identityManager,
@@ -1844,12 +1842,12 @@ internal class Internals private constructor(
                 mayCommunicate = isConsentGranted,
             )
 
-            // AND-11 step 7: ensure default channel is registered at SDK init time on API 26+
+            // Ensure the default channel is registered at SDK init time on API 26+
             // so the channel exists before the first FCM message arrives, even on a cold install
             // where onMessageReceived fires before the host app fully initialises.
             ChannelManager.ensure(context)
 
-            // AND-18: gate foreground observer behind autoTrack flag.
+            // Gate foreground observer behind autoTrack flag.
             // autoTrack=false → no app_opened/permission-change auto-tracking; manual track* still work.
             // autoTrack=true (default) → register observer with ProcessLifecycleOwner.
             val foregroundObserverOrNull: EspressoForegroundObserver? = if (config.autoTrack) {
@@ -1865,16 +1863,16 @@ internal class Internals private constructor(
                     },
                     store = store,
                     recorder = lifecycleRecorder,
-                    eventTracker = eventTracker, // AND-17: fires app_opened on each foreground session
-                    isConsentGranted = isConsentGranted, // AND-29: gate trackAppOpened by consent
+                    eventTracker = eventTracker, // Fires app_opened on each foreground session
+                    isConsentGranted = isConsentGranted, // Gate trackAppOpened by consent
                     onError = onError,
                     coroutineScope = scope,
-                    onForeground = { com.espressonotify.android.notifications.BadgeController.onOpen(context) }, // NPA-06
+                    onForeground = { com.espressonotify.android.notifications.BadgeController.onOpen(context) },
                 ).also { observer ->
-                    // ProcessLifecycleOwner.addObserver() requires the main thread (D18 / AND-18).
+                    // ProcessLifecycleOwner.addObserver() requires the main thread.
                     // If initialize() is called from a background thread (e.g. a WorkManager task),
                     // post the registration to the main looper instead of crashing.
-                    // The try/catch satisfies D18: never propagate from an OS-callback entrypoint.
+                    // The try/catch keeps the crash-safety rule: never propagate from an OS-callback entrypoint.
                     try {
                         if (Looper.myLooper() == Looper.getMainLooper()) {
                             observer.register()
@@ -1896,9 +1894,9 @@ internal class Internals private constructor(
                 null
             }
 
-            // NSDK-04 AC3: replay the persisted queue now and each time the app comes to the foreground. Nothing is scheduled
+            // Replay the persisted queue now and each time the app comes to the foreground. Nothing is scheduled
             // while the queue is empty, the SDK is disabled or consent is missing. ProcessLifecycleOwner.addObserver needs the
-            // main thread (D18: a failure to register is reported, never thrown).
+            // main thread (a failure to register is reported, never thrown).
             val queueDrainTrigger = QueueDrainTrigger(context = context, scope = scope, mayCommunicate = isConsentGranted)
             queueDrainTrigger.drainNow()
             try {
@@ -1913,8 +1911,8 @@ internal class Internals private constructor(
                 EspressoLogger.reportError("EspressoNotify", t, onError)
             }
 
-            // NSDK-07 AC5: the Play Integrity token provider is prepared at start so the first attest() does not wait for it. It
-            // asks Google Play, not the API, and still only when the SDK may communicate (no consent, no request: NSDK-06 AC2).
+            // The Play Integrity token provider is prepared at start so the first attest() does not wait for it. It
+            // asks Google Play, not the API, and still only when the SDK may communicate (no consent, no request).
             // A unit test (an injected scope) prepares nothing on its own.
             val playIntegrity = EspressoNotify.testPlayIntegrity ?: PlayIntegrityStandardProvider(
                 source = GoogleIntegrityTokenSource(context),
@@ -1948,7 +1946,7 @@ internal class Internals private constructor(
                 sdkDisabled = sdkDisabled,
             )
             created.startDeviceChangeWatcher(context, deviceChangeDebounceMs)
-            // NPA-57: a switch the last run did not finish signs the user out, and the marked token is released once.
+            // A switch the last run did not finish signs the user out, and the marked token is released once.
             identityStateMachine.signOutInterruptedSwitch()
             identityStateMachine.attemptAtStartUp(scope)
             return created
@@ -1975,7 +1973,7 @@ internal class Internals private constructor(
     private inner class DevicesImpl : Devices {
 
         /**
-         * Guards all suspend mutation methods against two blocked states (AND-29 / AND-30):
+         * Guards all suspend mutation methods against two blocked states:
          *  1. SDK disabled via [disableSDK] — all mutations are rejected regardless of consent.
          *  2. Consent required but not yet given — mutations must not proceed until
          *     [setConsentGiven](true) is called (GDPR / LGPD opt-in gate).
@@ -1988,7 +1986,7 @@ internal class Internals private constructor(
         private fun checkMutationAllowed(operation: String) = checkAllowed(operation)
 
         override suspend fun register(user: DeviceUser?, metadata: Map<String, Any?>?) {
-            // NPA-57: a register of another user than the one linked is a switch, so the state machine reads the gate itself,
+            // A register of another user than the one linked is a switch, so the state machine reads the gate itself,
             // after it detected the switch.
             identityStateMachine.register(
                 externalId = user?.externalId,
@@ -2009,7 +2007,7 @@ internal class Internals private constructor(
         /** The register request of [token], with its retries, and what the SDK keeps once the server accepted it. */
         private suspend fun sendRegister(token: String, user: DeviceUser?, metadata: Map<String, Any?>?) {
             val deviceInfo = deviceInfoCollector.collect()
-            // AND-23: when signing is enabled, include the ECDSA public key so the backend
+            // When signing is enabled, include the ECDSA public key so the backend
             // can verify subsequent signed requests. The key is lazily generated in the
             // Android Keystore on first call (StrongBox → TEE fallback).
             // The key is made here, before the request is signed with it: the server checks the first register of a new device
@@ -2022,8 +2020,8 @@ internal class Internals private constructor(
             // The proof belongs to the user it was given for: the app's own, or the one the device already has.
             val userId = user?.externalId ?: identityManager.currentExternalId
             val givenToken = if (user != null) user.identityToken else store.get(DeviceIdentityManager.KEY_IDENTITY_TOKEN)
-            // A network error, a 408, a 429 or a 5xx is tried again with back-off, up to six tries (NSDK-03 AC5, PAR-47); a 401
-            // identity_token_expired is renewed once through the provider and the call is sent again once (JWT-25).
+            // A network error, a 408, a 429 or a 5xx is tried again with back-off, up to six tries; a 401
+            // identity_token_expired is renewed once through the provider and the call is sent again once.
             identityTokens.run(userId, givenToken) { sent ->
                 withRetry(retry) {
                     registrar.register(
@@ -2046,7 +2044,7 @@ internal class Internals private constructor(
         }
 
         /**
-         * NPA-19: with [EspressoConfig.attestAfterRegister], proves the device once after a registration, off the caller's path.
+         * With [EspressoConfig.attestAfterRegister], proves the device once after a registration, off the caller's path.
          * Nothing runs while the SDK is disabled or waits for consent, or once an attestation already succeeded in this process for this device id.
          * A failure is one warning with a fixed code, never thrown and never with the text of the error.
          */
@@ -2087,9 +2085,9 @@ internal class Internals private constructor(
         }
 
         override suspend fun identify(externalId: String, name: String?, metadata: Map<String, Any?>?, identityToken: String?) {
-            // AND-19: delegate to the full state machine so lifecycle events are emitted.
-            // identityStateMachine.identify() handles debounce, the user switch (fail closed, NPA-57), the retry of the request
-            // (NSDK-03 AC5, PAR-47) and recordLifecycle("identity", from, to) internally. It reads the gate itself, after it
+            // Delegate to the full state machine so lifecycle events are emitted.
+            // identityStateMachine.identify() handles debounce, the user switch (fail closed), the retry of the request
+            // and recordLifecycle("identity", from, to) internally. It reads the gate itself, after it
             // detected a switch.
             identityStateMachine.identify(
                 externalId = externalId,
@@ -2103,8 +2101,8 @@ internal class Internals private constructor(
 
         override suspend fun unregister() {
             checkMutationAllowed("unregister")
-            // AND-19: delegate to the state machine so UUID rotation + re-register + lifecycle
-            // all fire in the correct order (spec lines 967-968 / D17 anonymisation).
+            // Delegate to the state machine so UUID rotation + re-register + lifecycle
+            // all fire in the correct order (anonymisation).
             lastRegistration.set(null)
             identityStateMachine.logout()
             EspressoLogger.sdkLog(LogLevel.INFO, "Devices", "user logged out")
@@ -2140,7 +2138,7 @@ internal class Internals private constructor(
         }
 
         override suspend fun registerCategories() {
-            // A request and a cache write: neither happens while the SDK is disabled or waits for consent (NSDK-06 AC2).
+            // A request and a cache write: neither happens while the SDK is disabled or waits for consent.
             if (!mayCommunicate()) return
             categoryManager.registerCategories()
         }
@@ -2157,7 +2155,7 @@ internal class Internals private constructor(
  *
  * THROW operations throw a clear [IllegalStateException] (never an NPE) so callers get an
  * actionable error message. Silent operations are true no-ops (no exception, matching their
- * SH-5 "never throw" contract even when called too early).
+ * "never throw" contract even when called too early).
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 internal object NotInitializedDevices : Devices {

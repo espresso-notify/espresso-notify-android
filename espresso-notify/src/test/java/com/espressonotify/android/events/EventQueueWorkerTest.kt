@@ -33,15 +33,15 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-04 AC6 and G-B4 for the WorkManager worker: it sends through the transport of the initialized SDK, the one the
+ * For the WorkManager worker: it sends through the transport of the initialized SDK, the one the
  * foreground requests use, so the signer of a project that requires signing signs the queued requests too (a worker with its
  * own unsigned transport was answered 401 forever). It schedules its own next run for the time the server asked for, and sends
  * nothing while the SDK is disabled or not initialized.
  *
- *  QW-1  The worker's request carries the signature headers of the SDK's signer and the SDK's push token.
- *  QW-2  After a 429 with `Retry-After: 30` the event stays and a delayed run is scheduled no sooner than 30 s ahead.
- *  QW-3  While the SDK is disabled the worker sends nothing and the queue is untouched.
- *  QW-4  Before `initialize` the worker sends nothing and the queue is untouched.
+ *  - The worker's request carries the signature headers of the SDK's signer and the SDK's push token.
+ *  - After a 429 with `Retry-After: 30` the event stays and a delayed run is scheduled no sooner than 30 s ahead.
+ *  - While the SDK is disabled the worker sends nothing and the queue is untouched.
+ *  - Before `initialize` the worker sends nothing and the queue is untouched.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

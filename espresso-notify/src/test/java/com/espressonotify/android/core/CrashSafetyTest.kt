@@ -16,12 +16,12 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Unit tests for SH-15 (#890) — D18 crash-safety for Android OS callbacks.
+ * Unit tests of crash-safety for Android OS callbacks.
  *
  * Acceptance criteria:
- *  CS-1  onError handler is invoked when EspressoForegroundObserver.onStart() throws internally.
- *  CS-2  LogLevel.NONE produces no log output (default).
- *  CS-3  EspressoConfig.logLevel defaults to LogLevel.ERROR (PAR-27).
+ *  - onError handler is invoked when EspressoForegroundObserver.onStart() throws internally.
+ *  - LogLevel.NONE produces no log output (default).
+ *  - EspressoConfig.logLevel defaults to LogLevel.ERROR.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -55,13 +55,13 @@ class CrashSafetyTest {
     }
 
     // =========================================================================
-    // CS-1 — onError is invoked when EspressoForegroundObserver.onStart() throws internally
+    // onError is invoked when EspressoForegroundObserver.onStart() throws internally
     // =========================================================================
 
     /**
      * Injects a store that throws on every `get()` call so the internal body of [onStart]
      * throws before reaching the permission-status path. Verifies:
-     *  1. [EspressoForegroundObserver.onStart] does NOT propagate the exception (D18).
+     *  1. [EspressoForegroundObserver.onStart] does NOT propagate the exception.
      *  2. The configured [onError] handler is invoked with the thrown [Throwable].
      */
     @Test
@@ -85,7 +85,7 @@ class CrashSafetyTest {
                 coroutineScope = this,
             )
 
-            // Must not throw (D18)
+            // Must not throw
             val result = runCatching { observer.onStart() }
 
             assertTrue("onStart must NOT propagate the exception (D18)", result.isSuccess)
@@ -93,7 +93,7 @@ class CrashSafetyTest {
         }
 
     // =========================================================================
-    // CS-2 — LogLevel.NONE produces no log output (the app asked for silence)
+    // LogLevel.NONE produces no log output (the app asked for silence)
     // =========================================================================
 
     /**
@@ -113,7 +113,7 @@ class CrashSafetyTest {
     }
 
     // =========================================================================
-    // CS-3 — EspressoConfig.logLevel defaults to LogLevel.ERROR
+    // EspressoConfig.logLevel defaults to LogLevel.ERROR
     // =========================================================================
 
     @Test

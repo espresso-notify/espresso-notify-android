@@ -32,20 +32,20 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-04 AC8 and AC9 (G-S3, G-28, G-29) and NSDK-10 for `trackEvent`, `trackConversion`, `flush` and `queueStats`, with the
+ * Custom events and conversions (`trackEvent`, `trackConversion`, `flush` and `queueStats`), with the
  * validation of the React Native SDK (`trackEvent`: 1 to 64 letters, digits, `_`, `.`, `:`, `-`, starting with a letter or a
  * digit, and not one of the six delivery names; `trackConversion`: a positive integer in digits). The bodies are read against
- * the `track_request` contract fixture (AD-208).
+ * the `track_request` contract fixture.
  *
- *  CE-1  Valid names are sent as the fixture's body without a notification id, with an `event_id`.
- *  CE-2  Invalid names send nothing and reach onError.
- *  CE-3  The six delivery names are refused.
- *  CE-4  Every call gets its own `event_id` of the shape the server accepts, and a retry keeps it.
- *  CE-5  The same custom event twice is two queue entries, not one.
- *  CE-6  trackConversion sends `converted` with the notification id and no amount; anything else is refused.
- *  CE-7  Consent and disableSDK gate the calls.
- *  CE-8  flush sends what waits, whatever its wait, and sends nothing while the SDK is disabled.
- *  CE-9  queueStats counts what waits and what was dropped.
+ *  - Valid names are sent as the fixture's body without a notification id, with an `event_id`.
+ *  - Invalid names send nothing and reach onError.
+ *  - The six delivery names are refused.
+ *  - Every call gets its own `event_id` of the shape the server accepts, and a retry keeps it.
+ *  - The same custom event twice is two queue entries, not one.
+ *  - trackConversion sends `converted` with the notification id and no amount; anything else is refused.
+ *  - Consent and disableSDK gate the calls.
+ *  - flush sends what waits, whatever its wait, and sends nothing while the SDK is disabled.
+ *  - queueStats counts what waits and what was dropped.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

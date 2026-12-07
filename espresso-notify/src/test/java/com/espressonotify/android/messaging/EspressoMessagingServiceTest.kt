@@ -18,27 +18,27 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Unit tests for [FcmProvider], [EspressoMessagingService] callback logic,
- * and token-rotation D17 semantics (AND-8 / #822).
+ * and token-rotation semantics.
  *
  * Tests use:
  *  - [InMemoryTokenStore] — simple in-memory SecureStore fake.
  *  - [FakeTransport] — records calls to register/unregister/lifecycle so we can assert
  *    the correct ordering and payloads without a real OkHttp/MockWebServer stack.
- *  - [TokenRotationHandler] — extracted pure logic for onNewToken D17 sequence so it
+ *  - [TokenRotationHandler] — extracted pure logic for the onNewToken sequence so it
  *    can be unit-tested independently of FirebaseMessagingService lifecycle.
  *
- * Acceptance criteria (AND-8 / #822):
- *  TC-1  getToken returns null and invokes onError when FCM throws.
- *  TC-2  onNewToken with a brand-new token (no prior): persists token, calls register, calls lifecycle.
- *  TC-3  onNewToken with a changed token: calls unregister(old) BEFORE register(new) (D17).
- *  TC-4  onNewToken with same token as stored: NO unregister, NO register, NO lifecycle (dedup).
- *  TC-5  onNewToken: exceptions inside callback are caught; onError called; never re-thrown (D18).
- *  TC-6  Lifecycle payload uses snake_case push_token + kind="subscription" + from/to.
- *  TC-7  Unregister-of-old-token uses camelCase pushToken per contract.
- *  TC-8  notificationId extracted from "notificationId" key in message data.
- *  TC-9  notificationId extracted from "notification_id" fallback key.
- *  TC-10 onMessageReceived does not throw even when callback body throws (D18).
- *  TC-11 deleteToken() can be called safely (no throw expected).
+ * Acceptance criteria:
+ *  - getToken returns null and invokes onError when FCM throws.
+ *  - onNewToken with a brand-new token (no prior): persists token, calls register, calls lifecycle.
+ *  - onNewToken with a changed token: calls unregister(old) BEFORE register(new).
+ *  - onNewToken with same token as stored: NO unregister, NO register, NO lifecycle (dedup).
+ *  - onNewToken: exceptions inside callback are caught; onError called; never re-thrown.
+ *  - Lifecycle payload uses snake_case push_token + kind="subscription" + from/to.
+ *  - Unregister-of-old-token uses camelCase pushToken per the contract.
+ *  - notificationId extracted from "notificationId" key in message data.
+ *  - notificationId extracted from "notification_id" fallback key.
+ *  - onMessageReceived does not throw even when callback body throws.
+ *  - deleteToken() can be called safely (no throw expected).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -115,7 +115,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-1 — FcmProvider.getToken returns null + calls onError on exception
+    // FcmProvider.getToken returns null + calls onError on exception
     // =========================================================================
 
     @Test
@@ -138,7 +138,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-2 — onNewToken brand-new (no prior): persist, register, lifecycle
+    // onNewToken brand-new (no prior): persist, register, lifecycle
     // =========================================================================
 
     @Test
@@ -166,7 +166,7 @@ class EspressoMessagingServiceTest {
         val lifecycleCalls = fakeTransport.calls.filter { it.path == EspressoApi.LIFECYCLE }
         assertFalse("lifecycle must be called after register", lifecycleCalls.isEmpty())
 
-        // CONTRACT: from must be "" (empty string) on first registration, not "null" or absent.
+        // Contract: from must be "" (empty string) on first registration, not "null" or absent.
         // Regression guard for TokenRotationHandler.kt:194 (from ?: "").
         val lcBody = org.json.JSONObject(lifecycleCalls.first().body)
         assertEquals(
@@ -177,7 +177,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-3 — onNewToken changed: unregister(old) BEFORE register(new) (D17)
+    // onNewToken changed: unregister(old) BEFORE register(new)
     // =========================================================================
 
     @Test
@@ -204,7 +204,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-3b — register payload during rotation: provider="fcm", platform="android"
+    // Register payload during rotation: provider="fcm", platform="android"
     // =========================================================================
 
     @Test
@@ -222,19 +222,19 @@ class EspressoMessagingServiceTest {
 
         val body = org.json.JSONObject(registerCall!!.body)
 
-        // D2: provider must be "fcm" — backend defaults to "expo" if absent, skipping native dispatch
+        // Provider must be "fcm" — backend defaults to "expo" if absent, skipping native dispatch
         assertEquals(
             "provider must be 'fcm' (D2 — Android always FCM; omitting causes backend to default to 'expo')",
             "fcm",
             body.getString("provider"),
         )
-        // CONTRACT: platform must be "android" (oneof=ios|android validated server-side)
+        // Contract: platform must be "android" (oneof=ios|android validated server-side)
         assertEquals(
             "platform must be 'android' (CONTRACT: oneof=ios android validated server-side)",
             "android",
             body.getString("platform"),
         )
-        // camelCase pushToken per contract
+        // camelCase pushToken per the contract
         assertTrue("register payload must use camelCase 'pushToken'", body.has("pushToken"))
         assertEquals(
             "pushToken in register must be the NEW token",
@@ -244,7 +244,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-4 — onNewToken same token: dedup — no calls at all
+    // onNewToken same token: dedup — no calls at all
     // =========================================================================
 
     @Test
@@ -264,7 +264,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-5 — D18: exceptions inside onNewToken are caught; onError; never re-thrown
+    // Exceptions inside onNewToken are caught; onError; never re-thrown
     // =========================================================================
 
     @Test
@@ -281,7 +281,7 @@ class EspressoMessagingServiceTest {
         )
 
         runTest {
-            // Must NOT throw — D18 contract
+            // Must NOT throw — crash-safety contract
             handler.onNewToken("new-token-after-error")
         }
 
@@ -293,7 +293,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-6 — Lifecycle payload: snake_case push_token + kind="subscription"
+    // Lifecycle payload: snake_case push_token + kind="subscription"
     // =========================================================================
 
     @Test
@@ -311,7 +311,7 @@ class EspressoMessagingServiceTest {
 
         val body = org.json.JSONObject(lcCall!!.body)
 
-        // snake_case push_token (not camelCase pushToken) — per contract SH-4 §6
+        // snake_case push_token (not camelCase pushToken) — per the contract
         assertTrue(
             "Lifecycle payload must use snake_case 'push_token'",
             body.has("push_token"),
@@ -331,7 +331,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-7 — Unregister of old token uses camelCase pushToken per contract
+    // Unregister of old token uses camelCase pushToken per the contract
     // =========================================================================
 
     @Test
@@ -364,7 +364,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-8 — notificationId extracted from "notificationId" key
+    // notificationId extracted from "notificationId" key
     // =========================================================================
 
     @Test
@@ -376,7 +376,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-9 — notificationId falls back to notification_id key
+    // notificationId falls back to notification_id key
     // =========================================================================
 
     @Test
@@ -392,7 +392,7 @@ class EspressoMessagingServiceTest {
         val resolver = NotificationIdResolver
         val data = mapOf("notificationId" to "10", "notification_id" to "20")
         val nid = resolver.resolve(data)
-        // "notificationId" wins per spec (checked first): data["notificationId"] ?: data["notification_id"]
+        // "notificationId" wins (checked first): data["notificationId"] ?: data["notification_id"]
         assertEquals("notificationId key wins when both present", 10L, nid)
     }
 
@@ -413,7 +413,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-10 — onMessageReceived: D18 — never re-throws even if callback throws
+    // onMessageReceived: never re-throws even if callback throws
     // =========================================================================
 
     @Test
@@ -434,7 +434,7 @@ class EspressoMessagingServiceTest {
     }
 
     // =========================================================================
-    // TC-11 — deleteToken does not throw
+    // deleteToken does not throw
     // =========================================================================
 
     @Test
@@ -447,7 +447,7 @@ class EspressoMessagingServiceTest {
             // Must complete without exception
             provider.deleteToken()
         }
-        // Test passes if no exception escapes — D18 / #887 contract
+        // Test passes if no exception escapes — crash-safety contract
     }
 }
 
@@ -468,7 +468,7 @@ internal class FakeFcmTokenGetter(private val throwWith: Throwable? = null, priv
 internal class FakeFcmTokenDeleter(private val throwWith: Throwable? = null) : FcmTokenDeleter {
     override suspend fun deleteToken() { throwWith?.let { throw it } }
 }
-// TC-10 uses the package-level safeBlock() from EspressoMessagingService.kt directly.
+// Uses the package-level safeBlock() from EspressoMessagingService.kt directly.
 // No local mirror function needed.
 
 // feature: registration.token-provider

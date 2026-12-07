@@ -16,7 +16,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Unit tests for [HttpTransport] (#818 / AND-4) using [MockWebServer].
+ * Unit tests for [HttpTransport] using [MockWebServer].
  *
  * Acceptance criteria verified:
  *  1. Authorization: Bearer <projectId> on every request (POST and GET)
@@ -78,7 +78,7 @@ class HttpTransportTest {
         assertEquals("Bearer $projectId", req.getHeader("Authorization"))
     }
 
-    // ========== NSDK-01 AC6: X-Espresso-SDK on every request ==========
+    // ========== X-Espresso-SDK on every request ==========
 
     @Test
     fun `every verb sends X-Espresso-SDK android slash the version`() = runTest {
@@ -387,7 +387,7 @@ class HttpTransportTest {
 
     @Test
     fun `error message matches expected format`() = runTest {
-        // CONTRACT.md format: [espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>
+        // Contract format: [espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>
         // Example: [espresso-notify] unregister failed: HTTP 403: Client Error — /v1/devices/unregister
         server.enqueue(MockResponse().setResponseCode(403))
 
@@ -536,7 +536,7 @@ class HttpTransportTest {
 
     @Test
     fun `postForBody error message matches canonical format`() = runTest {
-        // CONTRACT.md format: [espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>
+        // Contract format: [espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>
         server.enqueue(MockResponse().setResponseCode(403).setStatus("HTTP/1.1 403 Forbidden"))
 
         try {

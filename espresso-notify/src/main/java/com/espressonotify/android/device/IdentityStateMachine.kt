@@ -14,7 +14,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Implements the full identity state machine for AND-19 (#833):
+ * Implements the full identity state machine:
  *
  * ```
  *  ANONYMOUS  ──────  identify(id)  ──────►  IDENTIFIED(id)
@@ -33,14 +33,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * | IDENTIFIED(id1) | identify(id2)   | the switch below                                                        |
  * | IDENTIFIED(id)  | logout()        | POST unregister, clear the user, + recordLifecycle("identity", id, null) |
  *
- * ### Throw vs silent (SH-5)
+ * ### Throw vs silent
  * - [identify] and [register] → **THROW** on failure (mutation contract). A failure to send the pending events does not throw,
  *   and the unregister of a failed switch never replaces the error of the call.
  * - [logout] → unregister **THROWS** on backend failure (mutation contract). The subsequent
  *   [LifecycleRecorder.recordLifecycle] call is always **SILENT** (best-effort) — lifecycle
  *   failures are routed to [LifecycleRecorder]'s onError callback, never re-thrown.
  *
- * ### Switching users (NPA-17, NPA-57, NPA-58)
+ * ### Switching users
  * A switch is any call that links a user while another one is linked: [identify], and a [register] that carries a user. It is one
  * request when it succeeds (the server moves the token, so no unregister goes first) and it fails closed:
  *
@@ -73,19 +73,19 @@ import java.util.concurrent.atomic.AtomicBoolean
  *  - `kind` (NOT `type` — backend `binding:"required"`)
  *  - `from` / `to` (snake_case)
  *
- * ### AND-19 identity machine vs AND-7 DeviceIdentityManager
- * [DeviceIdentityManager] (AND-7) handles raw identify/unregister/updateMetadata calls
- * and their JSON bodies. [IdentityStateMachine] (AND-19) orchestrates the higher-level
+ * ### Identity machine vs DeviceIdentityManager
+ * [DeviceIdentityManager] handles raw identify/unregister/updateMetadata calls
+ * and their JSON bodies. [IdentityStateMachine] orchestrates the higher-level
  * state transitions that span multiple calls and record lifecycle events.
  *
  * ### Logout keeps the device
- * A logout clears the external id and nothing else: the device id and the signing key stay, as in the React Native SDK
- * (NSDK-07 AC2). A signed route is refused when the device of the signature is not the device of the token (SEC1-08), so a
+ * A logout clears the external id and nothing else: the device id and the signing key stay, as in the React Native SDK.
+ * A signed route is refused when the device of the signature is not the device of the token, so a
  * device id that changed at logout would make every signed call after the next login fail.
  *
  * @param lifecycleRecorder [LifecycleRecorder] for posting identity lifecycle events to
  *                          `/v1/devices/lifecycle`.
- * @param identityManager   The SDK's one [DeviceIdentityManager] (G-S20). The machine keeps no copy of the identity: it
+ * @param identityManager   The SDK's one [DeviceIdentityManager]. The machine keeps no copy of the identity: it
  *                          reads and changes the manager's, so `register()` and the machine always agree, and the
  *                          identity the manager restored from the store at start is the machine's too.
  * @param entries           What is pending of the current user, for a switch.
@@ -178,7 +178,7 @@ internal class IdentityStateMachine(
      *  - **IDENTIFIED(same) → no-op**: debounced, no network calls.
      *  - **IDENTIFIED(old) → IDENTIFIED(new)**: the switch of the class documentation.
      *
-     * **THROWS on failure** (mutation contract, SH-5). A switch that fails leaves the device ANONYMOUS; any other failure
+     * **THROWS on failure** (mutation contract). A switch that fails leaves the device ANONYMOUS; any other failure
      * changes nothing and records nothing.
      *
      * @param externalId  The caller's user ID to link to this device.
@@ -214,7 +214,7 @@ internal class IdentityStateMachine(
             val sameUser = previousExternalId == externalId
             // Debounce: no-op if already identified as this user and there is nothing new to say about them.
             if (sameUser && metadata == null) {
-                // The network call is skipped, the new identity token is not: the next request sends it (PAR-01).
+                // The network call is skipped, the new identity token is not: the next request sends it.
                 identityManager.keepToken(externalId, identityToken)
                 return
             }
@@ -349,7 +349,7 @@ internal class IdentityStateMachine(
 
     /**
      * SILENT best-effort: records the identity transition. Errors are routed to LifecycleRecorder's onError callback, never
-     * re-thrown. The external id of a login is included so the backend fires the user.identified webhook (CONTRACT.md:160).
+     * re-thrown. The external id of a login is included so the backend fires the user.identified webhook.
      */
     private suspend fun record(from: String?, to: String?) {
         lifecycleRecorder.recordLifecycle(kind = "identity", from = from, to = to, externalId = to)
@@ -362,10 +362,10 @@ internal class IdentityStateMachine(
      * anonimiza, does NOT delete). After a successful unregister, records a lifecycle event
      * `("identity", oldId, null)`. The device id and the signing key are kept.
      *
-     * **unregister THROWS on backend failure** (mutation contract, SH-5). The subsequent
+     * **unregister THROWS on backend failure** (mutation contract). The subsequent
      * lifecycle event is always SILENT (never throws; errors → onError).
      *
-     * NOTE: this is NOT GDPR erasure. For right-to-erasure, use `forgetDevice()` (AND-30).
+     * NOTE: this is NOT GDPR erasure. For right-to-erasure, use `forgetDevice()`.
      *
      * @throws IllegalStateException on any non-2xx response from POST /v1/devices/unregister.
      */
@@ -376,7 +376,7 @@ internal class IdentityStateMachine(
             // THROWS on backend failure (mutation contract).
             identityManager.unregister()
 
-            // The device id and the signing key stay (NSDK-07 AC2): only the user is detached, on the server by the unregister
+            // The device id and the signing key stay: only the user is detached, on the server by the unregister
             // above and here by the manager, which cleared its external id, name and identity token.
 
             // SILENT best-effort: record the logout transition.

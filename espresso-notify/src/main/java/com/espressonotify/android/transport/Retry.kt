@@ -7,7 +7,7 @@ import javax.net.ssl.SSLPeerUnverifiedException
 import kotlin.random.Random
 
 /**
- * The retry rules of `register` and `identify` (NSDK-03 AC5, G-S6), the ones of the React Native SDK (`sdk/src/retry.ts`).
+ * The retry rules of `register` and `identify`, the ones of the React Native SDK.
  *
  * When thousands of devices fail together (the server restarts, a limit trips) and every one retries on the same schedule,
  * the retries arrive together and trip the limit again. Two rules break that:
@@ -60,7 +60,7 @@ internal fun jitterRetryAfterMs(seconds: Long, random: () -> Double = { Random.n
  */
 internal fun isRetryable(error: Throwable): Boolean = when (error) {
     is CancellationException -> false
-    // The same signed request gets the same refusal (NPA-56).
+    // The same signed request gets the same refusal.
     is SignatureDeviceMismatchException, is UnknownSigningKeyException -> false
     is EspressoHttpException -> error.status == 408 || error.status == 429 || error.status >= 500
     // The pinning refused the server: another try meets the same certificate.

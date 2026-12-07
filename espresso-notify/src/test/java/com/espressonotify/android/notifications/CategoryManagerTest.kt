@@ -24,23 +24,23 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [CategoryManager] (AND-13 / #827).
+ * Unit tests for [CategoryManager].
  *
  * Acceptance criteria:
- *  TC-CAT-1  registerCategories() GETs /v1/notifications/categories.
- *  TC-CAT-2  200 response with array body is cached verbatim in SecureStore under "categories".
- *  TC-CAT-3  registerCategories() never throws on network error (silent best-effort, SH-5).
- *  TC-CAT-4  registerCategories() never throws on non-2xx response.
- *  TC-CAT-5  registerCategories() does not cache on non-2xx response.
- *  TC-CAT-6  applyActions() adds one NotificationCompat.Action per action entry (cap 4).
- *  TC-CAT-7  applyActions() adds NO actions when the categoryIdentifier is not cached.
- *  TC-CAT-8  applyActions() never throrws when the cached JSON is malformed (silent, D18).
- *  TC-CAT-9  applyActions() reuses the cache — no network call is made.
- *  TC-CAT-10 applyActions() action PendingIntents use FLAG_IMMUTABLE for non-input actions.
- *  TC-CAT-11 applyActions() action PendingIntents use FLAG_MUTABLE + RemoteInput for input actions.
- *  TC-CAT-12 applyActions() respects the 4-action cap even if the backend sends more.
- *  TC-CAT-13 getCachedCategory() returns null when nothing has been fetched yet.
- *  TC-CAT-14 Action titles come from the action's "title" field.
+ *  - registerCategories() GETs /v1/notifications/categories.
+ *  - 200 response with array body is cached verbatim in SecureStore under "categories".
+ *  - registerCategories() never throws on network error (silent best-effort).
+ *  - registerCategories() never throws on non-2xx response.
+ *  - registerCategories() does not cache on non-2xx response.
+ *  - applyActions() adds one NotificationCompat.Action per action entry (cap 4).
+ *  - applyActions() adds NO actions when the categoryIdentifier is not cached.
+ *  - applyActions() never throws when the cached JSON is malformed (silent).
+ *  - applyActions() reuses the cache — no network call is made.
+ *  - applyActions() action PendingIntents use FLAG_IMMUTABLE for non-input actions.
+ *  - applyActions() action PendingIntents use FLAG_MUTABLE + RemoteInput for input actions.
+ *  - applyActions() respects the 4-action cap even if the backend sends more.
+ *  - getCachedCategory() returns null when nothing has been fetched yet.
+ *  - Action titles come from the action's "title" field.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
@@ -82,7 +82,7 @@ class CategoryManagerTest {
     """.trimIndent()
 
     // =========================================================================
-    // TC-CAT-1 — GETs the categories path
+    // GETs the categories path
     // =========================================================================
 
     @Test
@@ -98,7 +98,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-2 — 200 response is cached verbatim
+    // 200 response is cached verbatim
     // =========================================================================
 
     @Test
@@ -115,7 +115,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-3 — never throws on network error
+    // Never throws on network error
     // =========================================================================
 
     @Test
@@ -128,7 +128,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-4 — never throws on non-2xx
+    // Never throws on non-2xx
     // =========================================================================
 
     @Test
@@ -141,7 +141,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-5 — does not cache on non-2xx
+    // Does not cache on non-2xx
     // =========================================================================
 
     @Test
@@ -155,7 +155,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-6 — applyActions adds one Action per action entry
+    // applyActions adds one Action per action entry
     // =========================================================================
 
     @Test
@@ -186,7 +186,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-7 — no actions added when categoryIdentifier is unknown
+    // No actions added when categoryIdentifier is unknown
     // =========================================================================
 
     @Test
@@ -216,7 +216,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-8 — never throws on malformed cached JSON (silent, D18)
+    // Never throws on malformed cached JSON (silent)
     // =========================================================================
 
     @Test
@@ -244,7 +244,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-9 — applyActions reuses the cache, no network call
+    // applyActions reuses the cache, no network call
     // =========================================================================
 
     @Test
@@ -262,7 +262,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-10 — non-input action PendingIntents are FLAG_IMMUTABLE
+    // non-input action PendingIntents are FLAG_IMMUTABLE
     // =========================================================================
 
     @Test
@@ -281,7 +281,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-11 — input action has RemoteInput + FLAG_MUTABLE
+    // Input action has RemoteInput + FLAG_MUTABLE
     // =========================================================================
 
     @Test
@@ -302,7 +302,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-12 — caps at 4 actions even if backend sends more
+    // Caps at 4 actions even if backend sends more
     // =========================================================================
 
     @Test
@@ -321,7 +321,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-13 — getCachedCategory returns null when nothing fetched
+    // getCachedCategory returns null when nothing fetched
     // =========================================================================
 
     @Test
@@ -331,7 +331,7 @@ class CategoryManagerTest {
     }
 
     // =========================================================================
-    // TC-CAT-14 — action titles map from the "title" field
+    // Action titles map from the "title" field
     // =========================================================================
 
     @Test

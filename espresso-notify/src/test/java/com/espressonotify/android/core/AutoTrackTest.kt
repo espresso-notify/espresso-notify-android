@@ -26,9 +26,9 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * AND-18 / #832 — Auto-tracking on init.
+ * Auto-tracking on init.
  *
- * Spec:
+ * Behaviour:
  *  - autoTrack=true (default): ForegroundObserver is registered on init →
  *    app_opened fires on each foreground session; permission changes emit lifecycle events.
  *  - autoTrack=false: ForegroundObserver is NOT registered → no app_opened on foreground,
@@ -38,13 +38,13 @@ import java.util.concurrent.TimeUnit
  *  - destroy() cancels coroutine scope (in-flight work is cancelled).
  *
  * Acceptance criteria:
- *  AT-1  autoTrack=true: app_opened event fires when EspressoForegroundObserver.onStart() runs.
- *  AT-2  autoTrack=false: NO app_opened event when EspressoForegroundObserver.onStart() runs.
- *  AT-3  autoTrack=true: initialize() called twice → observer wired exactly once (idempotent).
- *  AT-4  autoTrack=false: manual trackOpen/trackClick still work (not silenced by autoTrack flag).
- *  AT-5  destroy() after autoTrack=true → observer removed; onStart fires no events after destroy.
- *  AT-6  destroy() cancels the SDK scope; a subsequent initialize() re-wires a fresh scope.
- *  AT-7  autoTrack=true default: EspressoConfig.autoTrack is true out-of-the-box.
+ *  - autoTrack=true: app_opened event fires when EspressoForegroundObserver.onStart() runs.
+ *  - autoTrack=false: NO app_opened event when EspressoForegroundObserver.onStart() runs.
+ *  - autoTrack=true: initialize() called twice → observer wired exactly once (idempotent).
+ *  - autoTrack=false: manual trackOpen/trackClick still work (not silenced by autoTrack flag).
+ *  - destroy() after autoTrack=true → observer removed; onStart fires no events after destroy.
+ *  - destroy() cancels the SDK scope; a subsequent initialize() re-wires a fresh scope.
+ *  - autoTrack=true default: EspressoConfig.autoTrack is true out-of-the-box.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -92,7 +92,7 @@ class AutoTrackTest {
     }
 
     // =========================================================================
-    // AT-1 — autoTrack=true: app_opened fires when ForegroundObserver.onStart() runs
+    // autoTrack=true: app_opened fires when ForegroundObserver.onStart() runs
     //
     // We drive [EspressoForegroundObserver] through the internal accessor obtained
     // after initialize() so we don't need to actually exercise ProcessLifecycleOwner
@@ -131,7 +131,7 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-2 — autoTrack=false: NO app_opened on foreground
+    // autoTrack=false: NO app_opened on foreground
     // =========================================================================
 
     @Test
@@ -156,7 +156,7 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-3 — autoTrack=true: double-initialize is idempotent (1 observer, not 2)
+    // autoTrack=true: double-initialize is idempotent (1 observer, not 2)
     // =========================================================================
 
     @Test
@@ -192,7 +192,7 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-4 — autoTrack=false: manual track* still works
+    // autoTrack=false: manual track* still works
     // =========================================================================
 
     @Test
@@ -219,7 +219,7 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-5 — destroy() removes the observer; internalForegroundObserver is null after destroy
+    // destroy() removes the observer; internalForegroundObserver is null after destroy
     // =========================================================================
 
     @Test
@@ -257,7 +257,7 @@ class AutoTrackTest {
                 EspressoNotify.config,
             )
 
-            // AT-5 core criterion: calling onStart() on the captured observer reference after
+            // Core criterion: calling onStart() on the captured observer reference after
             // destroy() must NOT fire any events. The observer holds a reference to the (now
             // cancelled) SDK-owned scope — scope.launch {} inside EventTracker.trackAppOpened()
             // is silently ignored on a cancelled scope, so no HTTP request arrives.
@@ -273,15 +273,15 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-6a — destroy() cancels the SDK-owned scope (ownedScope=true path)
-    // AT-6b — destroy() + re-initialize wires a fresh scope that works again
+    // destroy() cancels the SDK-owned scope (ownedScope=true path)
+    // destroy() + re-initialize wires a fresh scope that works again
     // =========================================================================
 
     @Test
     fun `AT-6a destroy cancels the SDK-owned coroutine scope`() {
         // Use the production (no testScope) initialize path so ownedScope=true and
         // destroy() actually calls scope.cancel(). This exercises the branch that had
-        // zero coverage (IMPORTANT issue AT-6).
+        // zero coverage (IMPORTANT issue).
         seedPushToken()
         EspressoNotify.initialize(
             context,
@@ -341,7 +341,7 @@ class AutoTrackTest {
         }
 
     // =========================================================================
-    // AT-7 — EspressoConfig.autoTrack defaults to true
+    // EspressoConfig.autoTrack defaults to true
     // =========================================================================
 
     @Test

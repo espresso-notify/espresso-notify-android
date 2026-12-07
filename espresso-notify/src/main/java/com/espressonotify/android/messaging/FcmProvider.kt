@@ -43,9 +43,9 @@ internal object FirebaseFcmTokenDeleter : FcmTokenDeleter {
 }
 
 /**
- * Provides access to the device FCM push token (AND-8 / #822).
+ * Provides access to the device FCM push token.
  *
- * ### D2 — Android always FCM
+ * ### Android always FCM
  * Android SDKs always use FCM as the push provider. There is no APNs path on Android.
  * The `provider` field on register MUST be `"fcm"` (not empty) or the backend defaults
  * to `"expo"` and the token is never dispatched to FCM.
@@ -57,8 +57,8 @@ internal object FirebaseFcmTokenDeleter : FcmTokenDeleter {
  *
  * ### deleteToken()
  * Deletes the current FCM token via [FcmTokenDeleter.deleteToken]. Used by `wipeLocalData()`
- * (#887 / AND-30) to force a fresh token on the next app launch. Failure is swallowed
- * (best-effort) per D18 — this should never crash the host.
+ * to force a fresh token on the next app launch. Failure is swallowed
+ * (best-effort) — this should never crash the host.
  *
  * ### Seams
  * [tokenGetter] and [tokenDeleter] are injectable for unit testing without Firebase.
@@ -66,7 +66,7 @@ internal object FirebaseFcmTokenDeleter : FcmTokenDeleter {
  *
  * @param tokenGetter  Strategy for retrieving the FCM token. Default: [FirebaseFcmTokenGetter].
  * @param tokenDeleter Strategy for deleting the FCM token. Default: [FirebaseFcmTokenDeleter].
- * @param onError      Callback invoked when Firebase throws. Must never itself throw (D18).
+ * @param onError      Callback invoked when Firebase throws. Must never itself throw.
  */
 internal class FcmProvider(
     private val tokenGetter: FcmTokenGetter = FirebaseFcmTokenGetter,

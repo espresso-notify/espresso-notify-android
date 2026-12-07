@@ -15,16 +15,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * `EspressoNotify.createChannel` (NPA-03, D14): the app creates its own channels and the SDK never mutates one that exists.
+ * `EspressoNotify.createChannel`: the app creates its own channels and the SDK never mutates one that exists.
  *
  * feature: delivery.channels
  *
- *  CC-1  The first call creates the channel with the id, name, importance and description given.
- *  CC-2  A second call with the same id and other settings changes nothing and returns false.
- *  CC-3  A new id (the versioned one) creates a second channel and leaves the first.
- *  CC-4  A blank id or name creates nothing; a null description leaves the description empty.
- *  CC-5  Below API 26 the call creates nothing and does not throw.
- *  CC-6  The call works before `initialize`, through the public entry point.
+ *  - The first call creates the channel with the id, name, importance and description given.
+ *  - A second call with the same id and other settings changes nothing and returns false.
+ *  - A new id (the versioned one) creates a second channel and leaves the first.
+ *  - A blank id or name creates nothing; a null description leaves the description empty.
+ *  - Below API 26 the call creates nothing and does not throw.
+ *  - The call works before `initialize`, through the public entry point.
  */
 @RunWith(RobolectricTestRunner::class)
 class ChannelCreateTest {

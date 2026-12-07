@@ -3,9 +3,9 @@ package com.espressonotify.android.testing
 import org.json.JSONObject
 
 /**
- * The shared behaviour numbers of the SDKs (sdk-parity T48, PAR-46, PAR-47), read from the copy of
- * `sdk-parity/constants.json` that lives in this tree (`src/test/resources/parity/constants.json`). The module is mirrored
- * alone, so a test cannot read the repository root.
+ * The shared behaviour numbers of the SDKs, read from the shared
+ * `constants.json` copied into this tree (`src/test/resources/parity/constants.json`). The module is published
+ * alone, so a test cannot read anything outside it.
  */
 internal object ParityConstants {
 

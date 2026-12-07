@@ -30,15 +30,15 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-05 AC4 and NSDK-03 AC9 (G-S12, G-S13): the permission calls are public and the SDK can be turned off and back on.
+ * The permission calls are public and the SDK can be turned off and back on.
  *
- *  PA-1  API 32 has no runtime permission: the status is GRANTED, `requestPermission` shows no dialog and answers GRANTED.
- *  PA-2  API 33, never asked: UNDETERMINED; `requestPermission` asks for POST_NOTIFICATIONS, a grant gives GRANTED.
- *  PA-3  API 33, the user refuses: the answer and the status are DENIED (and stay so).
- *  PA-4  `openNotificationSettings` opens the notification settings of the app.
- *  PA-5  `disableSDK` then `enableSDK`: `register` throws while disabled and works after.
- *  PA-6  Every method that an error message names exists on `EspressoNotify`.
- *  PA-7  Before `initialize` the status is UNDETERMINED and nothing throws.
+ *  - API 32 has no runtime permission: the status is GRANTED, `requestPermission` shows no dialog and answers GRANTED.
+ *  - API 33, never asked: UNDETERMINED; `requestPermission` asks for POST_NOTIFICATIONS, a grant gives GRANTED.
+ *  - API 33, the user refuses: the answer and the status are DENIED (and stay so).
+ *  - `openNotificationSettings` opens the notification settings of the app.
+ *  - `disableSDK` then `enableSDK`: `register` throws while disabled and works after.
+ *  - Every method that an error message names exists on `EspressoNotify`.
+ *  - Before `initialize` the status is UNDETERMINED and nothing throws.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

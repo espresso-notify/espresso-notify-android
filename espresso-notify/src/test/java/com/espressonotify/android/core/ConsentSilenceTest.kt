@@ -38,14 +38,14 @@ import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-06 AC2: while consent is not given the SDK sends no request and keeps nothing but the consent flag. The run below calls
+ * While consent is not given the SDK sends no request and keeps nothing but the consent flag. The run below calls
  * everything the app and the OS can call, with `requireConsent = true`, request signing on and `autoTrack` on, and then reads
  * what the SDK left on the device.
  *
- *  CS-1  Nothing reaches the server, nothing is written to the store, the queue or WorkManager; the calls that throw throw.
- *  CS-2  Once consent is given, what waited goes out (so CS-1 exercised real calls).
- *  CS-3  The foreground duties send and store nothing while consent is missing, and run again when it is given.
- *  CS-4  `disableSDK` silences the foreground duties too.
+ *  - Nothing reaches the server, nothing is written to the store, the queue or WorkManager; the calls that throw throw.
+ *  - Once consent is given, what waited goes out (so the silence checks exercised real calls).
+ *  - The foreground duties send and store nothing while consent is missing, and run again when it is given.
+ *  - `disableSDK` silences the foreground duties too.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

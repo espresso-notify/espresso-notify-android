@@ -36,18 +36,18 @@ import java.security.spec.ECGenParameterSpec
 import java.util.Base64
 
 /**
- * NSDK-07 AC2 and the signer that follows it (SEC1-08: the signer's device is the token's device), and NSDK-04 AC6 (a request
- * that must be signed is never sent unsigned). A unit test has no Android Keystore, so the signer gets a software EC key.
+ * The signer is bound to the device of the token (the device of the signature is the device of the token), and a request
+ * that must be signed is never sent unsigned. A unit test has no Android Keystore, so the signer gets a software EC key.
  *
- *  SG-1  A signed request carries the device id now and a signature that verifies against the 7-line canonical.
- *  SG-2  Without a key the signer throws SigningUnavailableException and adds no header (fail closed).
- *  SG-3  A key that cannot sign throws SigningUnavailableException and adds no header.
- *  SG-4  With no key the attest routes (exempt) and the register (which goes unsigned) add no header and do not throw.
- *  SG-5  The device id is read at each signature, so a new id after an erase is the one signed.
- *  SG-6  Through the transport: a request the signer cannot sign never reaches the server.
- *  SG-7  The queue judges a signing failure as a failure that can pass, never as a refusal or an SDK error.
- *  SG-8  Logout then a new login: the device id and the signing key are the same, the external id is cleared, and the signed
- *        identify after the login carries the same device id as the one before.
+ *  - A signed request carries the device id now and a signature that verifies against the 7-line canonical.
+ *  - Without a key the signer throws SigningUnavailableException and adds no header (fail closed).
+ *  - A key that cannot sign throws SigningUnavailableException and adds no header.
+ *  - With no key the attest routes (exempt) and the register (which goes unsigned) add no header and do not throw.
+ *  - The device id is read at each signature, so a new id after an erase is the one signed.
+ *  - Through the transport: a request the signer cannot sign never reaches the server.
+ *  - The queue judges a signing failure as a failure that can pass, never as a refusal or an SDK error.
+ *  - Logout then a new login: the device id and the signing key are the same, the external id is cleared, and the signed
+ *    identify after the login carries the same device id as the one before.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

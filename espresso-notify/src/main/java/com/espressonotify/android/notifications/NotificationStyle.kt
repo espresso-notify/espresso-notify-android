@@ -13,7 +13,7 @@ import com.espressonotify.android.core.LogLevel
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * How an Espresso notification looks and sounds beyond its text (NSDK-02 AC9, G-S11): the small icon and the accent color
+ * How an Espresso notification looks and sounds beyond its text: the small icon and the accent color
  * the app declares, and the channel, sound and priority the push asks for.
  *
  * ### What the app declares (manifest meta-data, the same convention as the FCM client library)
@@ -88,7 +88,7 @@ internal object NotificationStyle {
 
     /**
      * Adds the accent color, the priority, the sound and the badge count that the app and the push ask for to [builder],
-     * as far as the foreground [decision] allows (NPA-02): no banner is low priority and silent, no sound is silent, no
+     * as far as the foreground [decision] allows: no banner is low priority and silent, no sound is silent, no
      * badge skips the count.
      */
     fun apply(
@@ -107,7 +107,7 @@ internal object NotificationStyle {
             },
         )
         if (decision.quiet) {
-            builder.setSilent(true) // no sound and no vibration (NPA-02 AC5)
+            builder.setSilent(true) // no sound and no vibration
             return
         }
         val asked = data["sound"]

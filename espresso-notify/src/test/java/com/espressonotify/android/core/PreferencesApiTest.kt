@@ -29,21 +29,21 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-06 AC1 (G-S7, G-29): `getPreferences()` and `setPreferences()` over `POST /v1/preferences/query` and
- * `POST /v1/preferences`. The bodies and the answers are the contract fixtures `preferences_*.json` (AD-208); the validation is
+ * `getPreferences()` and `setPreferences()` over `POST /v1/preferences/query` and
+ * `POST /v1/preferences`. The bodies and the answers are the contract fixtures `preferences_*.json`; the validation is
  * the React Native one (1 to 50 preferences, an identifier of 1 to 64 bytes).
  *
- *  PF-1  getPreferences sends the query fixture's body and returns the fixture's answer.
- *  PF-2  setPreferences sends the set fixture's body and returns the number the server updated.
- *  PF-3  Without an external id the identified user is used; an id passed wins.
- *  PF-4  Too many or too few preferences, a blank identifier or one over 64 bytes throw before any request; the limits pass.
- *  PF-5  A 403 `device_mismatch` and a 429 with Retry-After raise the typed error with status, code and Retry-After.
- *  PF-6  No user to ask for, or no push token, throws before any request.
- *  PF-7  While the SDK is disabled, waits for consent, or is not initialized the calls throw and send nothing.
- *  PF-8  The calls go through the transport of the other requests, so they are signed.
- *  PF-9  getPreferences carries the identity token and renews an expired one once.
- *  PF-10 setPreferences carries the identity token and renews an expired one once.
- *  PF-11 A token the app passes wins over the kept one; a 401 with another code never asks the provider.
+ *  - getPreferences sends the query fixture's body and returns the fixture's answer.
+ *  - setPreferences sends the set fixture's body and returns the number the server updated.
+ *  - Without an external id the identified user is used; an id passed wins.
+ *  - Too many or too few preferences, a blank identifier or one over 64 bytes throw before any request; the limits pass.
+ *  - A 403 `device_mismatch` and a 429 with Retry-After raise the typed error with status, code and Retry-After.
+ *  - No user to ask for, or no push token, throws before any request.
+ *  - While the SDK is disabled, waits for consent, or is not initialized the calls throw and send nothing.
+ *  - The calls go through the transport of the other requests, so they are signed.
+ *  - getPreferences carries the identity token and renews an expired one once.
+ *  - setPreferences carries the identity token and renews an expired one once.
+ *  - A token the app passes wins over the kept one; a 401 with another code never asks the provider.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

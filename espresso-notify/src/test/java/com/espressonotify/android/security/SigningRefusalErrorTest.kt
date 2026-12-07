@@ -53,7 +53,7 @@ import java.security.spec.ECGenParameterSpec
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NPA-56 (Q22, AD-295, AD-296, AD-298): 403 `signature_device_mismatch` and 401 `unknown_signing_key` surface as typed subclasses of
+ * 403 `signature_device_mismatch` and 401 `unknown_signing_key` surface as typed subclasses of
  * [EspressoHttpException] that carry the server code; `register` and every signed call throw them, the SDK logs one fixed-code
  * warning and never retries them. Every other 401 and 403 keeps the generic type, and a caller that catches
  * [EspressoHttpException] (or [IllegalStateException]) keeps working.
@@ -61,14 +61,14 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * The bodies are built the way the contract fixture `error_403_device_mismatch` is built (its code, `device_mismatch`, keeps the
  * generic type): the same JSON shape with the code of the signing refusal.
  *
- *  SE-1  `register` answered 403 `signature_device_mismatch` throws [SignatureDeviceMismatchException]; 401 `unknown_signing_key`
- *        throws [UnknownSigningKeyException]; one request each, signed
- *  SE-2  A signed call (identify, put, delete, track, postForBody) answered with either code throws its subclass
- *  SE-3  The subclass is an [EspressoHttpException] with the status, the server code, the path and the `Retry-After`, and an
- *        [IllegalStateException]; the message never carries the body
- *  SE-4  Another 403 or 401 code, or those codes under another status, keeps the generic type and logs no warning
- *  SE-5  Neither is retryable: the retry policy makes one try and the event queue drops the event for good
- *  SE-6  One fixed-code warning per refusal, with no path, id, token or key in it
+ *  - `register` answered 403 `signature_device_mismatch` throws [SignatureDeviceMismatchException]; 401 `unknown_signing_key`
+ *    throws [UnknownSigningKeyException]; one request each, signed
+ *  - A signed call (identify, put, delete, track, postForBody) answered with either code throws its subclass
+ *  - The subclass is an [EspressoHttpException] with the status, the server code, the path and the `Retry-After`, and an
+ *    [IllegalStateException]; the message never carries the body
+ *  - Another 403 or 401 code, or those codes under another status, keeps the generic type and logs no warning
+ *  - Neither is retryable: the retry policy makes one try and the event queue drops the event for good
+ *  - One fixed-code warning per refusal, with no path, id, token or key in it
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

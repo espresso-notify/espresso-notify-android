@@ -28,14 +28,14 @@ import org.robolectric.annotation.Config
  * The notification permission for an activity that is not a `ComponentActivity` (the default activity of a Flutter app): the prompt
  * goes through `Activity.requestPermissions` and the host forwards the answer to `EspressoNotify.onRequestPermissionsResult`.
  *
- *  PAA-1  API 33, never asked: the prompt asks for POST_NOTIFICATIONS; a grant answers GRANTED and the status reads GRANTED.
- *  PAA-2  A refusal answers DENIED and the status reads DENIED, never UNDETERMINED.
- *  PAA-3  A request code that is not the SDK's is not consumed and tells nobody.
- *  PAA-4  A prompt the system cancelled (empty results) is not a refusal: the status stays UNDETERMINED.
- *  PAA-5  A second request while a prompt is on screen shows no second prompt and gets the same answer.
- *  PAA-6  API 32: no prompt, GRANTED at once.
- *  PAA-7  A result with no prompt waiting is not consumed.
- *  PAA-8  An app that targets below API 33: the system never asks, so the answer is the current status at once.
+ *  - API 33, never asked: the prompt asks for POST_NOTIFICATIONS; a grant answers GRANTED and the status reads GRANTED.
+ *  - A refusal answers DENIED and the status reads DENIED, never UNDETERMINED.
+ *  - A request code that is not the SDK's is not consumed and tells nobody.
+ *  - A prompt the system cancelled (empty results) is not a refusal: the status stays UNDETERMINED.
+ *  - A second request while a prompt is on screen shows no second prompt and gets the same answer.
+ *  - API 32: no prompt, GRANTED at once.
+ *  - A result with no prompt waiting is not consumed.
+ *  - An app that targets below API 33: the system never asks, so the answer is the current status at once.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

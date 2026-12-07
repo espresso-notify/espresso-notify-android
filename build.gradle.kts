@@ -1,6 +1,6 @@
 // Root build file: declares the plugins once, with the versions of gradle/libs.versions.toml (the single source).
 // AGP 8.13.1 is the minimum that vanniktech maven-publish 0.36.0 needs.
-// Dokka 2.x is required by vanniktech for JavadocJar.Dokka (AND-3 / #817); it also needs
+// Dokka 2.x is required by vanniktech for JavadocJar.Dokka; it also needs
 // org.jetbrains.dokka.experimental.gradle.pluginMode=V2Enabled in gradle.properties.
 plugins {
     alias(libs.plugins.android.library) apply false

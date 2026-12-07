@@ -27,17 +27,17 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * AND-29 (#886) — Consent-gating (D13 / GDPR / LGPD).
+ * Consent-gating (GDPR / LGPD).
  *
- * All tests inject `this` (the runTest scope) into EspressoNotify.initialize, matching the AT-4
- * pattern from AutoTrackTest, so that `advanceUntilIdle()` fully drains the SDK's coroutines.
+ * All tests inject `this` (the runTest scope) into EspressoNotify.initialize, matching the
+ * pattern of AutoTrackTest, so that `advanceUntilIdle()` fully drains the SDK's coroutines.
  *
  * Acceptance criteria:
- *  CG-1  requireConsent=false → no buffering, normal flow (track* goes to server immediately).
- *  CG-2  requireConsent=true, no consent → track* calls do NOT POST to server.
- *  CG-3  requireConsent=true, setConsentGiven(true) → buffered calls are drained and POSTed.
- *  CG-4  setConsentGiven(true) persisted across destroy()+reinitialize.
- *  CG-5  consent given before init → initialize respects persisted consent.
+ *  - requireConsent=false → no buffering, normal flow (track* goes to server immediately).
+ *  - requireConsent=true, no consent → track* calls do NOT POST to server.
+ *  - requireConsent=true, setConsentGiven(true) → buffered calls are drained and POSTed.
+ *  - setConsentGiven(true) persisted across destroy()+reinitialize.
+ *  - consent given before init → initialize respects persisted consent.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -55,7 +55,7 @@ class ConsentGatingTest {
         EspressoNotify.reset()
         // Clear consent-related store keys so each test starts from a clean state.
         // EspressoNotify.reset() only clears in-memory SDK state, not the SecureStore — without
-        // this, CG-4's persisted "consent_given=true" bleeds into subsequent tests.
+        // this, the persisted "consent_given=true" bleeds into subsequent tests.
         SharedPreferencesSecureStore(context).remove("consent_given")
     }
 
@@ -73,7 +73,7 @@ class ConsentGatingTest {
 
     /**
      * Initialize with consent config, injecting the given scope (use `this` inside runTest to
-     * ensure advanceUntilIdle() drives the SDK's coroutines — matches AT-4 pattern).
+     * ensure advanceUntilIdle() drives the SDK's coroutines — the same pattern as the other tests).
      */
     private fun initWithConsent(
         requireConsent: Boolean,
@@ -92,7 +92,7 @@ class ConsentGatingTest {
     }
 
     // =========================================================================
-    // CG-1 — requireConsent=false: no buffering, track* flows normally
+    // requireConsent=false: no buffering, track* flows normally
     // =========================================================================
 
     @Test
@@ -130,7 +130,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-2 — requireConsent=true, no consent → track* NOT sent to server
+    // requireConsent=true, no consent → track* NOT sent to server
     // =========================================================================
 
     @Test
@@ -160,7 +160,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-3 — setConsentGiven(true) drains buffer (both events reach the server)
+    // setConsentGiven(true) drains buffer (both events reach the server)
     // =========================================================================
 
     @Test
@@ -220,7 +220,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-4 — setConsentGiven(true) persisted across destroy+reinitialize
+    // setConsentGiven(true) persisted across destroy+reinitialize
     // =========================================================================
 
     @Test
@@ -263,7 +263,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-5 — consent persisted before init → initialize respects it
+    // Consent persisted before init → initialize respects it
     // =========================================================================
 
     @Test
@@ -294,7 +294,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-6 — capabilities() map includes requireConsent and consentGiven keys
+    // capabilities() map includes requireConsent and consentGiven keys
     // =========================================================================
 
     @Test
@@ -309,7 +309,7 @@ class ConsentGatingTest {
     }
 
     // =========================================================================
-    // CG-7 — ForegroundObserver.onStart() is blocked when consent not given
+    // ForegroundObserver.onStart() is blocked when consent not given
     // =========================================================================
 
     @Test
@@ -344,7 +344,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-8 — buffer is bounded to max 100 entries
+    // Buffer is bounded to max 100 entries
     // =========================================================================
 
     @Test
@@ -390,11 +390,11 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-9 — trackReceived (via EspressoMessagingService path) is gated by consent
+    // trackReceived (via EspressoMessagingService path) is gated by consent
     // =========================================================================
 
     /**
-     * CG-2/CG-3 coverage for trackReceived:
+     * Coverage for trackReceived:
      * When requireConsent=true and consent is absent, trackReceivedFromData must NOT POST.
      * After setConsentGiven(true) the buffered call must be drained and POSTed.
      */
@@ -434,11 +434,11 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-10 — trackDismissed (via EspressoDismissReceiver path) is gated by consent
+    // trackDismissed (via EspressoDismissReceiver path) is gated by consent
     // =========================================================================
 
     /**
-     * CG-2/CG-3 coverage for trackDismissed:
+     * Coverage for trackDismissed:
      * When requireConsent=true and consent is absent, EspressoDismissReceiver.onReceive
      * must NOT POST. After setConsentGiven(true) the buffered call must be drained and POSTed.
      */
@@ -481,7 +481,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-11 — register() throws when requireConsent=true and consent not given
+    // register() throws when requireConsent=true and consent not given
     // =========================================================================
 
     @Test
@@ -504,7 +504,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-12 — identify() throws when requireConsent=true and consent not given
+    // identify() throws when requireConsent=true and consent not given
     // =========================================================================
 
     @Test
@@ -526,7 +526,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-13 — unregister() throws when requireConsent=true and consent not given
+    // unregister() throws when requireConsent=true and consent not given
     // =========================================================================
 
     @Test
@@ -548,7 +548,7 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-14 — updateMetadata() throws when requireConsent=true and consent not given
+    // updateMetadata() throws when requireConsent=true and consent not given
     // =========================================================================
 
     @Test
@@ -570,12 +570,12 @@ class ConsentGatingTest {
         }
 
     // =========================================================================
-    // CG-15 — all four suspend mutations throw when SDK is disabled
+    // All four suspend mutations throw when SDK is disabled
     // =========================================================================
 
     /**
      * Verifies that disableSDK() causes register/identify/unregister/updateMetadata to throw
-     * rather than silently no-op. This is the suspend-mutation counterpart of OO-3 (which
+     * rather than silently no-op. This is the suspend-mutation counterpart of the test of the silent methods (which
      * verifies silent fire-and-forget methods are blocked).
      */
     @Test

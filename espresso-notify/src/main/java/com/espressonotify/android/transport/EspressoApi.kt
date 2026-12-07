@@ -10,7 +10,7 @@ package com.espressonotify.android.transport
  *  - snake_case `push_token`: metadata (PUT), lifecycle
  *  All other fields are always snake_case.
  *
- * Callers must serialize the correct key per endpoint (see AND-6 / AND-7).
+ * Callers must serialize the correct key per endpoint.
  *
  * Do NOT use [TRACK_WEB] — it is a public endpoint for web push service workers,
  * has no project token, and must never be called from native SDKs.

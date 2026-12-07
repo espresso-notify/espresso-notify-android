@@ -7,14 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The foreground presentation options and the policy that reads them (NPA-02).
+ * The foreground presentation options and the policy that reads them.
  *
  * feature: delivery.foreground-presentation
  *
- *  FP-1  The default has banner, list, sound and badge on, in the type and in the config.
- *  FP-2  Every one of the 16 flag combinations in the foreground yields its own flags, and shows the push exactly when banner or list is on.
- *  FP-3  In the background every combination yields a full presentation.
- *  FP-4  The config overload reads `EspressoConfig.foregroundPresentation`.
+ *  - The default has banner, list, sound and badge on, in the type and in the config.
+ *  - Every one of the 16 flag combinations in the foreground yields its own flags, and shows the push exactly when banner or list is on.
+ *  - In the background every combination yields a full presentation.
+ *  - The config overload reads `EspressoConfig.foregroundPresentation`.
  */
 class ForegroundPresentationPolicyTest {
 

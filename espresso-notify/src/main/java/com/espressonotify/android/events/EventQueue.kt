@@ -12,7 +12,7 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * Durable file-backed queue for silent track events (AND-22 / #836).
+ * Durable file-backed queue for silent track events.
  *
  * ## Purpose
  * Stores track events (`opened`, `clicked`, `converted`, `received`, `dismissed`,
@@ -21,8 +21,8 @@ import kotlin.concurrent.withLock
  *
  * ## Dedup
  * A delivery event is deduplicated on `(notification_id, event, push_token)`: inserting a
- * duplicate is a no-op, the server already enforces `ON CONFLICT DO NOTHING` (#836). A custom
- * event carries its own `event_id` (NSDK-04 AC9) and is a different entry every time.
+ * duplicate is a no-op, the server already enforces `ON CONFLICT DO NOTHING`. A custom
+ * event carries its own `event_id` and is a different entry every time.
  *
  * ## What an entry holds
  * The push token it was queued with, kept only as a fallback: an entry is sent with the token the
@@ -36,11 +36,11 @@ import kotlin.concurrent.withLock
  * "not_before": <ms> }]`. A field a file written by an earlier build lacks takes its default.
  *
  * ## At rest
- * The file is encrypted with an AES-GCM key of the Android Keystore and replaced atomically ([EventQueueStore], NSDK-04 AC11).
+ * The file is encrypted with an AES-GCM key of the Android Keystore and replaced atomically ([EventQueueStore]).
  * Where the runtime has no Keystore nothing is written, and the queue lives in memory.
  *
  * ## A user switch
- * While a switch of user is under way ([beginSwitch] to [endSwitch], NPA-58) the entries that were queued when it started are the
+ * While a switch of user is under way ([beginSwitch] to [endSwitch]) the entries that were queued when it started are the
  * previous user's, known by an in-memory record only ([Entry.key]; nothing is written to them). A new entry is then never dropped
  * as a duplicate of one of them, [EventQueueDrain] sends nothing but the switch's own pass, and [discard] deletes what is left of
  * them without touching a newer entry with the same dedup key.
@@ -108,7 +108,7 @@ internal class EventQueue(context: Context, cipher: QueueCipher? = defaultCipher
      *                          `"dismissed"`, `"app_opened"`.
      * @property pushToken      Last-seen FCM push token (opaque, non-PII device identifier).
      * @property eventId        The id a custom event or a device lifecycle event carries so a retry does not count twice
-     *                          (8 to 64 of `[A-Za-z0-9_-]`, NSDK-04 AC9). Null for a delivery event: the server dedups those.
+     *                          (8 to 64 of `[A-Za-z0-9_-]`). Null for a delivery event: the server dedups those.
      * @property path           The route the entry is sent to: [EspressoApi.TRACK] or [EspressoApi.LIFECYCLE].
      * @property kind           For a lifecycle entry: `permission`, `subscription` or `identity`.
      * @property from           For a lifecycle entry: the state before.
@@ -117,7 +117,7 @@ internal class EventQueue(context: Context, cipher: QueueCipher? = defaultCipher
      * @property createdAt      When the entry was queued (epoch ms); 0 means a file of an earlier build, stamped at the next pass.
      * @property attempts       How many times the entry was sent and failed in a way that can pass.
      * @property notBefore      The entry is not sent before this time (epoch ms): the backoff or `Retry-After` of its last failure.
-     * @property actionId       The id of the action button a `clicked` entry stands for, sent as `action_id` (PAR-16); null for every
+     * @property actionId       The id of the action button a `clicked` entry stands for, sent as `action_id`; null for every
      *                          other event, and for a click whose id the server would refuse (see [EventTracker.trackClick]).
      */
     internal data class Entry(

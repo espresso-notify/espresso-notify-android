@@ -34,22 +34,22 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * NSDK-02 and NSDK-05 for the buttons of a notification (T92, found by the review of batch 4): an action the backend marks
+ * For the buttons of a notification: an action the backend marks
  * `opensAppToForeground` opens the app through an Activity PendingIntent (Android 12+ does not let a receiver start an
  * Activity) carrying the tap tag, reports `clicked` once and removes the notification; an action that does not stays a
  * broadcast; and the action receiver removes the notification under the tag it was posted with (the collapse key of the push).
  * The push is the generated `fcm_android_native_no_image` fixture (category `offer_actions`, collapse key `offer-spring`) and the
  * actions are those of the generated `categories_response`: `view` opens the app, `dismiss` does not.
  *
- *  FA-1  On API 31 the `view` button is an Activity PendingIntent, immutable, whose Intent carries the id, the action id and a
- *        tag that verifies for exactly that action.
- *  FA-2  Handing that Intent to the tap handler (what the launcher Activity does) reports `clicked` once, with the action, and
- *        not `opened`; a second hand-over reports nothing; the notification is removed; the app's listener gets the action.
- *  FA-3  The `dismiss` button stays a broadcast to the action receiver, immutable.
- *  FA-4  An inline-reply action stays a broadcast even when the backend says it opens the app.
- *  FA-5  An Intent that names an action with a tag that does not cover it is unverified: nothing is tracked or removed.
- *  FA-6  The tag of a tap on the notification does not pass for an action: adding `action_id` to it makes it unverified.
- *  FA-7  The action receiver removes a notification posted under the collapse key of its push.
+ *  - On API 31 the `view` button is an Activity PendingIntent, immutable, whose Intent carries the id, the action id and a
+ *    tag that verifies for exactly that action.
+ *  - Handing that Intent to the tap handler (what the launcher Activity does) reports `clicked` once, with the action, and
+ *    not `opened`; a second hand-over reports nothing; the notification is removed; the app's listener gets the action.
+ *  - The `dismiss` button stays a broadcast to the action receiver, immutable.
+ *  - An inline-reply action stays a broadcast even when the backend says it opens the app.
+ *  - An Intent that names an action with a tag that does not cover it is unverified: nothing is tracked or removed.
+ *  - The tag of a tap on the notification does not pass for an action: adding `action_id` to it makes it unverified.
+ *  - The action receiver removes a notification posted under the collapse key of its push.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

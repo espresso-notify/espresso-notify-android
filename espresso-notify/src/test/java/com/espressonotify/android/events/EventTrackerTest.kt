@@ -25,7 +25,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Unit tests for [EventTracker] (AND-15 / #829).
+ * Unit tests for [EventTracker].
  *
  * Design note — coroutine synchronisation:
  * Tests wire [EventTracker] via [EspressoNotify.initialize] with an injected [testScope]
@@ -33,25 +33,24 @@ import java.util.concurrent.TimeUnit
  * `UnconfinedTestDispatcher` starts child coroutines eagerly, and [MockWebServer] lets
  * the test assert on the real HTTP payload after `server.takeRequest()`.
  *
- * This mirrors the pattern used in [EspressoActionReceiverTest] (AND-13/#827) and
- * [NotificationTapHandlerTest] (AND-14/#828).
+ * This mirrors the pattern used in [EspressoActionReceiverTest] and
+ * [NotificationTapHandlerTest].
  *
  * Acceptance criteria:
- *  TC-ET-1  trackOpen(nid) POSTs to /v1/notifications/track with event="opened" and notification_id.
- *  TC-ET-2  trackClick(nid) POSTs to /v1/notifications/track with event="clicked" and notification_id.
- *  TC-ET-3  trackClick(nid) sends no action field in the payload.
- *  TC-ET-4  trackConversion(id) POSTs to /v1/notifications/track with event="converted".
- *  TC-ET-5  trackConversion(id) sends no value field in the payload.
- *  TC-ET-6  All track* calls include push_token from the store.
- *  TC-ET-7  track* is a no-op (no HTTP call) when push_token is absent from store.
- *  TC-ET-8  track* swallows transport errors — never throws (SH-5 / D18 silent best-effort).
- *  TC-ET-9  onError callback is invoked when transport returns non-2xx (error path via throwOnError=false
- *           means status is checked in caller — but track* uses throwOnError=false so errors are silent;
- *           this test verifies the onError plumbing via a throwing transport fake).
- *  TC-ET-10 Sending the same (notification_id, event, push_token) twice results in two HTTP calls
- *           (dedup is server-side ON CONFLICT — client does not suppress duplicates for retry safety).
- *  TC-ET-11 trackClick without an action does not include "action" field in payload.
- *  TC-ET-12 trackConversion without a value does not include "value" field in payload.
+ *  - trackOpen(nid) POSTs to /v1/notifications/track with event="opened" and notification_id.
+ *  - trackClick(nid) POSTs to /v1/notifications/track with event="clicked" and notification_id.
+ *  - trackClick(nid) sends no action field in the payload.
+ *  - trackConversion(id) POSTs to /v1/notifications/track with event="converted".
+ *  - trackConversion(id) sends no value field in the payload.
+ *  - All track* calls include push_token from the store.
+ *  - track* is a no-op (no HTTP call) when push_token is absent from store.
+ *  - track* swallows transport errors — never throws (silent best-effort).
+ *  - onError callback is invoked when the transport throws (verified with a throwing transport fake;
+ *    a non-2xx status stays silent because track* uses throwOnError=false).
+ *  - Sending the same (notification_id, event, push_token) twice results in two HTTP calls
+ *    (dedup is server-side ON CONFLICT; the client does not suppress duplicates, for retry safety).
+ *  - trackClick without an action does not include "action" field in payload.
+ *  - trackConversion without a value does not include "value" field in payload.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -91,7 +90,7 @@ class EventTrackerTest {
     }
 
     // =========================================================================
-    // TC-ET-1 — trackOpen posts event="opened" + notification_id
+    // trackOpen posts event="opened" + notification_id
     // =========================================================================
 
     @Test
@@ -110,7 +109,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-2 — trackClick posts event="clicked" + notification_id
+    // trackClick posts event="clicked" + notification_id
     // =========================================================================
 
     @Test
@@ -129,7 +128,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-3 — trackClick sends no action field (the server ignores it; T40, NSDK-10 AC4)
+    // trackClick sends no action field (the server ignores it)
     // =========================================================================
 
     @Test
@@ -148,7 +147,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-4 — trackConversion posts event="converted"
+    // trackConversion posts event="converted"
     // =========================================================================
 
     @Test
@@ -167,7 +166,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-5 — trackConversion sends no value field (the server ignores it; T40, NSDK-10 AC4)
+    // trackConversion sends no value field (the server ignores it)
     // =========================================================================
 
     @Test
@@ -186,7 +185,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-6 — All track* calls include push_token from store
+    // All track* calls include push_token from store
     // =========================================================================
 
     @Test
@@ -214,7 +213,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-7 — no-op when push_token absent from store
+    // no-op when push_token absent from store
     // =========================================================================
 
     @Test
@@ -233,7 +232,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-8 — swallows transport errors — never throws (SH-5 / D18)
+    // Swallows transport errors — never throws
     // =========================================================================
 
     @Test
@@ -251,7 +250,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-9 — onError is invoked when the transport throws (network failure)
+    // onError is invoked when the transport throws (network failure)
     // =========================================================================
 
     @Test
@@ -276,7 +275,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-10 — duplicate calls result in two HTTP posts (server-side dedup)
+    // Duplicate calls result in two HTTP posts (server-side dedup)
     // =========================================================================
 
     @Test
@@ -299,7 +298,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-11 — trackClick without action omits "action" field
+    // trackClick without action omits "action" field
     // =========================================================================
 
     @Test
@@ -316,7 +315,7 @@ class EventTrackerTest {
         }
 
     // =========================================================================
-    // TC-ET-12 — trackConversion without value omits "value" field
+    // trackConversion without value omits "value" field
     // =========================================================================
 
     @Test

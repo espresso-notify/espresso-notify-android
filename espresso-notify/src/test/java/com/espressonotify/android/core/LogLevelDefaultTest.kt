@@ -12,12 +12,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * PAR-27: an app that configures the SDK without a log level gets failures logged and nothing else, on both native SDKs.
+ * An app that configures the SDK without a log level gets failures logged and nothing else, on both native SDKs.
  *
  * feature: platform.log-level
  *
- *  LD-1  `EspressoConfig` defaults to `LogLevel.ERROR`, and so does the level `capabilities()` reports.
- *  LD-2  After `initialize` with no log level an error line is written and a warning, info or verbose line is not.
+ *  - `EspressoConfig` defaults to `LogLevel.ERROR`, and so does the level `capabilities()` reports.
+ *  - After `initialize` with no log level an error line is written and a warning, info or verbose line is not.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

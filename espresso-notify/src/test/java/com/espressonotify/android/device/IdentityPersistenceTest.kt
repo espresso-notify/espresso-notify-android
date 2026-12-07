@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-03 AC1 and G-S20: the SDK has ONE identity (the one [DeviceIdentityManager] holds), it is written to the secure store when
+ * The SDK has ONE identity (the one [DeviceIdentityManager] holds), it is written to the secure store when
  * the server accepts it and cleared when it is dropped, and a new start reads it back, so `identify` then a restart keeps the
  * user. The server answers are the backend's own, from the contract fixtures.
  */

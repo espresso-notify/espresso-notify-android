@@ -1,10 +1,10 @@
 package com.espressonotify.android.storage
 
 /**
- * Abstraction over encrypted local key-value storage (AND-5 / AND-21 / #819 / #835).
+ * Abstraction over encrypted local key-value storage.
  *
  * Backed by [androidx.security.crypto.EncryptedSharedPreferences] with an Android Keystore
- * AES256-GCM MasterKey (AND-21 / #835). Graceful fallback to plain [android.content.SharedPreferences]
+ * AES256-GCM MasterKey. Graceful fallback to plain [android.content.SharedPreferences]
  * when the Keystore is unavailable (e.g. emulators without hardware security, wiped Keystore).
  * This interface is extracted so that:
  *  1. [com.espressonotify.android.device.DeviceInfoCollector] can store the stable `device_id`
@@ -13,12 +13,12 @@ package com.espressonotify.android.storage
  *
  * Keys stored here:
  *  - `"device_id"` — stable, non-PII UUID for this install. Never ANDROID_ID or advertising ID.
- *  - `"push_token"` — last-seen FCM push token (AND-6 / #820). Written synchronously via
+ *  - `"push_token"` — last-seen FCM push token. Written synchronously via
  *    [putCommit] so a process death cannot lose the value.
- *  - `"signing_secret"` — one-time HMAC key returned by register (AND-6 / #820). Written
+ *  - `"signing_secret"` — one-time HMAC key returned by register. Written
  *    synchronously via [putCommit] — the server never re-sends this value.
- *  - `"perm_status"` — last-known permission status string (AND-10 / #824).
- *  - `"categories"` — cached JSON from GET /v1/notifications/categories (AND-13 / #827).
+ *  - `"perm_status"` — last-known permission status string.
+ *  - `"categories"` — cached JSON from GET /v1/notifications/categories.
  *
  * All values are strings. Callers that need typed storage encode/decode themselves
  * (e.g. Long.toString() / toLong()).
@@ -30,13 +30,13 @@ internal interface SecureStore {
 
     companion object {
         /**
-         * The opt-out of `disableSDK()`: `"true"` while the SDK is switched off, so it stays off after a restart (NSDK-06). It is
+         * The opt-out of `disableSDK()`: `"true"` while the SDK is switched off, so it stays off after a restart. It is
          * the one entry an erase ([wipe]) keeps: the user's choice to be left alone is not data about the user.
          */
         const val KEY_SDK_DISABLED = "sdk_disabled"
 
         /**
-         * The unlink mark of a user switch (NPA-57): the push tokens, as a JSON array, that may still be linked to the previous
+         * The unlink mark of a user switch: the push tokens, as a JSON array, that may still be linked to the previous
          * user on the server. It holds no user id. Like the opt-out, an erase ([wipe]) keeps it: only an unregister of the token,
          * a successful link of the token to a user or a confirmed erase of the device ends it.
          */
@@ -62,7 +62,7 @@ internal interface SecureStore {
      *
      * Must be used for secrets returned exactly once by the server — specifically
      * `signing_secret` (one-time HMAC key) and `push_token` — where a process death between
-     * write and async flush would permanently lose the value (AND-20 / spec §2).
+     * write and async flush would permanently lose the value.
      *
      * Returns `true` if the value was written successfully, `false` if the backing store
      * failed. Implementations must never throw.
@@ -84,9 +84,9 @@ internal interface SecureStore {
      * associated Keystore master-key alias so the next open starts with a clean slate. The SDK's store keeps the opt-out
      * ([KEY_SDK_DISABLED]) and the unlink mark ([KEY_UNLINK_PENDING]) through it.
      *
-     * Used by `wipeLocalData()` / `destroy()` flows (AND-21 / #835 / #887). Safe to call
+     * Used by `wipeLocalData()` / `destroy()` flows. Safe to call
      * multiple times (idempotent). Implementations must never throw — errors are swallowed
-     * silently (D18).
+     * silently.
      *
      * After [wipe], the store must remain usable: subsequent [put] / [putCommit] calls
      * must succeed (the implementation reopens or recreates the backing store as needed).

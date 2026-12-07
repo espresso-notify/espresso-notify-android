@@ -17,13 +17,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-02 AC1 and NSDK-03 AC7 for the request body of `POST /v1/devices/register`: it is read against the
- * `register_request.json` fixture, which the backend generates from its own request struct (AD-208), so a field the SDK
+ * For the request body of `POST /v1/devices/register`: it is read against the
+ * `register_request.json` fixture, which the backend generates from its own request struct, so a field the SDK
  * invents or forgets fails here and not in production.
  *
- *  RC-1  The body of a register with a user, metadata and a signing key is the fixture, field by field (`sdk` included).
- *  RC-2  The sdk marker is `android-native`, the value the backend sends the data-only push to.
- *  RC-3  A register without user or signing key sends the fixture's required fields, `sdk` and the automatic `metadata`, nothing more.
+ *  - The body of a register with a user, metadata and a signing key is the fixture, field by field (`sdk` included).
+ *  - The sdk marker is `android-native`, the value the backend sends the data-only push to.
+ *  - A register without user or signing key sends the fixture's required fields, `sdk` and the automatic `metadata`, nothing more.
  *
  * The one field of the fixture the SDK does not send is `carrier`: nothing in the library collects it yet (the TODO in
  * `DeviceRegistrar`), and the backend accepts its absence.
@@ -80,7 +80,7 @@ class DeviceRegistrarContractTest {
             signingKeyType = fixture.getString("signing_key_type"),
         )
 
-        // The SDK merges the automatic fields under the app's keys (PAR-06); the fixture of the backend struct does not list them.
+        // The SDK merges the automatic fields under the app's keys; the fixture of the backend struct does not list them.
         val expected = ContractFixtures.withAutomaticMetadata(fixture)
         assertSameJson(expected.toString(), sent(), ignoring = setOf("carrier"))
     }
@@ -97,7 +97,7 @@ class DeviceRegistrarContractTest {
     fun `RC-3 a register without user, metadata or signing key sends only the required fields and sdk`() = runTest {
         registrar.register(pushToken = fixture.getString("pushToken"), deviceInfo = fixtureDeviceInfo())
 
-        // The metadata object is always sent now: it holds the automatic fields (PAR-06).
+        // The metadata object is always sent now: it holds the automatic fields.
         // `language` is the choice of the app (`setLanguage`), so a register without one has none.
         val optional = setOf("carrier", "user", "signing_public_key", "signing_key_type", "language")
         val expectedKeys = fixture.keys().asSequence().filter { it !in optional }.toSet()

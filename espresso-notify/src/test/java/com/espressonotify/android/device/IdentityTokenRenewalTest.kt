@@ -27,24 +27,23 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * JWT-24, JWT-25, JWT-26, JWT-28, JWT-29 — the identity token and its single renewal ([IdentityTokenRenewal]).
+ * The identity token and its single renewal ([IdentityTokenRenewal]).
  *
- *  IT-1   a call answered 401 `identity_token_expired`: ONE provider call, ONE repeated call with the new token.
- *  IT-2   no provider: the 401 of the server reaches the app, no second call.
- *  IT-3   a provider that throws: the 401 of the server (not the provider's error) reaches the app.
- *  IT-4   a provider that returns an empty token: the 401 reaches the app, no second call.
- *  IT-5   a second failure: the error of the repeat reaches the app, no third call, one provider call.
- *  IT-6   a 401 with another code, a 401 with no code, a 403, a 400 and a 503: the provider is never asked.
- *  IT-7   three expired calls of one user at once share ONE provider call and each repeats once.
- *  IT-8   a late 401 (the token was renewed while the call was on its way) reuses the renewed token.
- *  IT-9   a token the app passes wins over the kept one and is kept for the next call; users do not mix.
- *  IT-10  a call with no user is never renewed.
- *  IT-11  a logout clears the tokens; a renewal that ends after it is dropped.
- *  IT-12  the secure store copy follows a renewal only for the identified user, and only under its own key.
- *  IT-13  the secure store copy is what a restart reads back (the last resort of [IdentityTokenRenewal.run]).
- *
- *  IT-14  the three identity envelopes of the backend (401 expired, 400 hash unsupported, 503 verification unavailable) and the
- *         identify body of the backend run through the real transport: only the 401 is renewed, and the repeat is the fixture.
+ *  - a call answered 401 `identity_token_expired`: ONE provider call, ONE repeated call with the new token.
+ *  - no provider: the 401 of the server reaches the app, no second call.
+ *  - a provider that throws: the 401 of the server (not the provider's error) reaches the app.
+ *  - a provider that returns an empty token: the 401 reaches the app, no second call.
+ *  - a second failure: the error of the repeat reaches the app, no third call, one provider call.
+ *  - a 401 with another code, a 401 with no code, a 403, a 400 and a 503: the provider is never asked.
+ *  - three expired calls of one user at once share ONE provider call and each repeats once.
+ *  - a late 401 (the token was renewed while the call was on its way) reuses the renewed token.
+ *  - a token the app passes wins over the kept one and is kept for the next call; users do not mix.
+ *  - a call with no user is never renewed.
+ *  - a logout clears the tokens; a renewal that ends after it is dropped.
+ *  - the secure store copy follows a renewal only for the identified user, and only under its own key.
+ *  - the secure store copy is what a restart reads back (the last resort of [IdentityTokenRenewal.run]).
+ *  - the three identity envelopes of the backend (401 expired, 400 hash unsupported, 503 verification unavailable) and the
+ *    identify body of the backend run through the real transport: only the 401 is renewed, and the repeat is the fixture.
  *
  * Every answer of the server comes from the contract fixtures the backend generates from its own code (`error_*_identity_*`,
  * `error_403_identity`, `identify_with_token`), read through the real [HttpTransport], so the status and the code are the ones
@@ -140,7 +139,7 @@ class IdentityTokenRenewalTest {
         }
     }
 
-    // -- IT-1 .. IT-6 the renewal -------------------------------------------------------------------------------------------
+    // -- The renewal -------------------------------------------------------------------------------------------
 
     @Test
     fun `IT-1 an expired call asks the provider once and repeats once with the new token`() = runTest {
@@ -214,7 +213,7 @@ class IdentityTokenRenewalTest {
     @Test
     fun `IT-6f a 400 identity_hash_unsupported never asks the provider`() = runTest { assertNeverRenews(served("error_400_identity_hash_unsupported")) }
 
-    // -- IT-7, IT-8 single flight -------------------------------------------------------------------------------------------
+    // -- Single flight -------------------------------------------------------------------------------------------
 
     @Test
     fun `IT-7 expired calls of one user share one provider call`() = runTest {
@@ -289,7 +288,7 @@ class IdentityTokenRenewalTest {
         assertEquals("the provider is not asked again", 1, provider.asked.size)
     }
 
-    // -- IT-9, IT-10 which token is sent ------------------------------------------------------------------------------------
+    // -- Which token is sent ------------------------------------------------------------------------------------
 
     @Test
     fun `IT-9a a token the app passes is kept for the next call`() = runTest {
@@ -347,7 +346,7 @@ class IdentityTokenRenewalTest {
         assertEquals(listOf<String?>("old"), endpoint.tokens)
     }
 
-    // -- IT-11 logout -------------------------------------------------------------------------------------------------------
+    // -- Logout -------------------------------------------------------------------------------------------------------
 
     @Test
     fun `IT-11a a logout clears the tokens`() = runTest {
@@ -384,7 +383,7 @@ class IdentityTokenRenewalTest {
         assertEquals("and nothing comes back", listOf<String?>(null), next.tokens)
     }
 
-    // -- IT-12, IT-13 the secure store copy ---------------------------------------------------------------------------------
+    // -- The secure store copy ---------------------------------------------------------------------------------
 
     /** An in-memory store that records every key it was asked to write. */
     private class RecordingStore : SecureStore {
@@ -437,7 +436,7 @@ class IdentityTokenRenewalTest {
         assertEquals(listOf<String?>(null), other.tokens)
     }
 
-    // -- IT-14 the backend envelopes and bodies through the real transport -------------------------------------------------
+    // -- The backend envelopes and bodies through the real transport -------------------------------------------------
 
     @Test
     fun `IT-14a the expired envelope is renewed once and the repeat is the identify body of the fixture`() = runTest {

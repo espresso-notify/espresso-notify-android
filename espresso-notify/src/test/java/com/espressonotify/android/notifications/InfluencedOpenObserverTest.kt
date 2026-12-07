@@ -21,10 +21,9 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Unit tests for influenced_open (app_opened) emission from [EspressoForegroundObserver]
- * — AND-17 / #831.
+ * Unit tests for influenced_open (app_opened) emission from [EspressoForegroundObserver].
  *
- * ### Spec
+ * ### Behaviour
  * On every ON_START (foreground), [EspressoForegroundObserver] MUST fire one
  * `app_opened` track event via [EventTracker.trackAppOpened]:
  *   POST /v1/notifications/track
@@ -34,12 +33,12 @@ import java.util.concurrent.ConcurrentHashMap
  * foreground session. [onStop] resets the flag so the NEXT foreground fires again.
  *
  * ### Acceptance criteria
- *  TC-IO-1  onStart fires exactly 1 app_opened track event to /v1/notifications/track.
- *  TC-IO-2  app_opened payload: event="app_opened", notification_id=0, push_token present.
- *  TC-IO-3  Second onStart in same foreground session (no intervening onStop) → 0 extra calls (debounce).
- *  TC-IO-4  onStop + onStart (new foreground session) → fires app_opened again (debounce reset).
- *  TC-IO-5  app_opened is SILENT — exception in tracker does not propagate from onStart.
- *  TC-IO-6  app_opened fires regardless of permission status (even DENIED).
+ *  - onStart fires exactly 1 app_opened track event to /v1/notifications/track.
+ *  - app_opened payload: event="app_opened", notification_id=0, push_token present.
+ *  - Second onStart in same foreground session (no intervening onStop) → 0 extra calls (debounce).
+ *  - onStop + onStart (new foreground session) → fires app_opened again (debounce reset).
+ *  - app_opened is SILENT — exception in tracker does not propagate from onStart.
+ *  - app_opened fires regardless of permission status (even DENIED).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -136,7 +135,7 @@ class InfluencedOpenObserverTest {
     )
 
     // =========================================================================
-    // TC-IO-1  onStart fires exactly 1 app_opened event to TRACK endpoint
+    // onStart fires exactly 1 app_opened event to TRACK endpoint
     // =========================================================================
 
     @Test
@@ -150,7 +149,7 @@ class InfluencedOpenObserverTest {
     }
 
     // =========================================================================
-    // TC-IO-2  app_opened payload: event, notification_id=0, push_token
+    // app_opened payload: event, notification_id=0, push_token
     // =========================================================================
 
     @Test
@@ -169,7 +168,7 @@ class InfluencedOpenObserverTest {
     }
 
     // =========================================================================
-    // TC-IO-3  Second onStart in same session → no extra app_opened (debounce)
+    // Second onStart in same session → no extra app_opened (debounce)
     // =========================================================================
 
     @Test
@@ -185,7 +184,7 @@ class InfluencedOpenObserverTest {
     }
 
     // =========================================================================
-    // TC-IO-4  onStop + onStart → new session, fires again
+    // onStop + onStart → new session, fires again
     // =========================================================================
 
     @Test
@@ -203,7 +202,7 @@ class InfluencedOpenObserverTest {
     }
 
     // =========================================================================
-    // TC-IO-5  SILENT — exception in tracker does not propagate from onStart
+    // SILENT — exception in tracker does not propagate from onStart
     // =========================================================================
 
     @Test
@@ -219,7 +218,7 @@ class InfluencedOpenObserverTest {
     }
 
     // =========================================================================
-    // TC-IO-6  fires regardless of permission status (even DENIED)
+    // Fires regardless of permission status (even DENIED)
     // =========================================================================
 
     @Test

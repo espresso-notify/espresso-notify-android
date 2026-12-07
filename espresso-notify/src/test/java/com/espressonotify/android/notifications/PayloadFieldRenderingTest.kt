@@ -19,19 +19,19 @@ import org.robolectric.annotation.Config
 /**
  * feature: delivery.payload-rendering
  *
- * NPA-07: one test per field of the payload-rendering table that Android draws, all from the generated
- * `fcm_android_native_subtitle` fixture (a push with every field set; AD-208). Each test names the behavior it fails on:
- * before this task the subtitle was dropped, so PF-1 fails on a missing sub text.
+ * One test per field of the payload-rendering table that Android draws, all from the generated
+ * `fcm_android_native_subtitle` fixture (a push with every field set). Each test names the behavior it fails on:
+ * the subtitle was once dropped, so the first test fails on a missing sub text.
  *
- *  PF-1  subtitle -> the sub text of the notification; an empty or missing one leaves no sub text.
- *  PF-2  image -> a big picture with the bitmap; without a bitmap (download failed) the text-only notification is posted.
- *  PF-3  sound -> `default` asks for the default sound on API 24; on API 26 the channel owns the sound and the notification
- *        is posted on that channel.
- *  PF-4  badge -> the number of the notification.
- *  PF-5  collapse_key -> the tag; a second push with the same key replaces the first.
- *  PF-6  thread_id -> the group of the thread and its summary, not the general group.
- *  PF-7  channel_id -> the channel when the device has it, the default channel (and the push still posts) when not.
- *  PF-8  priority -> a high FCM priority is high priority on API 24; a normal one is default.
+ *  - subtitle -> the sub text of the notification; an empty or missing one leaves no sub text.
+ *  - image -> a big picture with the bitmap; without a bitmap (download failed) the text-only notification is posted.
+ *  - sound -> `default` asks for the default sound on API 24; on API 26 the channel owns the sound and the notification
+ *    is posted on that channel.
+ *  - badge -> the number of the notification.
+ *  - collapse_key -> the tag; a second push with the same key replaces the first.
+ *  - thread_id -> the group of the thread and its summary, not the general group.
+ *  - channel_id -> the channel when the device has it, the default channel (and the push still posts) when not.
+ *  - priority -> a high FCM priority is high priority on API 24; a normal one is default.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

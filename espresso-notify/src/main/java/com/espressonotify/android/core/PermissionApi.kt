@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The notification permission, behind `EspressoNotify.permissionStatus`, `requestPermission` and `openNotificationSettings`
- * (NSDK-05 AC4, G-S12; React Native `usePushPermission` parity).
+ * (React Native `usePushPermission` parity).
  *
  * POST_NOTIFICATIONS is a runtime permission from Android 13 (API 33); below it notifications are on unless the user turns them
  * off in the settings, and there is nothing to ask.

@@ -19,11 +19,11 @@ import java.io.IOException
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlin.random.Random
 
-/** An event is not worth sending after this long (3 days, NSDK-04 AC5). */
+/** An event is not worth sending after this long (3 days). */
 internal const val QUEUE_MAX_AGE_MS = 3L * 24 * 60 * 60 * 1_000
 
 /**
- * An `app_opened` event not sent within 30 minutes is dropped (NSDK-04 AC12, React Native parity): the server matches it with
+ * An `app_opened` event not sent within 30 minutes is dropped (React Native parity): the server matches it with
  * the notifications of the 30 minutes before it, so a late copy would match the wrong attribution window.
  */
 internal const val QUEUE_APP_OPENED_MAX_AGE_MS = 30L * 60 * 1_000
@@ -118,7 +118,7 @@ internal class DrainResult(
 )
 
 /**
- * One pass over the [EventQueue] (NSDK-04 AC4 to AC6, G-B4): it sends the entries that are due through [transport], which is
+ * One pass over the [EventQueue]: it sends the entries that are due through [transport], which is
  * the transport of the foreground requests (so a project that requires signing gets signed queued requests), and judges each
  * answer with the rules of the React Native queue:
  *
@@ -132,7 +132,7 @@ internal class DrainResult(
  * Delivery events that are due together (`opened`, `clicked`, `received`, `dismissed`) go through [TrackBatcher].
  *
  * A pass stops at the first network failure, at a `Retry-After`, and after [QUEUE_PASS_FAILURE_LIMIT] failures in a row.
- * Two passes never run at the same time in a process. While a user switch is under way (NPA-58) only the switch's own pass over
+ * Two passes never run at the same time in a process. While a user switch is under way, only the switch's own pass over
  * the entries of the previous user sends; every other pass sends nothing.
  *
  * @param currentToken The device's push token now; an entry is sent with it, so an event queued before a rotation is not lost.
@@ -276,7 +276,7 @@ internal class EventQueueDrain(
 }
 
 /**
- * Asks for an immediate drain of the queue when the app starts and each time it comes to the foreground (NSDK-04 AC3; regaining
+ * Asks for an immediate drain of the queue when the app starts and each time it comes to the foreground (regaining
  * the network is already the network constraint of the work request). It schedules nothing while the queue is empty, the SDK is
  * disabled or consent is missing, and it never throws (it runs in a lifecycle callback).
  *

@@ -13,28 +13,28 @@ import org.json.JSONObject
 
 /**
  * Fetches, caches, and renders notification categories — GET /v1/notifications/categories
- * (AND-2 / #816 fetch+cache wiring; AND-13 / #827 full [NotificationCompat.Action] rendering).
+ * (fetch+cache wiring; full [NotificationCompat.Action] rendering).
  *
- * ### Contract (SDK_NATIVE_CONTRACT.md SH-4 §8)
+ * ### Contract
  * Response: HTTP 200, JSON array `[{"identifier": "<slug>", "actions": [...]}]`.
  * `actions` is opaque (`json.RawMessage` server-side) — the *raw* response body is cached
  * verbatim (see [registerCategories]); parsing into [CategoryDef]/[ActionDef] happens lazily
  * in [applyActions]/[getCachedCategory] so a malformed or unexpected `actions` shape never
  * blocks the silent fetch+cache path.
  *
- * **SILENT best-effort** — neither [registerCategories] nor [applyActions] ever throws
- * (SH-5). Transport failures are forwarded to [onError]; parse failures are swallowed.
+ * **SILENT best-effort** — neither [registerCategories] nor [applyActions] ever throws.
+ * Transport failures are forwarded to [onError]; parse failures are swallowed.
  *
  * ### Cache
  * The raw response body is persisted under [KEY_CATEGORIES] in [store] so the SDK does
- * not need network access to apply previously-fetched categories (`index.ts:300-308`).
+ * not need network access to apply previously-fetched categories.
  * Re-fetch happens on next call (e.g. app launch) — there is no TTL/expiry at this layer.
  * [applyActions] / [getCachedCategory] read **only** from this cache — they never trigger a
  * network call themselves.
  *
  * ### Action cap
  * At most [MAX_ACTIONS_PER_CATEGORY] (4) actions are rendered per category, mirroring the
- * backend's own cap (`notification_categories_controller.go`). Extra entries beyond
+ * backend's own cap. Extra entries beyond
  * the cap are silently dropped — never an error.
  *
  * ### Action shape
@@ -51,7 +51,7 @@ import org.json.JSONObject
  *                  by [Transport]/[com.espressonotify.android.transport.RequestSigner] when the
  *                  project has `require_signing = true` — this class has no signing logic.
  * @param store     [SecureStore] — used to cache the raw categories JSON.
- * @param onError   Optional callback invoked with any transport error. Must never throw (D18).
+ * @param onError   Optional callback invoked with any transport error. Must never throw.
  */
 internal class CategoryManager(
     private val transport: Transport,
@@ -92,7 +92,7 @@ internal class CategoryManager(
      * cached yet, the identifier is not present, or the cached JSON cannot be parsed.
      *
      * Reads only from the local cache populated by [registerCategories] — never makes a
-     * network call. Never throws (SH-5 / D18) — any parse failure simply yields `null`.
+     * network call. Never throws — any parse failure simply yields `null`.
      */
     fun getCachedCategory(identifier: String): CategoryDef? =
         runCatching { parseCategories(store.get(KEY_CATEGORIES)) }
@@ -110,7 +110,7 @@ internal class CategoryManager(
      *  - The cached JSON is malformed.
      *
      * At most [MAX_ACTIONS_PER_CATEGORY] actions are added, in cached order. Never throws
-     * (SH-5 / D18) — any failure (malformed JSON, missing fields) is swallowed and forwarded
+     * — any failure (malformed JSON, missing fields) is swallowed and forwarded
      * to [onError] when available.
      *
      * @param builder            The notification builder to attach actions to.

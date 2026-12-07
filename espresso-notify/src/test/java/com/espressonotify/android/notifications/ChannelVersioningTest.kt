@@ -11,12 +11,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for channel versioning additions (AND-31 / #891 — D14 reforça AND-11).
+ * Unit tests for channel versioning additions.
  *
  * Acceptance criteria:
- *  CV-1  getVersionedChannelId("espresso_default", "v1") returns "espresso_default_v1"
- *  CV-2  CHANNEL_VERSION constant is non-empty
- *  CV-3  ensure(context) creates a channel whose id contains the current CHANNEL_VERSION
+ *  - getVersionedChannelId("espresso_default", "v1") returns "espresso_default_v1"
+ *  - CHANNEL_VERSION constant is non-empty
+ *  - ensure(context) creates a channel whose id contains the current CHANNEL_VERSION
  */
 @RunWith(RobolectricTestRunner::class)
 class ChannelVersioningTest {
@@ -24,7 +24,7 @@ class ChannelVersioningTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
     // =========================================================================
-    // CV-1 — getVersionedChannelId produces "<baseName>_<version>"
+    // getVersionedChannelId produces "<baseName>_<version>"
     // =========================================================================
 
     @Test
@@ -34,7 +34,7 @@ class ChannelVersioningTest {
     }
 
     // =========================================================================
-    // CV-2 — CHANNEL_VERSION constant is non-empty
+    // CHANNEL_VERSION constant is non-empty
     // =========================================================================
 
     @Test
@@ -43,7 +43,7 @@ class ChannelVersioningTest {
     }
 
     // =========================================================================
-    // CV-3 — ensure() creates versioned channel (id contains CHANNEL_VERSION)
+    // ensure() creates versioned channel (id contains CHANNEL_VERSION)
     // =========================================================================
 
     @Config(sdk = [26])

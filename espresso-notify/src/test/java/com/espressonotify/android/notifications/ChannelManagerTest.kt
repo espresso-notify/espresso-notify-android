@@ -16,18 +16,18 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [ChannelManager] (AND-11 / #825 — D14).
+ * Unit tests for [ChannelManager].
  *
  * Acceptance criteria:
- *  TC-CM-1  ensure() on API 26+ creates channel with id "espresso_default_v1" (D14 stable id).
- *  TC-CM-2  ensure() on API 26+ creates no ChannelGroup: no word of the SDK shows in the settings of the app (T47, I18N-51).
- *  TC-CM-3  ensure() is idempotent — calling 2x does not create duplicates.
- *  TC-CM-4  Channel importance is IMPORTANCE_HIGH.
- *  TC-CM-5  Channel is in no group.
- *  TC-CM-6  DEFAULT_CHANNEL_ID constant is "espresso_default_v1".
- *  TC-CM-7  ensure() on API < 26 (O) is a no-op — no channel created.
- *  TC-CM-8  Name and description of the channel are the string resources `espresso_default_channel_name` and `_description`.
- *  TC-CM-9  The resources have a Portuguese and a Spanish version, and none of the three says "Espresso".
+ *  - ensure() on API 26+ creates channel with id "espresso_default_v1" (stable id).
+ *  - ensure() on API 26+ creates no ChannelGroup: no word of the SDK shows in the settings of the app.
+ *  - ensure() is idempotent — calling 2x does not create duplicates.
+ *  - Channel importance is IMPORTANCE_HIGH.
+ *  - Channel is in no group.
+ *  - DEFAULT_CHANNEL_ID constant is "espresso_default_v1".
+ *  - ensure() on API < 26 (O) is a no-op — no channel created.
+ *  - Name and description of the channel are the string resources `espresso_default_channel_name` and `_description`.
+ *  - The resources have a Portuguese and a Spanish version, and none of the three says "Espresso".
  */
 @RunWith(RobolectricTestRunner::class)
 class ChannelManagerTest {
@@ -38,7 +38,7 @@ class ChannelManagerTest {
         context.getSystemService(NotificationManager::class.java)
 
     // =========================================================================
-    // TC-CM-1 — ensure() creates channel with stable versioned id "espresso_default_v1"
+    // ensure() creates channel with stable versioned id "espresso_default_v1"
     // =========================================================================
 
     @Config(sdk = [26])
@@ -53,7 +53,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-2 — ensure() creates no ChannelGroup
+    // ensure() creates no ChannelGroup
     // =========================================================================
 
     @Config(sdk = [28])
@@ -66,7 +66,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-3 — ensure() is idempotent (calling 2x does not throw or duplicate)
+    // ensure() is idempotent (calling 2x does not throw or duplicate)
     // =========================================================================
 
     @Config(sdk = [26])
@@ -82,7 +82,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-4 — Channel importance is IMPORTANCE_HIGH
+    // Channel importance is IMPORTANCE_HIGH
     // =========================================================================
 
     @Config(sdk = [26])
@@ -101,7 +101,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-5 — Channel is in no group
+    // Channel is in no group
     // =========================================================================
 
     @Config(sdk = [26])
@@ -116,7 +116,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-6 — DEFAULT_CHANNEL_ID constant is "espresso_default_v1"
+    // DEFAULT_CHANNEL_ID constant is "espresso_default_v1"
     // =========================================================================
 
     @Test
@@ -125,7 +125,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-7 — ensure() on API < 26 is a no-op
+    // ensure() on API < 26 is a no-op
     // =========================================================================
 
     @Config(sdk = [24])
@@ -138,7 +138,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-8 — name and description come from the string resources the app can override
+    // Name and description come from the string resources the app can override
     // =========================================================================
 
     @Config(sdk = [26])
@@ -174,7 +174,7 @@ class ChannelManagerTest {
     }
 
     // =========================================================================
-    // TC-CM-9 — the resource files: three languages, no word of the SDK
+    // The resource files: three languages, no word of the SDK
     // =========================================================================
 
     @Test

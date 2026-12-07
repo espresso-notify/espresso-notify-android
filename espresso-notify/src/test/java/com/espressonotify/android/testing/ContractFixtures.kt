@@ -7,8 +7,8 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * The wire shapes the SDK tests may use (design.md C1, AD-208). The files in `src/test/resources/contract/` are generated from
- * the backend's own code (`go test ./internal/contract/nativesdk -update`), so a test that reads them cannot drift from the
+ * The wire shapes the SDK tests may use. The files in `src/test/resources/contract/` are generated from
+ * the backend's own code, so a test that reads them cannot drift from the
  * server the way a hand-written stub does.
  *
  * A response fixture is `{"status": 200, "headers": {...}?, "body": ...}`; a request fixture is the body itself.
@@ -72,7 +72,7 @@ internal object ContractFixtures {
     }
 
     /**
-     * A register request fixture as the Android SDK sends it (PAR-06): the SDK merges `locale` (the fixture's `language`),
+     * A register request fixture as the Android SDK sends it: the SDK merges `locale` (the fixture's `language`),
      * `timezone`, `app_version` and `os_version` into `metadata` under the app's own keys, which the backend request struct
      * behind the fixture does not list. The result is [register] with those four added where the app did not set them; a
      * fixture with no `metadata` gets an object holding just the four. The top-level `language` of the fixture is left out:

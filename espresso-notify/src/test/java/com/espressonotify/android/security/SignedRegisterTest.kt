@@ -48,19 +48,19 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * NPA-12 AC8 (Q24, D-285): the register is signed.
+ * The register is signed.
  *
  * The SDK runs as an app wires it (`initialize` with `signingEnabled`, the real KeystoreRequestSigner and HttpTransport) over a
  * software key made on first use, because a unit test has no Android Keystore. In a project that requires signing, the server
  * checks the first register of a new device against the public key its own body carries.
  *
- *  SR-1  first run: the key is made before the register; the request carries the five X-KM-* headers, X-KM-Device-Id is the
- *        body's device_id and the signature over the canonical string of that request verifies with the body's signing_public_key
- *  SR-2  /v1/attest/challenge and /v1/attest/verify stay unsigned, and ask for no key
- *  SR-3  no key can be made: the register goes unsigned, with no public key, and identify is not sent
- *  SR-4  a key that cannot sign: the register goes unsigned all the same, and identify is not sent
- *  SR-5  a token that arrives on first run registers signed the same way
- *  SR-6  with no key a token that arrives still registers, unsigned
+ *  - first run: the key is made before the register; the request carries the five X-KM-* headers, X-KM-Device-Id is the
+ *    body's device_id and the signature over the canonical string of that request verifies with the body's signing_public_key
+ *  - /v1/attest/challenge and /v1/attest/verify stay unsigned, and ask for no key
+ *  - no key can be made: the register goes unsigned, with no public key, and identify is not sent
+ *  - a key that cannot sign: the register goes unsigned all the same, and identify is not sent
+ *  - a token that arrives on first run registers signed the same way
+ *  - with no key a token that arrives still registers, unsigned
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

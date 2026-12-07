@@ -1,5 +1,5 @@
-# Espresso Notify consumer rules, packaged in the AAR. They keep only what the system or WorkManager creates by class name
-# (NSDK-10 AC1). The public API needs no rule: the app that calls it already references it.
+# Espresso Notify consumer rules, packaged in the AAR. They keep only what the system or WorkManager creates by class name.
+# The public API needs no rule: the app that calls it already references it.
 
 # Declared in the library manifest; the system creates them by name.
 -keep class com.espressonotify.android.messaging.EspressoMessagingService { <init>(); }

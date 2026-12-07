@@ -32,17 +32,17 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * native-parity-2026-12 T64 (NPA-16, NPA-49, decision Q11): `setLanguage` survives a restart and the SDK registers the device
+ * `setLanguage` survives a restart and the SDK registers the device
  * again once per change of the time zone (and of the locale, while the app chose no language). There is no `setTimezone`.
  *
- *  TZ-1  setLanguage("pt-BR") is kept on the device: a new start registers with it; `null` clears it for good
- *  TZ-2  a refused tag logs one warning, never with the text, and the previous choice stays (on disk too)
- *  TZ-3  with consent missing the choice is not written; it is written once consent is given
- *  TZ-4  a time zone broadcast registers the device once, with the new zone, the same token, metadata and user
- *  TZ-5  broadcasts close together fold into one registration, and the same zone again sends nothing
- *  TZ-6  no consent, a disabled SDK, a logged-out or never registered device: nothing is sent; the next register carries the zone
- *  TZ-7  a locale broadcast registers with the new locale only while the app chose no language
- *  TZ-8  forgetDevice erases the choice and a stopped SDK no longer reacts
+ *  - setLanguage("pt-BR") is kept on the device: a new start registers with it; `null` clears it for good
+ *  - a refused tag logs one warning, never with the text, and the previous choice stays (on disk too)
+ *  - with consent missing the choice is not written; it is written once consent is given
+ *  - a time zone broadcast registers the device once, with the new zone, the same token, metadata and user
+ *  - broadcasts close together fold into one registration, and the same zone again sends nothing
+ *  - no consent, a disabled SDK, a logged-out or never registered device: nothing is sent; the next register carries the zone
+ *  - a locale broadcast registers with the new locale only while the app chose no language
+ *  - forgetDevice erases the choice and a stopped SDK no longer reacts
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

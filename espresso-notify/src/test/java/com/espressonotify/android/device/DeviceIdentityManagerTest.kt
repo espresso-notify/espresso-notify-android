@@ -22,51 +22,50 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [DeviceIdentityManager] (AND-7 / #821) using [MockWebServer].
+ * Unit tests for [DeviceIdentityManager] using [MockWebServer].
  *
- * Tests cover identify(), unregister(), and updateMetadata() per contract
- * (SDK_NATIVE_CONTRACT.md SH-4 §2/§3/§4 and SH-5).
+ * Tests cover identify(), unregister(), and updateMetadata() per the API contract.
  *
  * Acceptance criteria:
  *
  * ### identify()
- *  I-1. Sends POST to /v1/devices/identify
- *  I-2. pushToken is camelCase in the body (backend: project_token_controller.go)
- *  I-3. user object is nested — not flat — with external_id binding:required inside user
- *  I-4. external_id is present in user object
- *  I-5. name is present in user object when supplied
- *  I-6. name is absent from user object when null
- *  I-7. throws IllegalStateException on non-2xx (with [espresso-notify] prefix)
- *  I-8. succeeds on 200
- *  I-9. debounce: same externalId → no network request (returns without calling backend)
- *  I-10. re-identify: different externalId → posts new request, updates local state
- *  I-11. Authorization: Bearer <projectId> header is set
- *  I-12. Content-Type: application/json is set
- *  I-13. flat body (no nested user) is NOT what we send (safety regression)
- *  I-14. snake_case push_token must NOT appear in body (camelCase required)
+ *  - Sends POST to /v1/devices/identify
+ *  - pushToken is camelCase in the body (per the backend)
+ *  - User object is nested — not flat — with external_id binding:required inside user
+ *  - external_id is present in user object
+ *  - Name is present in user object when supplied
+ *  - Name is absent from user object when null
+ *  - Throws IllegalStateException on non-2xx (with [espresso-notify] prefix)
+ *  - Succeeds on 200
+ *  - Debounce: same externalId → no network request (returns without calling backend)
+ *  - re-identify: different externalId → posts new request, updates local state
+ *  - Authorization: Bearer <projectId> header is set
+ *  - Content-Type: application/json is set
+ *  - Flat body (no nested user) is NOT what we send (safety regression)
+ *  - snake_case push_token must NOT appear in body (camelCase required)
  *
  * ### unregister()
- *  U-1. Sends POST to /v1/devices/unregister
- *  U-2. pushToken is camelCase in the body (backend: project_token_controller.go)
- *  U-3. body has ONLY pushToken — no user object or external_id
- *  U-4. throws on non-2xx
- *  U-5. succeeds on 200
- *  U-6. clears the local externalId state after success (identity → anonymous)
- *  U-7. snake_case push_token must NOT appear in body (camelCase required)
- *  U-8. Authorization: Bearer header is set
+ *  - Sends POST to /v1/devices/unregister
+ *  - pushToken is camelCase in the body (per the backend)
+ *  - Body has ONLY pushToken — no user object or external_id
+ *  - Throws on non-2xx
+ *  - Succeeds on 200
+ *  - Clears the local externalId state after success (identity → anonymous)
+ *  - snake_case push_token must NOT appear in body (camelCase required)
+ *  - Authorization: Bearer header is set
  *
  * ### updateMetadata()
- *  M-1. Sends PUT to /v1/devices/metadata
- *  M-2. push_token is snake_case in the body (backend: project_token_controller.go)
- *  M-3. metadata is serialized as a nested JSON object
- *  M-4. throws on non-2xx
- *  M-5. succeeds on 200
- *  M-6. empty metadata map → sends empty metadata object (not absent)
- *  M-7. metadata supports String, Int, Boolean, Double, Long values
- *  M-8. metadata supports null values (serialized as JSON null)
- *  M-9. camelCase pushToken must NOT appear in body (snake_case required here)
- *  M-10. Authorization: Bearer header is set
- *  M-11. PUT HTTP method is used (not POST)
+ *  - Sends PUT to /v1/devices/metadata
+ *  - push_token is snake_case in the body (per the backend)
+ *  - Metadata is serialized as a nested JSON object
+ *  - Throws on non-2xx
+ *  - Succeeds on 200
+ *  - Empty metadata map → sends empty metadata object (not absent)
+ *  - Metadata supports String, Int, Boolean, Double, Long values
+ *  - Metadata supports null values (serialized as JSON null)
+ *  - camelCase pushToken must NOT appear in body (snake_case required here)
+ *  - Authorization: Bearer header is set
+ *  - PUT HTTP method is used (not POST)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -118,7 +117,7 @@ class DeviceIdentityManagerTest {
     // identify() tests
     // =========================================================================
 
-    // I-1: Correct path
+    // Correct path
     @Test
     fun `identify POSTs to correct path`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-ext-001"}""")
@@ -131,7 +130,7 @@ class DeviceIdentityManagerTest {
         assertEquals(EspressoApi.IDENTIFY, req.path)
     }
 
-    // I-2: camelCase pushToken (not push_token)
+    // camelCase pushToken (not push_token)
     @Test
     fun `identify sends pushToken in camelCase`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-ext-002"}""")
@@ -145,7 +144,7 @@ class DeviceIdentityManagerTest {
         assertFalse("Body must NOT contain snake_case 'push_token'", body.has("push_token"))
     }
 
-    // I-3: user object is nested (not flat)
+    // User object is nested (not flat)
     @Test
     fun `identify sends user object nested not flat`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-ext-003"}""")
@@ -161,7 +160,7 @@ class DeviceIdentityManagerTest {
         assertFalse("external_id must NOT be at top-level (must be nested)", body.has("external_id"))
     }
 
-    // I-4: external_id in user
+    // external_id in user
     @Test
     fun `identify sends correct external_id in user object`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":5,"external_id":"user-xyz"}""")
@@ -174,7 +173,7 @@ class DeviceIdentityManagerTest {
         assertEquals("user.external_id must match", "user-xyz", user.getString("external_id"))
     }
 
-    // I-5: name present when supplied
+    // Name present when supplied
     @Test
     fun `identify sends name in user object when provided`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":7,"external_id":"user-with-name"}""")
@@ -188,7 +187,7 @@ class DeviceIdentityManagerTest {
         assertEquals("user.name must match", "Alice", user.getString("name"))
     }
 
-    // I-6: name absent when null
+    // Name absent when null
     @Test
     fun `identify omits name from user object when null`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":8,"external_id":"user-no-name"}""")
@@ -201,7 +200,7 @@ class DeviceIdentityManagerTest {
         assertFalse("user.name must be absent when null", user.has("name"))
     }
 
-    // I-7: throws on non-2xx
+    // Throws on non-2xx
     @Test
     fun `identify throws IllegalStateException on 404`() = runTest {
         server.enqueue(MockResponse().setResponseCode(404))
@@ -249,7 +248,7 @@ class DeviceIdentityManagerTest {
         }
     }
 
-    // I-8: succeeds on 200
+    // Succeeds on 200
     @Test
     fun `identify succeeds on 200`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":10,"external_id":"user-ok"}""")
@@ -259,7 +258,7 @@ class DeviceIdentityManagerTest {
         m.identify("user-ok")
     }
 
-    // I-9: debounce — same externalId → no network request
+    // Debounce — same externalId → no network request
     @Test
     fun `identify is debounced when externalId is unchanged`() = runTest {
         val m = manager(currentExternalId = "user-same")
@@ -275,7 +274,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // I-10: re-identify — different externalId → posts new request
+    // re-identify — different externalId → posts new request
     @Test
     fun `identify re-identifies when switching to a different externalId`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":20,"external_id":"user-new"}""")
@@ -289,7 +288,7 @@ class DeviceIdentityManagerTest {
         assertEquals("user.external_id must be the new id", "user-new", user.getString("external_id"))
     }
 
-    // I-10 continued: verify externalId state is updated after re-identify
+    // Continued: verify externalId state is updated after re-identify
     @Test
     fun `identify updates local externalId state after success`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":21,"external_id":"user-new"}""")
@@ -300,7 +299,7 @@ class DeviceIdentityManagerTest {
         assertEquals("currentExternalId must be updated after identify", "user-new", m.currentExternalId)
     }
 
-    // I-11: Authorization header
+    // Authorization header
     @Test
     fun `identify sends Authorization Bearer header`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-auth"}""")
@@ -312,7 +311,7 @@ class DeviceIdentityManagerTest {
         assertEquals("Bearer $projectId", req.getHeader("Authorization"))
     }
 
-    // I-12: Content-Type
+    // Content-Type
     @Test
     fun `identify sends Content-Type application json`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-ct"}""")
@@ -325,7 +324,7 @@ class DeviceIdentityManagerTest {
         assertTrue("Content-Type must contain application/json but was: $ct", ct.contains("application/json"))
     }
 
-    // I-13: flat body is NOT sent (regression guard)
+    // Flat body is NOT sent (regression guard)
     @Test
     fun `identify does not send external_id at top level`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-flat-check"}""")
@@ -340,7 +339,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // I-14: snake_case push_token must NOT appear
+    // snake_case push_token must NOT appear
     @Test
     fun `identify never sends snake_case push_token field`() = runTest {
         enqueueSuccess("""{"success":true,"user_id":1,"external_id":"user-snake-check"}""")
@@ -359,7 +358,7 @@ class DeviceIdentityManagerTest {
     // unregister() tests
     // =========================================================================
 
-    // U-1: correct path
+    // Correct path
     @Test
     fun `unregister POSTs to correct path`() = runTest {
         enqueueSuccess()
@@ -372,7 +371,7 @@ class DeviceIdentityManagerTest {
         assertEquals(EspressoApi.UNREGISTER, req.path)
     }
 
-    // U-2: camelCase pushToken
+    // camelCase pushToken
     @Test
     fun `unregister sends pushToken in camelCase`() = runTest {
         enqueueSuccess()
@@ -386,7 +385,7 @@ class DeviceIdentityManagerTest {
         assertFalse("Body must NOT contain snake_case 'push_token'", body.has("push_token"))
     }
 
-    // U-3: body has ONLY pushToken (no user object or external_id)
+    // Body has ONLY pushToken (no user object or external_id)
     @Test
     fun `unregister body contains only pushToken field`() = runTest {
         enqueueSuccess()
@@ -401,7 +400,7 @@ class DeviceIdentityManagerTest {
         assertFalse("Body must NOT contain 'external_id'", body.has("external_id"))
     }
 
-    // U-4: throws on non-2xx
+    // Throws on non-2xx
     @Test
     fun `unregister throws on 404`() = runTest {
         server.enqueue(MockResponse().setResponseCode(404))
@@ -434,7 +433,7 @@ class DeviceIdentityManagerTest {
         }
     }
 
-    // U-5: succeeds on 200
+    // Succeeds on 200
     @Test
     fun `unregister succeeds on 200`() = runTest {
         enqueueSuccess()
@@ -444,7 +443,7 @@ class DeviceIdentityManagerTest {
         m.unregister()
     }
 
-    // U-6: clears local externalId after success (anonymizes)
+    // Clears local externalId after success (anonymizes)
     @Test
     fun `unregister clears local externalId state after success`() = runTest {
         enqueueSuccess()
@@ -458,7 +457,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // U-6b: externalId is NOT cleared when unregister throws
+    // externalId is NOT cleared when unregister throws
     @Test
     fun `unregister does not clear local state when it throws`() = runTest {
         server.enqueue(MockResponse().setResponseCode(500))
@@ -477,7 +476,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // U-7: snake_case push_token must NOT appear
+    // snake_case push_token must NOT appear
     @Test
     fun `unregister never sends snake_case push_token`() = runTest {
         enqueueSuccess()
@@ -492,7 +491,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // U-8: Authorization header
+    // Authorization header
     @Test
     fun `unregister sends Authorization Bearer header`() = runTest {
         enqueueSuccess()
@@ -508,7 +507,7 @@ class DeviceIdentityManagerTest {
     // updateMetadata() tests
     // =========================================================================
 
-    // M-1: correct path
+    // Correct path
     @Test
     fun `updateMetadata PUTs to correct path`() = runTest {
         enqueueSuccess()
@@ -521,7 +520,7 @@ class DeviceIdentityManagerTest {
         assertEquals(EspressoApi.METADATA, req.path)
     }
 
-    // M-2: snake_case push_token (not camelCase pushToken!)
+    // snake_case push_token (not camelCase pushToken!)
     @Test
     fun `updateMetadata sends push_token in snake_case`() = runTest {
         enqueueSuccess()
@@ -535,7 +534,7 @@ class DeviceIdentityManagerTest {
         assertFalse("Body must NOT contain camelCase 'pushToken'", body.has("pushToken"))
     }
 
-    // M-3: metadata as nested JSON object
+    // Metadata as nested JSON object
     @Test
     fun `updateMetadata sends metadata as nested JSON object`() = runTest {
         enqueueSuccess()
@@ -550,7 +549,7 @@ class DeviceIdentityManagerTest {
         assertEquals("custom_flag", "true", meta.getString("custom_flag"))
     }
 
-    // M-4: throws on non-2xx
+    // Throws on non-2xx
     @Test
     fun `updateMetadata throws on 400`() = runTest {
         server.enqueue(MockResponse().setResponseCode(400))
@@ -583,7 +582,7 @@ class DeviceIdentityManagerTest {
         }
     }
 
-    // M-5: succeeds on 200
+    // Succeeds on 200
     @Test
     fun `updateMetadata succeeds on 200`() = runTest {
         enqueueSuccess()
@@ -593,7 +592,7 @@ class DeviceIdentityManagerTest {
         m.updateMetadata(mapOf("key" to "value"))
     }
 
-    // M-6: empty metadata map → sends empty metadata object (not absent)
+    // Empty metadata map → sends empty metadata object (not absent)
     @Test
     fun `updateMetadata sends empty metadata object when map is empty`() = runTest {
         enqueueSuccess()
@@ -607,7 +606,7 @@ class DeviceIdentityManagerTest {
         assertEquals("metadata must be an empty object", 0, meta.length())
     }
 
-    // M-7: metadata supports String, Int, Boolean, Double, Long values
+    // Metadata supports String, Int, Boolean, Double, Long values
     @Test
     fun `updateMetadata serializes various value types correctly`() = runTest {
         enqueueSuccess()
@@ -632,7 +631,7 @@ class DeviceIdentityManagerTest {
         assertEquals("long_key", 9876543210L, meta.getLong("long_key"))
     }
 
-    // M-7b: metadata Float values serialize as JSON numbers, not strings
+    // Metadata Float values serialize as JSON numbers, not strings
     @Test
     fun `updateMetadata serializes Float values as JSON numbers not strings`() = runTest {
         enqueueSuccess()
@@ -654,7 +653,7 @@ class DeviceIdentityManagerTest {
         assertEquals("float_key numeric value must be ~3.14", 3.14, meta.getDouble("float_key"), 0.01)
     }
 
-    // M-8: metadata supports null values
+    // Metadata supports null values
     @Test
     fun `updateMetadata serializes null values as JSON null`() = runTest {
         enqueueSuccess()
@@ -668,7 +667,7 @@ class DeviceIdentityManagerTest {
         assertTrue("null_key must be JSON null", meta.isNull("null_key"))
     }
 
-    // M-9: camelCase pushToken must NOT appear
+    // camelCase pushToken must NOT appear
     @Test
     fun `updateMetadata never sends camelCase pushToken field`() = runTest {
         enqueueSuccess()
@@ -683,7 +682,7 @@ class DeviceIdentityManagerTest {
         )
     }
 
-    // M-10: Authorization header
+    // Authorization header
     @Test
     fun `updateMetadata sends Authorization Bearer header`() = runTest {
         enqueueSuccess()
@@ -695,7 +694,7 @@ class DeviceIdentityManagerTest {
         assertEquals("Bearer $projectId", req.getHeader("Authorization"))
     }
 
-    // M-11: PUT method (not POST)
+    // PUT method (not POST)
     @Test
     fun `updateMetadata uses PUT HTTP method`() = runTest {
         enqueueSuccess()
@@ -711,7 +710,7 @@ class DeviceIdentityManagerTest {
     // Failure-safety: state must NOT be mutated on error
     // =========================================================================
 
-    // Inverse of U-6b: identify() must leave currentExternalId unchanged on 500
+    // Inverse: identify() must leave currentExternalId unchanged on 500
     @Test
     fun `identify does not update currentExternalId when backend returns 500`() = runTest {
         server.enqueue(MockResponse().setResponseCode(500))
@@ -732,15 +731,15 @@ class DeviceIdentityManagerTest {
     }
 
     // =========================================================================
-    // Missing push token guard (I-15 / IMPORTANT)
+    // Missing push token guard (IMPORTANT)
     //
     // When DeviceRegistrar.KEY_PUSH_TOKEN is absent from the store (i.e., register()
     // was never called), identify/unregister/updateMetadata must throw locally with a
     // clear human-readable message instead of sending an empty string to the backend
-    // (which would result in a backend 404 — correct per contract but confusing to debug).
+    // (which would result in a backend 404 — correct per the contract but confusing to debug).
     // =========================================================================
 
-    // I-15: identify() throws locally when push token is missing
+    // identify() throws locally when push token is missing
     @Test
     fun `identify throws locally when push token is not registered`() = runTest {
         // Store has NO push token — register() was never called
@@ -765,7 +764,7 @@ class DeviceIdentityManagerTest {
         }
     }
 
-    // U-9: unregister() throws locally when push token is missing
+    // unregister() throws locally when push token is missing
     @Test
     fun `unregister throws locally when push token is not registered`() = runTest {
         val emptyStore = InMemorySecureStore()
@@ -788,7 +787,7 @@ class DeviceIdentityManagerTest {
         }
     }
 
-    // M-12: updateMetadata() throws locally when push token is missing
+    // updateMetadata() throws locally when push token is missing
     @Test
     fun `updateMetadata throws locally when push token is not registered`() = runTest {
         val emptyStore = InMemorySecureStore()

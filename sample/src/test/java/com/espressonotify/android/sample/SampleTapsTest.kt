@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The tap handler of the sample (NSDK-08 AC8) without an emulator: what a tap on the notification and on a button says, and which
+ * The tap handler of the sample without an emulator: what a tap on the notification and on a button says, and which
  * links lead to a screen. The values are the example values of the SDK contract fixtures.
  */
 class SampleTapsTest {

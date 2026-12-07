@@ -7,21 +7,21 @@ import com.espressonotify.android.transport.Transport
 import org.json.JSONObject
 
 /**
- * Implements the identity operations from AND-7 (#821):
+ * Implements the identity operations:
  *  - [identify]       → POST /v1/devices/identify
  *  - [unregister]     → POST /v1/devices/unregister
  *  - [updateMetadata] → PUT  /v1/devices/metadata
  *
- * All three operations **throw** on any non-2xx response (SH-5 THROW contract).
+ * All three operations **throw** on any non-2xx response (THROW contract).
  * They are **NOT** best-effort — failures must surface to the caller.
  *
  * ### JSON field naming (per backend json tags, NOT uniform across endpoints)
  *
  * | Endpoint       | push token field | Notes                                          |
  * |----------------|------------------|------------------------------------------------|
- * | identify       | `pushToken`      | camelCase — `project_token_controller.go`  |
- * | unregister     | `pushToken`      | camelCase — `project_token_controller.go`  |
- * | metadata (PUT) | `push_token`     | snake_case — `project_token_controller.go` |
+ * | identify       | `pushToken`      | camelCase                                      |
+ * | unregister     | `pushToken`      | camelCase                                      |
+ * | metadata (PUT) | `push_token`     | snake_case                                     |
  *
  * All other fields (`device_id`, `external_id`, `from`, `to`, `kind`, ...) are snake_case.
  *
@@ -37,7 +37,7 @@ import org.json.JSONObject
  * ```
  * Flat bodies (e.g. `{"push_token": ..., "external_id": ...}`) fail backend binding with 400.
  *
- * ### Identity state machine (SH-6)
+ * ### Identity state machine
  * ```
  *   App mount
  *       │
@@ -61,12 +61,12 @@ import org.json.JSONObject
  * ### unregister is NOT erasure
  * [unregister] calls POST /v1/devices/unregister, which sets `user_id = NULL` on the token
  * row (anonymizes). The row is NOT deleted. For GDPR right-to-erasure, use `forgetDevice()`
- * (DELETE /v1/devices — AND-30 / #887 / #885).
+ * (DELETE /v1/devices).
  *
  * ### AttestationMiddleware
  * All three endpoints are gated by `AttestationMiddleware` on the server when the project
- * has `require_attestation = true` (`main.go`). In hard mode, unattestedRequests
- * return HTTP 401 with `attestation_required`. The SDK's attestation layer (AND-14 / #814)
+ * has `require_attestation = true`. In hard mode, unattestedRequests
+ * return HTTP 401 with `attestation_required`. The SDK's attestation layer
  * handles the challenge/verify flow transparently.
  *
  * @param transport           HTTP transport — injected for testability.
@@ -74,7 +74,7 @@ import org.json.JSONObject
  * @param currentExternalId   The currently identified user's external ID, or null to read the one stored by the last
  *                            run (null again when there is none: anonymous). Mutable: updated, and stored, on a
  *                            successful [identify] and [unregister].
- * @param identityTokens      Runs the calls that carry the identity token and renews it once when it expired (JWT-25). The
+ * @param identityTokens      Runs the calls that carry the identity token and renews it once when it expired. The
  *                            running SDK shares one with the registration, the preferences and the erasure; the default has no
  *                            provider.
  */
@@ -91,13 +91,13 @@ internal class DeviceIdentityManager(
     }
 
     companion object {
-        /** SecureStore key of the identified user's external id (NSDK-03 AC1): written when the server accepts it. */
+        /** SecureStore key of the identified user's external id: written when the server accepts it. */
         internal const val KEY_EXTERNAL_ID = "external_id"
 
         /** SecureStore key of the identified user's display name, kept so a token rotation can identify the user again. */
         internal const val KEY_EXTERNAL_NAME = "external_name"
 
-        /** SecureStore key of the signed identity token the server accepted for that user, kept so a token rotation can send it again (JWT-29). */
+        /** SecureStore key of the signed identity token the server accepted for that user, kept so a token rotation can send it again. */
         internal const val KEY_IDENTITY_TOKEN = "identity_token"
 
         /**
@@ -110,7 +110,7 @@ internal class DeviceIdentityManager(
         private fun isUnknownToken(error: EspressoHttpException): Boolean = error.status == 404 && error.code == "token_not_found"
     }
 
-    /** The push tokens that may still be linked to a previous user (NPA-57); every answer that ends such a link is noted here. */
+    /** The push tokens that may still be linked to a previous user; every answer that ends such a link is noted here. */
     val unlinkMark: UnlinkMark = UnlinkMark(store)
 
     /** The push token the device registered last, or null before the first register. */
@@ -129,8 +129,8 @@ internal class DeviceIdentityManager(
      * a check-then-act race when two coroutines call [identify] concurrently with different
      * `externalId` values. Both can read `currentExternalId` and pass the debounce check before
      * either updates the field, resulting in two network calls and a final state determined by
-     * coroutine scheduling. This is acceptable for AND-7 (the spec does not mandate serialization
-     * of concurrent identifies), but callers should avoid concurrent identify() calls. If
+     * coroutine scheduling. This is acceptable (serialization of concurrent identifies
+     * is not required), but callers should avoid concurrent identify() calls. If
      * serialization is needed in the future, guard with a Mutex.
      */
     @Volatile
@@ -160,7 +160,7 @@ internal class DeviceIdentityManager(
      *
      * @param externalId  The caller's user ID. Must be non-empty per backend binding.
      * @param name        Optional display name. Included in the `user` object when non-null.
-     * @param metadata    Optional user metadata, merged by the server into the user's own (`user.metadata`, NSDK-03 AC7).
+     * @param metadata    Optional user metadata, merged by the server into the user's own (`user.metadata`).
      *                    Bringing it lifts the debounce: the same user is sent again, because the metadata may be new.
      * @param identityToken The signed token that proves [externalId] belongs to the caller, for a project that verifies
      *                    identities: sent as the top level `identity_token`, and kept so a token rotation can send it again.
@@ -194,7 +194,7 @@ internal class DeviceIdentityManager(
         // and makes the store dependency explicit (throws locally if not registered).
         val pushToken = readPushToken()
 
-        // throwOnError = true — identify MUST throw on any non-2xx (SH-5 contract). A 401 identity_token_expired is renewed once.
+        // throwOnError = true — identify MUST throw on any non-2xx (contract). A 401 identity_token_expired is renewed once.
         identityTokens.run(externalId, identityToken) { sent ->
             val body = buildIdentifyJson(externalId = externalId, name = name, metadata = metadata, pushToken = pushToken, identityToken = sent)
             transport.post(
@@ -216,14 +216,14 @@ internal class DeviceIdentityManager(
 
     /**
      * Sends the identity of the user the device already has to the server again, whatever the debounce says: after a token
-     * rotation the server holds the new token anonymous (NSDK-03 AC2). A no-op for an anonymous device. **Throws** on any
+     * rotation the server holds the new token anonymous. A no-op for an anonymous device. **Throws** on any
      * non-2xx response, like [identify]; the local identity does not change.
      */
     suspend fun reidentify() {
         val externalId = currentExternalId ?: return
         val pushToken = readPushToken()
         val name = store.get(KEY_EXTERNAL_NAME)
-        // The stored token; an expired one is renewed once (JWT-27), and the renewal is kept by [IdentityTokenRenewal.create].
+        // The stored token; an expired one is renewed once, and the renewal is kept by [IdentityTokenRenewal.create].
         identityTokens.run(externalId, store.get(KEY_IDENTITY_TOKEN)) { sent ->
             val body = buildIdentifyJson(externalId = externalId, name = name, metadata = null, pushToken = pushToken, identityToken = sent)
             transport.post(path = EspressoApi.IDENTIFY, bodyJson = body, op = "identify", throwOnError = true)
@@ -233,7 +233,7 @@ internal class DeviceIdentityManager(
 
     /**
      * Records that the server linked this device to [externalId] without an `identify` call: a `register` that carried the
-     * user does it (NSDK-03 AC7). The user is kept for the next start, as after [identify].
+     * user does it. The user is kept for the next start, as after [identify].
      */
     fun adopt(externalId: String, name: String? = null, identityToken: String? = null) {
         currentExternalId = externalId
@@ -243,7 +243,7 @@ internal class DeviceIdentityManager(
     }
 
     /**
-     * Keeps a new identity token for the user the device already has, when the `identify` that brought it is skipped (PAR-01):
+     * Keeps a new identity token for the user the device already has, when the `identify` that brought it is skipped:
      * in memory for the next request and in the store for the next start. A call with no token changes nothing.
      */
     fun keepToken(externalId: String, identityToken: String?) {
@@ -287,7 +287,7 @@ internal class DeviceIdentityManager(
      * push notifications, but not personalized ones.
      *
      * **This is NOT GDPR erasure.** For right-to-erasure, use `forgetDevice()` which
-     * calls DELETE /v1/devices (AND-30 / #887).
+     * calls DELETE /v1/devices.
      *
      * **Payload shape (camelCase pushToken only):**
      * ```json
@@ -295,7 +295,7 @@ internal class DeviceIdentityManager(
      * ```
      *
      * The identity token of the user is dropped from memory and the store whatever the server answers: a logout leaves no
-     * token of the user behind (JWT-28).
+     * token of the user behind.
      *
      * @throws IllegalStateException on any non-2xx response
      *         (format: `[espresso-notify] unregister failed: HTTP <code>: <text> — <path>`).
@@ -305,7 +305,7 @@ internal class DeviceIdentityManager(
         val body = buildUnregisterJson(pushToken = token)
 
         try {
-            // throwOnError = true — unregister MUST throw on any non-2xx (SH-5 contract).
+            // throwOnError = true — unregister MUST throw on any non-2xx (contract).
             transport.post(
                 path = EspressoApi.UNREGISTER,
                 bodyJson = body,
@@ -353,8 +353,7 @@ internal class DeviceIdentityManager(
      * ```
      *
      * Note that this endpoint uses **snake_case `push_token`** unlike identify/unregister
-     * which use camelCase `pushToken`. This follows the backend json tags exactly
-     * (`project_token_controller.go`).
+     * which use camelCase `pushToken`. This follows the backend json tags exactly.
      *
      * A `metadata.country` entry overrides the server's MaxMind GeoIP resolution for
      * this device.
@@ -369,7 +368,7 @@ internal class DeviceIdentityManager(
         val token = readPushToken()
         val body = buildMetadataJson(pushToken = token, metadata = metadata)
 
-        // throwOnError = true — updateMetadata MUST throw on any non-2xx (SH-5 contract).
+        // throwOnError = true — updateMetadata MUST throw on any non-2xx (contract).
         transport.put(
             path = EspressoApi.METADATA,
             bodyJson = body,
@@ -385,12 +384,11 @@ internal class DeviceIdentityManager(
     /**
      * Builds the JSON body for POST /v1/devices/identify.
      *
-     * Contract field names (verified in `project_token_controller.go`):
+     * Contract field names:
      *  - `pushToken` — camelCase (binding:"required")
      *  - `user`      — nested object (binding:"required")
      *  - `user.external_id` — snake_case inside user (binding:"required")
      *  - `user.name`        — optional snake_case inside user
-     *
      *  - `user.metadata`    — optional object, merged into the user's metadata (`IdentifyDeviceUser.Metadata`)
      */
     private fun buildIdentifyJson(
@@ -402,7 +400,7 @@ internal class DeviceIdentityManager(
     ): String {
         val root = JSONObject()
 
-        // ⚠️ camelCase — binding:"required" at project_token_controller.go
+        // ⚠️ camelCase — required by the backend
         root.put("pushToken", pushToken)
 
         // user object is binding:"required" — must be nested, not flat
@@ -421,13 +419,13 @@ internal class DeviceIdentityManager(
     /**
      * Builds the JSON body for POST /v1/devices/unregister.
      *
-     * Contract field names (verified in `project_token_controller.go`):
+     * Contract field names:
      *  - `pushToken` — camelCase (binding:"required")
      *  - No other fields — unregister only needs the token to anonymize.
      */
     private fun buildUnregisterJson(pushToken: String): String {
         val root = JSONObject()
-        // ⚠️ camelCase — binding:"required" at project_token_controller.go
+        // ⚠️ camelCase — required by the backend
         root.put("pushToken", pushToken)
         return root.toString()
     }
@@ -435,7 +433,7 @@ internal class DeviceIdentityManager(
     /**
      * Builds the JSON body for PUT /v1/devices/metadata.
      *
-     * Contract field names (verified in `project_token_controller.go`):
+     * Contract field names:
      *  - `push_token` — snake_case (binding:"required") — NOTE: different from identify/unregister!
      *  - `metadata`   — nested JSON object (binding:"required")
      *
@@ -451,7 +449,7 @@ internal class DeviceIdentityManager(
     private fun buildMetadataJson(pushToken: String, metadata: Map<String, Any?>): String {
         val root = JSONObject()
 
-        // ⚠️ snake_case — binding:"required" at project_token_controller.go
+        // ⚠️ snake_case — required by the backend
         // This is intentionally DIFFERENT from identify/unregister which use camelCase pushToken.
         root.put("push_token", pushToken)
 

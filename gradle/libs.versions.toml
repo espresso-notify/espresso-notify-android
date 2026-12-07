@@ -1,4 +1,4 @@
-# The single source of every version of this build (NSDK-10 AC3). Gradle files read it as libs.*; nothing else carries a
+# The single source of every version of this build. Gradle files read it as libs.*; nothing else carries a
 # version literal.
 [versions]
 agp = "8.13.1"                # the minimum that vanniktech 0.36.0 needs

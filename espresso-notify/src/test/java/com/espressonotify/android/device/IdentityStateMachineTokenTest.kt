@@ -19,16 +19,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * PAR-01 and PAR-02: an `identify` for the user the device already has, with a new identity token and no metadata, skips the
+ * An `identify` for the user the device already has, with a new identity token and no metadata, skips the
  * network call but still keeps the new token, so the next request that carries the token (preferences, erase) sends the new one.
  *
  * feature: identity.token-renewal
  *
- *  TK-1  identify U/T1, then U/T2 with no metadata: no second identify request, and the next preferences request carries T2.
- *  TK-2  the same after a restart over the same secure store (PAR-02): a new SDK process reads T2, not T1, from the store.
- *  TK-3  the secure store holds T2 after the skipped identify (what a token rotation after a restart sends).
- *  TK-4  a skipped identify that brings no token keeps the one the device has (it does not drop it).
- *  TK-5  a skipped identify for the same user with an empty token keeps the one the device has.
+ *  - identify U/T1, then U/T2 with no metadata: no second identify request, and the next preferences request carries T2.
+ *  - the same after a restart over the same secure store: a new SDK process reads T2, not T1, from the store.
+ *  - the secure store holds T2 after the skipped identify (what a token rotation after a restart sends).
+ *  - a skipped identify that brings no token keeps the one the device has (it does not drop it).
+ *  - a skipped identify for the same user with an empty token keeps the one the device has.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

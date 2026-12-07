@@ -18,12 +18,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Spec edge case, T102: IF the device clock is more than 5 minutes off THEN a signed request fails with the backend's skew
+ * Edge case: IF the device clock is more than 5 minutes off THEN a signed request fails with the backend's skew
  * error and the SDK surfaces it as a typed error. The backend generates no fixture for it, so the answer is the one
- * `signature_middleware.go` sends: 401 with `{"error":"signature_expired"}`.
+ * the server sends: 401 with `{"error":"signature_expired"}`.
  *
- *  CS-1  A transport call that throws on error raises an [EspressoHttpException] with status 401 and the code `signature_expired`.
- *  CS-2  The same answer to a call of the public surface (identify) reaches the app as that typed error, and the user is not linked.
+ *  - A transport call that throws on error raises an [EspressoHttpException] with status 401 and the code `signature_expired`.
+ *  - The same answer to a call of the public surface (identify) reaches the app as that typed error, and the user is not linked.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

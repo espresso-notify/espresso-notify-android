@@ -48,7 +48,7 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * NPA-44: the per-message foreground hook (`EspressoNotify.onForegroundNotification`).
+ * The per-message foreground hook (`EspressoNotify.onForegroundNotification`).
  *
  * feature: delivery.foreground-presentation
  */

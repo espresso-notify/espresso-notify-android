@@ -16,7 +16,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Seals and opens the bytes of the offline queue (NSDK-04 AC11, G-36, G-S4).
+ * Seals and opens the bytes of the offline queue.
  */
 internal interface QueueCipher {
     /** The sealed form of [plain]; it holds everything [decrypt] needs but the key. */
@@ -87,7 +87,7 @@ internal object KeystoreKeys {
 }
 
 /**
- * The file of the offline queue, sealed and written atomically (NSDK-04 AC11).
+ * The file of the offline queue, sealed and written atomically.
  *
  *  - **Encrypted at rest.** The bytes on disk are `ESQ1 | [AesGcmCipher] output`; no token, user id or event name is readable
  *    from the file. The key lives in the Android Keystore, so a copy of the file restored by a backup on another device cannot

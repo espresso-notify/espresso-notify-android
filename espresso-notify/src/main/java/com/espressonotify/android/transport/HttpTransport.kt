@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * OkHttp-based [Transport] implementation (#818 / AND-4).
+ * OkHttp-based [Transport] implementation.
  *
  * ### Auth
  * Every request carries `Authorization: Bearer <projectId>` (the canonical form
@@ -37,7 +37,7 @@ import kotlin.coroutines.resumeWithException
  * ### Request signing seam
  * If a [RequestSigner] is supplied, [RequestSigner.sign] is called before the call is
  * dispatched so the signer can inject X-KM-* headers. The signer is invoked on every
- * method including GET — `SignatureVerificationMiddleware` (`main.go`) applies to
+ * method including GET — the server verifies the signature of
  * ALL /v1 requests except /v1/attest/challenge,verify. The register is signed too, with
  * the key its body carries.
  *
@@ -51,10 +51,10 @@ import kotlin.coroutines.resumeWithException
  * @param baseUrl   Base URL including scheme + host (no trailing slash), e.g.
  *                  `"https://api.espressonotify.com"`. Defaults to [BuildConfig.DEFAULT_API_URL].
  * @param projectId Public key (`pk_...`). Sent verbatim in `Authorization: Bearer`.
- * @param client    [OkHttpClient] instance — injected so callers can configure TLS pinning (AND-20).
+ * @param client    [OkHttpClient] instance — injected so callers can configure TLS pinning.
  * @param clientSource Gives the client for each request; the SDK passes the shared pinning client, which is rebuilt when the
  *                  pins change. Without it every request uses [client].
- * @param signer    Optional [RequestSigner] for projects with `require_signing = true` (#813 / AND-23).
+ * @param signer    Optional [RequestSigner] for projects with `require_signing = true`.
  */
 internal class HttpTransport(
     private val baseUrl: String,
@@ -66,7 +66,7 @@ internal class HttpTransport(
 
     /**
      * The client of this request: the one [clientSource] gives when the transport was built over the shared client (so a
-     * pin set installed after `initialize` is used by the next request, NV-38), else the one it was given.
+     * pin set installed after `initialize` is used by the next request), else the one it was given.
      */
     private fun httpClient(): OkHttpClient = clientSource?.invoke() ?: client
 
@@ -115,8 +115,8 @@ internal class HttpTransport(
                 .header("User-Agent", userAgent)
             .header("X-Espresso-SDK", sdkHeader)
 
-            // GET is signed when signing is active — SignatureVerificationMiddleware
-            // applies to ALL /v1 routes including GET (main.go).
+            // GET is signed when signing is active — the server verifies the signature
+            // of ALL /v1 routes including GET.
             signer?.sign("GET", path, query = "", body = "", builder = builder)
 
             httpClient().newCall(builder.build()).awaitResponse().use { resp ->
@@ -167,7 +167,7 @@ internal class HttpTransport(
      * Executes [request] via OkHttp's async [Call.enqueue] wrapped in a
      * [suspendCancellableCoroutine], then checks the response code.
      *
-     * Error format (CONTRACT.md): `[espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>`
+     * Error format: `[espresso-notify] <op> failed: HTTP <status>: <statusText> — <path>`
      * Example: `[espresso-notify] register failed: HTTP 401: Unauthorized — /v1/devices/register`
      *
      * @throws EspressoHttpException if [throwOnError] is true and the response is non-2xx.
@@ -184,7 +184,7 @@ internal class HttpTransport(
     /**
      * Formats the canonical contract error message.
      *
-     * Format (CONTRACT.md): `[espresso-notify] <op> failed: HTTP <code>: <statusText> — <path>`
+     * Format: `[espresso-notify] <op> failed: HTTP <code>: <statusText> — <path>`
      * Example: `[espresso-notify] register failed: HTTP 401: Unauthorized — /v1/devices/register`
      *
      * Centralised here so both [executeAndCheck] and [postForBody] produce identical messages.
@@ -196,7 +196,7 @@ internal class HttpTransport(
      * The typed error of a non-2xx answer: its status, the `code` (else the `error`) of a JSON body, the `Retry-After`
      * seconds and the path without the query string. The message never carries the body.
      *
-     * 403 `signature_device_mismatch` and 401 `unknown_signing_key` become their own subclasses (NPA-56) and log one
+     * 403 `signature_device_mismatch` and 401 `unknown_signing_key` become their own subclasses and log one
      * fixed-code warning; every other answer, those codes under another status included, is the generic type.
      */
     private fun httpError(op: String, resp: Response): EspressoHttpException {

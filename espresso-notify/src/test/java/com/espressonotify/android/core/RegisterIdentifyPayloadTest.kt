@@ -22,14 +22,14 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * NSDK-03 AC7 and NSDK-02 AC1 through the public facade: `register` and `identify` accept the `user` and `metadata` that the
+ * Through the public facade: `register` and `identify` accept the `user` and `metadata` that the
  * backend accepts (`register_request.json` names them), and `register` marks the token as `android-native`.
  *
- *  RI-1  `register(user, metadata)` sends the user and the metadata of the fixture and the sdk marker.
- *  RI-2  A device registered with a user is that user afterwards: a `register()` without arguments carries it again.
- *  RI-3  `identify(externalId, name, metadata)` sends the metadata inside `user`, where the backend reads it.
- *  RI-4  `identify` of the user the device already is does nothing, unless it brings metadata.
- *  RI-5  `register()` without arguments sends no user and only the automatic metadata (PAR-06).
+ *  - `register(user, metadata)` sends the user and the metadata of the fixture and the sdk marker.
+ *  - A device registered with a user is that user afterwards: a `register()` without arguments carries it again.
+ *  - `identify(externalId, name, metadata)` sends the metadata inside `user`, where the backend reads it.
+ *  - `identify` of the user the device already is does nothing, unless it brings metadata.
+ *  - `register()` without arguments sends no user and only the automatic metadata.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -127,7 +127,7 @@ class RegisterIdentifyPayloadTest {
 
         val body = sent()
         assertNull(body.optJSONObject("user"))
-        // The test application has no version name, so `app_version` is left out (MD-4 of DeviceRegistrarMetadataTest).
+        // The test application has no version name, so `app_version` is left out (as in DeviceRegistrarMetadataTest).
         assertEquals(setOf("locale", "timezone", "os_version"), body.getJSONObject("metadata").keys().asSequence().toSet())
     }
 }

@@ -14,11 +14,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * NPA-11 (Q23): the shared project key rule, driven by the copy of `sdk-parity/fixtures/key-validation.json` that lives
+ * The shared project key rule, driven by the shared fixture `key-validation.json` that lives
  * in `src/test/resources/parity`. Every row is read; no key is typed here.
  *
- *  - KV-1 every row: refuse throws, warn does not throw and logs one warning, accept neither throws nor warns
- *  - KV-2 the error for a secret key says the key belongs on the server and where to copy the public key
+ *  - Every row: refuse throws, warn does not throw and logs one warning, accept neither throws nor warns
+ *  - The error for a secret key says the key belongs on the server and where to copy the public key
  *
  * feature: registration.initialize
  */

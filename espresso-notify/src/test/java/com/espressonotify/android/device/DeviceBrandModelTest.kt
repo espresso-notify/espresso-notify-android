@@ -23,13 +23,13 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * device-model-2026-11 (COLL-04, DVM-07): the Android SDK tells the server which phone the user has.
+ * The Android SDK tells the server which phone the user has.
  *
- *  BM-1  a register carries the brand and the model of the device, top-level, beside app_version and os_version.
- *  BM-2  the text of the brand and of the model is trimmed and single-spaced; a text with nothing in it is not sent.
- *  BM-3  the collector reads the manufacturer and the model of the device.
- *  BM-4  a device that reports neither sends neither field.
- *  BM-5  the personal name the person gave the device is never read.
+ *  - a register carries the brand and the model of the device, top-level, beside app_version and os_version.
+ *  - the text of the brand and of the model is trimmed and single-spaced; a text with nothing in it is not sent.
+ *  - the collector reads the manufacturer and the model of the device.
+ *  - a device that reports neither sends neither field.
+ *  - the personal name the person gave the device is never read.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

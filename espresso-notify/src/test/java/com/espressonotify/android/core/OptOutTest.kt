@@ -23,14 +23,14 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * AND-30 (#887) — Android Opt-out & Erasure (D13).
+ * Android Opt-out & Erasure.
  *
  * Acceptance criteria:
- *  OO-1  wipeLocalData clears all SecureStore keys.
- *  OO-2  wipeLocalData clears the EventQueue durable file.
- *  OO-3  disableSDK blocks subsequent track* calls (no POSTs to server).
- *  OO-4  forgetDevice POSTs to DELETE /v1/devices erasure endpoint then wipes local data.
- *  OO-5  forgetDevice with the identity token and the external id sends them in the DELETE body (the one erase call, PAR-25).
+ *  - wipeLocalData clears all SecureStore keys.
+ *  - wipeLocalData clears the EventQueue durable file.
+ *  - disableSDK blocks subsequent track* calls (no POSTs to server).
+ *  - forgetDevice POSTs to DELETE /v1/devices erasure endpoint then wipes local data.
+ *  - forgetDevice with the identity token and the external id sends them in the DELETE body (the one erase call).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -82,7 +82,7 @@ class OptOutTest {
     }
 
     // =========================================================================
-    // OO-1 — wipeLocalData clears all SecureStore keys
+    // wipeLocalData clears all SecureStore keys
     // =========================================================================
 
     @Test
@@ -109,7 +109,7 @@ class OptOutTest {
     }
 
     // =========================================================================
-    // OO-2 — wipeLocalData clears the EventQueue durable file
+    // wipeLocalData clears the EventQueue durable file
     // =========================================================================
 
     @Test
@@ -131,7 +131,7 @@ class OptOutTest {
     }
 
     // =========================================================================
-    // OO-3 — disableSDK blocks subsequent track* calls (no POSTs)
+    // disableSDK blocks subsequent track* calls (no POSTs)
     // =========================================================================
 
     @Test
@@ -155,7 +155,7 @@ class OptOutTest {
     }
 
     // =========================================================================
-    // OO-4 — forgetDevice POSTs to DELETE /v1/devices then wipes local data
+    // forgetDevice POSTs to DELETE /v1/devices then wipes local data
     // =========================================================================
 
     @Test
@@ -189,7 +189,7 @@ class OptOutTest {
         }
 
     // =========================================================================
-    // OO-5 — forgetDevice(identityToken, externalId): the one erase call carries both
+    // forgetDevice(identityToken, externalId): the one erase call carries both
     // =========================================================================
 
     @Test
@@ -220,14 +220,14 @@ class OptOutTest {
     }
 
     // =========================================================================
-    // OO-6 — suspend mutations throw (not silently no-op) after disableSDK()
+    // Suspend mutations throw (not silently no-op) after disableSDK()
     // =========================================================================
 
     /**
      * Verifies that after [EspressoNotify.disableSDK], the four suspend mutations
      * (register/identify/unregister/updateMetadata) throw [IllegalStateException] with a
      * diagnostic message rather than silently returning. Silent fire-and-forget methods
-     * (trackOpen, etc.) remain no-ops per D13 — only the THROW-contract methods are tested here.
+     * (trackOpen, etc.) remain no-ops — only the THROW-contract methods are tested here.
      */
     @Test
     fun `OO-6 suspend mutations throw IllegalStateException after disableSDK`() =

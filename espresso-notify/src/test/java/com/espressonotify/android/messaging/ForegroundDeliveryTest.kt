@@ -44,16 +44,16 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
- * NPA-02: the foreground presentation applies to every visible push, on the inline path and on the worker path.
+ * The foreground presentation applies to every visible push, on the inline path and on the worker path.
  *
  * feature: delivery.foreground-presentation
  *
- *  FD-1  `list=false` in the foreground posts nothing and reports `received` once.
- *  FD-2  `banner=false` in the foreground posts one quiet low-priority notification.
- *  FD-3  `sound=false` posts quiet; `badge=false` leaves the count out; the defaults keep both.
- *  FD-4  In the background the options do not apply: the push shows in full.
- *  FD-5  The worker honors the decision taken on receipt after the app left the foreground.
- *  FD-6  `list=false` with an image enqueues no work and still reports `received` once.
+ *  - `list=false` in the foreground posts nothing and reports `received` once.
+ *  - `banner=false` in the foreground posts one quiet low-priority notification.
+ *  - `sound=false` posts quiet; `badge=false` leaves the count out; the defaults keep both.
+ *  - In the background the options do not apply: the push shows in full.
+ *  - The worker honors the decision taken on receipt after the app left the foreground.
+ *  - `list=false` with an image enqueues no work and still reports `received` once.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

@@ -34,15 +34,15 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NSDK-06 (T98, parity with iOS T96): `disableSDK()` survives a restart of the app. A restart is `reset()` and a new `initialize`
+ * Parity with iOS: `disableSDK()` survives a restart of the app. A restart is `reset()` and a new `initialize`
  * over the same storage.
  *
- *  PO-1  After a restart nothing is sent (events, flush) and the calls that change the device throw as `checkAllowed` does.
- *  PO-2  The queue an earlier launch left is not sent while the opt-out is set, and is sent after `enableSDK()`.
- *  PO-3  `enableSDK()` clears the stored opt-out: the next restart is enabled again.
- *  PO-4  A push token that arrives while the SDK is disabled is held and registered by `enableSDK()`.
- *  PO-5  An erase keeps the opt-out, in the running SDK, after a restart and when the SDK is not running.
- *  PO-6  The opt-out is one entry of the SDK's encrypted store, and `disableSDK()` before `enableSDK()` is a plain toggle.
+ *  - After a restart nothing is sent (events, flush) and the calls that change the device throw as `checkAllowed` does.
+ *  - The queue an earlier launch left is not sent while the opt-out is set, and is sent after `enableSDK()`.
+ *  - `enableSDK()` clears the stored opt-out: the next restart is enabled again.
+ *  - A push token that arrives while the SDK is disabled is held and registered by `enableSDK()`.
+ *  - An erase keeps the opt-out, in the running SDK, after a restart and when the SDK is not running.
+ *  - The opt-out is one entry of the SDK's encrypted store, and `disableSDK()` before `enableSDK()` is a plain toggle.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])

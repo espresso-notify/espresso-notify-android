@@ -33,19 +33,19 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * NPA-17 (Q12): a user switch is one `identify` call, and what is pending for the previous user is sent before it, through the
- * public facade of a running SDK. What a failed switch does, and what is deleted, is the amendment of AD-299 and AD-300
- * ([FailClosedSwitchTest] covers it in full).
+ * A user switch is one `identify` call, and what is pending for the previous user is sent before it, through the
+ * public facade of a running SDK. What a failed switch does, and what is deleted,
+ * is covered in full by [FailClosedSwitchTest].
  *
  * feature: identity.identify
  *
- *  SW-1  switch with events in the offline queue (one still waiting for its spread): they are sent first, then one identify,
- *        no unregister, then the lifecycle event from the old to the new user.
- *  SW-2  an event tracked right before the switch, not yet written or sent, goes before the identify.
- *  SW-3  a queued event the server cannot take now does not block the switch and is deleted.
- *  SW-4  a switch the server refuses leaves the device anonymous, after one unregister.
- *  SW-5  an anonymous device and the same user again force nothing out of the queue.
- *  SW-6  a logout before the switch still works and the next identify is one call.
+ *  - switch with events in the offline queue (one still waiting for its spread): they are sent first, then one identify,
+ *    no unregister, then the lifecycle event from the old to the new user.
+ *  - an event tracked right before the switch, not yet written or sent, goes before the identify.
+ *  - a queued event the server cannot take now does not block the switch and is deleted.
+ *  - a switch the server refuses leaves the device anonymous, after one unregister.
+ *  - an anonymous device and the same user again force nothing out of the queue.
+ *  - a logout before the switch still works and the next identify is one call.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

@@ -10,12 +10,12 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Downloads an image from a URL and decodes it as a [Bitmap] (AND-11 / #825, NSDK-02 AC10).
+ * Downloads an image from a URL and decodes it as a [Bitmap].
  *
  * Used by [RichNotificationWorker] to fetch the `image` field from FCM data payloads
  * before building a [androidx.core.app.NotificationCompat.BigPictureStyle] notification.
  *
- * ### D9 — Limited execution window
+ * ### Limited execution window
  * `onMessageReceived` has a limited execution window (roughly 10s) — media download is
  * NOT performed inline. [RichNotificationWorker] executes this download inside an expedited
  * [androidx.work.CoroutineWorker] which has a longer lifecycle and retries on failure.
@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
  * Callers are expected to fall back to a text-only notification when this returns `null`.
  * Never throws.
  *
- * ### Resource limits (G-S23)
+ * ### Resource limits
  *  - The whole call, from the connection to the last byte of the body, takes at most [CALL_TIMEOUT_SECONDS]; a slower
  *    image is dropped, not waited for.
  *  - The body is at most [MAX_IMAGE_BYTES]: a `Content-Length` above it is refused before any byte is read, and a body of an
@@ -38,10 +38,10 @@ internal object ImageDownloader {
     private const val CONNECT_TIMEOUT_SECONDS = 10L
     private const val READ_TIMEOUT_SECONDS = 30L
 
-    /** The longest the whole download may take (NSDK-02 AC10). */
+    /** The longest the whole download may take. */
     internal const val CALL_TIMEOUT_SECONDS = 10L
 
-    /** The largest image body accepted, in bytes (4 MB, NSDK-02 AC10). */
+    /** The largest image body accepted, in bytes (4 MB). */
     internal const val MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
     /** The longest edge, in pixels, of the decoded picture. */

@@ -11,7 +11,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * NSDK-08 AC10 (G-S21): the SDK logger honors `logLevel`. `NONE` writes nothing; every other level writes the messages at its own
+ * The SDK logger honors `logLevel`. `NONE` writes nothing; every other level writes the messages at its own
  * severity and below (ERROR < WARN < INFO < VERBOSE).
  */
 @RunWith(RobolectricTestRunner::class)
