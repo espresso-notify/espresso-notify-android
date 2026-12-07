@@ -232,7 +232,7 @@ class IntentFactoryTest {
         val sbn = nm.activeNotifications.firstOrNull { it.tag == "42" }
         assertNotNull("Notification with tag 42 must be posted", sbn)
         assertNotNull(
-            "Notification must have a contentIntent attached (AND-12)",
+            "Notification must have a contentIntent attached",
             sbn!!.notification.contentIntent,
         )
     }
@@ -250,7 +250,7 @@ class IntentFactoryTest {
         val sbn = nm.activeNotifications.firstOrNull { it.tag == "43" }
         assertNotNull("Notification with tag 43 must be posted", sbn)
         assertNotNull(
-            "Notification must have a deleteIntent attached (AND-12)",
+            "Notification must have a deleteIntent attached",
             sbn!!.notification.deleteIntent,
         )
     }

@@ -170,7 +170,7 @@ class EraseCompletenessTest {
         EspressoNotify.wipeLocalData(context)
         EspressoNotify.settleDeviceErase()
 
-        assertEquals("one request: the erase of the device (AD-298)", listOf("DELETE"), seen.map { it.method })
+        assertEquals("one request: the erase of the device", listOf("DELETE"), seen.map { it.method })
         assertNothingLeft()
         assertFalse("the consent held in memory is gone with the stored flag", EspressoNotify.capabilities()["consentGiven"] as Boolean)
     }
